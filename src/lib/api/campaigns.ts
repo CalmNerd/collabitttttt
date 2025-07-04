@@ -1,0 +1,54 @@
+import { API_ENDPOINTS } from '@/constants/endpoints';
+import { CampaignsResponse, CampaignFilters, Campaign } from '@/lib/types/campaign';
+import api from './axios';
+
+export const campaignApi = {
+  // Get campaigns list with pagination and filters
+  getCampaigns: async (filters?: CampaignFilters): Promise<CampaignsResponse> => {
+    const queryParams = new URLSearchParams();
+    
+    if (filters) {
+      if (filters.page) queryParams.append('page', filters.page.toString());
+      if (filters.limit) queryParams.append('limit', filters.limit.toString());
+      if (filters.niche) queryParams.append('niche', filters.niche);
+      if (filters.search) queryParams.append('q', filters.search);
+      if (filters.status) queryParams.append('status', filters.status);
+      if (filters.isBrand) queryParams.append('isBrand', filters.isBrand);
+      if (filters.orderBy) queryParams.append('orderBy', filters.orderBy);
+      if (filters.orderDirection) queryParams.append('orderDirection', filters.orderDirection);
+    }
+
+    const url = `${API_ENDPOINTS.campaigns.list}?${queryParams.toString()}`;
+    const response = await api.get<CampaignsResponse>(url);
+    return response.data;
+  },
+
+  // Get single campaign details
+  getCampaignDetails: async (id: string): Promise<CampaignsResponse> => {
+    const url = API_ENDPOINTS.campaigns.detail(id);
+    const response = await api.get<CampaignsResponse>(url);
+    return response.data;
+  },
+
+  // Create new campaign
+  createCampaign: async (campaignData: Partial<Campaign>): Promise<CampaignsResponse> => {
+    const response = await api.post(API_ENDPOINTS.campaigns.create, campaignData);
+    return response.data;
+  },
+
+  // Join a campaign with specific category
+  joinCampaign: async (campaignId: string, categoryId: number, data: {
+    resumeLink: string;
+    portfolioLink: string | null;
+  }): Promise<CampaignsResponse> => {
+    const url = API_ENDPOINTS.campaigns.join(campaignId, categoryId.toString());
+    const response = await api.post(url, data);
+    return response.data;
+  },
+
+  // Get campaign applications
+  getCampaignApplications: async (id: number): Promise<CampaignsResponse> => {
+    const response = await api.get(API_ENDPOINTS.campaigns.applications(id.toString()));
+    return response.data;
+  }
+}; 

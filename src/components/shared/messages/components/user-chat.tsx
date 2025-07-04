@@ -1,0 +1,427 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import { Send } from "lucide-react";
+import { Message } from "@/lib/types/chat";
+import { Socket } from "socket.io-client";
+import axios from "axios";
+import { useAuthStore } from "@/stores/authStore";
+
+interface UserChatProps {
+  socket: Socket | null;
+  selectedId: number;
+  currentUserId: number | null;
+}
+
+const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }) => {
+  const { token } = useAuthStore();
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState<string>("");
+  const [isTyping, setIsTyping] = useState<boolean>(false);
+  const [partnerIsTyping, setPartnerIsTyping] = useState<boolean>(false);
+  const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
+  const [hasMore, setHasMore] = useState<boolean>(true);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const messageCounterRef = useRef<number>(0);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [shouldAutoScroll, setShouldAutoScroll] = useState<boolean>(true);
+  
+  const savedScrollHeight = useRef<number>(0);
+  const isLoadingOlderMessages = useRef<boolean>(false);
+  const loadThreshold = useRef<number>(100);
+  
+  const generateMessageKey = (msg: Message) => {
+    messageCounterRef.current += 1;
+    return `${msg.id}-${msg.senderId}-${msg.receiverId}-${messageCounterRef.current}-${msg.content.substring(0, 10)}`;
+  };
+  
+  const scrollToBottom = () => {
+    if (shouldAutoScroll) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const restoreScrollPosition = () => {
+    if (scrollContainerRef.current && isLoadingOlderMessages.current) {
+      const container = scrollContainerRef.current;
+      const newScrollHeight = container.scrollHeight;
+      const heightDifference = newScrollHeight - savedScrollHeight.current;
+      container.scrollTop = heightDifference;
+      isLoadingOlderMessages.current = false;
+    }
+  };
+  
+  useEffect(() => {
+    if (isLoadingOlderMessages.current) {
+      const timer = setTimeout(restoreScrollPosition, 50);
+      return () => clearTimeout(timer);
+    } else {
+      scrollToBottom();
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    messageCounterRef.current = 0;
+    setShouldAutoScroll(true);
+    isLoadingOlderMessages.current = false;
+  }, [selectedId]);
+
+  useEffect(() => {
+    if (!selectedId || !currentUserId || !token) {
+      console.warn('Missing required data for chat:', { selectedId, currentUserId, hasToken: !!token });
+      return;
+    }
+    
+    const roomId = [currentUserId, selectedId].sort().join('-');
+    console.log('Initializing chat room:', { roomId, selectedId, currentUserId });
+
+    const fetchMessages = async (page: number) => {
+      setIsLoadingMessages(true);
+      try {
+        console.log('Fetching messages for room:', { roomId, page });
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/messages/${roomId}?type=PRIVATE&page=${page}`,
+          {
+            headers: {
+              "Authorization": `Bearer ${token}`
+            }
+          }
+        );
+
+        if (response.data.success) {
+          const fetchedMessages = response.data.data.data.map((msg: any) => ({
+            id: msg.id,
+            content: msg.content,
+            senderId: msg.senderId,
+            receiverId: msg.receiverId,
+            roomId: msg.roomId,
+            createdAt: msg.createdAt,
+            updatedAt: msg.updatedAt,
+            status: msg.status,
+            type: msg.type
+          }));
+
+          console.log('Fetched messages:', { count: fetchedMessages.length, page });
+          
+          messageCounterRef.current = 0;
+          if (page === 1) {
+            setMessages(fetchedMessages.reverse());
+            setShouldAutoScroll(true);
+            isLoadingOlderMessages.current = false;
+          } else {
+            setShouldAutoScroll(false);
+            isLoadingOlderMessages.current = true;
+            if (scrollContainerRef.current) {
+              savedScrollHeight.current = scrollContainerRef.current.scrollHeight;
+            }
+            setMessages(prev => [...fetchedMessages.reverse(), ...prev]);
+          }
+
+          setHasMore(response.data.data.meta.hasNextPage);
+          setCurrentPage(page);
+        }
+      } catch (error) {
+        console.error('Error fetching messages:', error);
+        setHasMore(false);
+      } finally {
+        setIsLoadingMessages(false);
+      }
+    };
+    
+    fetchMessages(1);
+  }, [selectedId, currentUserId, token]);
+
+  useEffect(() => {
+    if (!socket || !selectedId || !currentUserId) {
+      console.warn('Missing required data for socket events:', { hasSocket: !!socket, selectedId, currentUserId });
+      return;
+    }
+
+    const handleReceiveMessage = (message: Message) => {
+      console.log('Received message:', message);
+      
+      if (message.senderId !== currentUserId && message.receiverId !== currentUserId) {
+        console.log('Message not for current user, ignoring');
+        return;
+      }
+
+      if (message.senderId === currentUserId) {
+        const existingMessage = messages.find(m => 
+          m.content === message.content && 
+          m.senderId === message.senderId && 
+          m.receiverId === message.receiverId &&
+          Math.abs(new Date(m.createdAt).getTime() - Date.now()) < 1000
+        );
+        
+        if (existingMessage) {
+          console.log('Duplicate message from current user detected, ignoring');
+          return;
+        }
+      }
+
+      setShouldAutoScroll(true);
+      isLoadingOlderMessages.current = false;
+      setMessages(prev => [...prev, message]);
+    };
+
+    const handleTypingStart = (data: { senderId: number }) => {
+      console.log('Typing started:', data);
+      if (data.senderId !== currentUserId) {
+        setPartnerIsTyping(true);
+      }
+    };
+
+    const handleTypingStop = (data: { senderId: number }) => {
+      console.log('Typing stopped:', data);
+      if (data.senderId !== currentUserId) {
+        setPartnerIsTyping(false);
+      }
+    };
+
+    console.log('Setting up socket event listeners');
+    socket.on('message', handleReceiveMessage);
+    socket.on('typing-started', handleTypingStart);
+    socket.on('typing-stopped', handleTypingStop);
+
+    return () => {
+      console.log('Cleaning up socket event listeners');
+      socket.off('message', handleReceiveMessage);
+      socket.off('typing-started', handleTypingStart);
+      socket.off('typing-stopped', handleTypingStop);
+    };
+  }, [socket, selectedId, currentUserId, messages]);
+
+  useEffect(() => {
+    if (!socket || !selectedId || !currentUserId) return;
+    
+    const roomId = [currentUserId, selectedId].sort().join('-');
+    
+    if (input.length > 0 && !isTyping) {
+      setIsTyping(true);
+      socket.emit('typing', { 
+        receiverId: selectedId,
+        type: "PRIVATE",
+        roomId: roomId
+      });
+    }
+
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+    
+    typingTimeoutRef.current = setTimeout(() => {
+      if (isTyping) {
+        setIsTyping(false);
+        socket.emit('stop-typing', { 
+          receiverId: selectedId,
+          type: "PRIVATE",
+          roomId: roomId
+        });
+      }
+    }, 1000);
+
+    return () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+    };
+  }, [input, socket, selectedId, isTyping, currentUserId]);
+
+  const loadMoreMessages = async () => {
+    if (!hasMore || isLoadingMessages || !socket || !selectedId || !currentUserId || !token) return;
+    
+    const roomId = [currentUserId, selectedId].sort().join('-');
+
+    setIsLoadingMessages(true);
+    isLoadingOlderMessages.current = true;
+    
+    if (scrollContainerRef.current) {
+      savedScrollHeight.current = scrollContainerRef.current.scrollHeight;
+    }
+
+    try {
+      const response = await axios.get(
+        `${process.env.NEXT_PUBLIC_API_URL}/messages/${roomId}?type=PRIVATE&page=${currentPage + 1}`,
+        {
+          headers: {
+            "Authorization": `Bearer ${token}`
+          }
+        }
+      );
+
+      if (response.data.success) {
+        const fetchedMessages = response.data.data.data.map((msg: any) => ({
+          id: msg.id,
+          content: msg.content,
+          senderId: msg.senderId,
+          receiverId: msg.receiverId,
+          roomId: msg.roomId,
+          createdAt: msg.createdAt,
+          updatedAt: msg.updatedAt,
+          status: msg.status,
+          type: msg.type
+        }));
+
+        setShouldAutoScroll(false);
+        setMessages(prev => [...fetchedMessages.reverse(), ...prev]);
+        setHasMore(response.data.data.meta.hasNextPage);
+        setCurrentPage(prev => prev + 1);
+      }
+    } catch {
+      setHasMore(false);
+      isLoadingOlderMessages.current = false;
+    } finally {
+      setIsLoadingMessages(false);
+    }
+  };
+
+  const handleCustomScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const container = e.currentTarget;
+    const isAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 10;
+    const isNearTop = container.scrollTop <= loadThreshold.current;
+    
+    if (isAtBottom && !isLoadingOlderMessages.current) {
+      setShouldAutoScroll(true);
+    } else if (!isLoadingOlderMessages.current) {
+      setShouldAutoScroll(false);
+    }
+    
+    if (isNearTop && hasMore && !isLoadingMessages && !isLoadingOlderMessages.current && container.scrollTop > 0) {
+      loadMoreMessages();
+    }
+  };
+
+  const sendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || !socket || !selectedId || !currentUserId) {
+      console.warn('Cannot send message:', { 
+        hasInput: !!input.trim(), 
+        hasSocket: !!socket, 
+        selectedId, 
+        currentUserId 
+      });
+      return;
+    }
+
+    const roomId = [currentUserId, selectedId].sort().join('-');
+    const messageContent = input.trim();
+    console.log('Sending message:', { roomId, messageContent, selectedId });
+
+    const messageData = {
+      content: messageContent,
+      receiverId: selectedId,
+      type: "PRIVATE",
+      roomId: roomId,
+    };
+
+    const tempMessage: Message = {
+      id: Date.now(),
+      content: messageContent,
+      senderId: currentUserId,
+      receiverId: selectedId,
+      roomId: roomId,
+      type: "PRIVATE",
+      status: "SENT",
+      attachments: null,
+      roomStatus: "ACCEPT",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    setShouldAutoScroll(true);
+    isLoadingOlderMessages.current = false;
+    setMessages(prev => [...prev, tempMessage]);
+
+    socket.emit('new-message', messageData);
+    setInput("");
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage(e as any);
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex flex-col h-full overflow-hidden">
+        <div 
+          ref={scrollContainerRef}
+          className="h-[calc(100vh-210px)] overflow-y-auto p-3  mb-4 bg-white" 
+          id="scrollableChat"
+          onScroll={handleCustomScroll}
+        >
+          {isLoadingMessages && (
+            <div className="flex justify-center items-center h-12 py-2">
+              <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-900"></div>
+              <span className="ml-2 text-sm text-gray-600">Loading older messages...</span>
+            </div>
+          )}
+          
+          <div className="flex flex-col space-y-4">
+            {messages.map((msg) => {
+              const isSentByMe = msg.senderId === currentUserId;
+              const messageKey = generateMessageKey(msg);
+              
+              return (
+                <div
+                  key={messageKey}
+                  className={`flex ${isSentByMe ? "justify-end" : "justify-start"}`}
+                >
+                  <div
+                    className={`${
+                      isSentByMe
+                        ? "bg-[#FFECCE] text-right rounded-tl-lg rounded-tr-none rounded-bl-lg rounded-br-none"
+                        : "bg-[#B9F5F5] text-left rounded-tl-none rounded-tr-lg rounded-bl-none rounded-br-lg"
+                    } px-4 py-3 text-gray-800 max-w-[80%] md:max-w-[70%] break-words shadow-sm`}
+                  >
+                    {msg.content}
+                    {msg.createdAt && (
+                      <div className="text-xs text-gray-500 mt-1">
+                        {new Intl.DateTimeFormat('en-US', { 
+                          hour: '2-digit', 
+                          minute: '2-digit'
+                        }).format(new Date(msg.createdAt))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+            
+            {partnerIsTyping && (
+              <div className="flex justify-start">
+                <div className="bg-gray-200 px-3 py-2 text-gray-500 text-sm rounded-lg">
+                  Typing...
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+        </div>
+
+        <form className="flex flex-row items-center mx-4 border-2 border-gray-500  bg-white rounded-md" onSubmit={sendMessage}>
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className="flex-1 p-3 focus:outline-none text-base md:text-lg rounded-l-md"
+            placeholder="Type a message"
+          />
+          <button
+            type="submit"
+            className="h-10 w-10 mr-2 flex justify-center items-center text-xl cursor-pointer text-gray-700 hover:text-orange-500 transition-colors duration-150"
+          >
+            <Send />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default UserChat;

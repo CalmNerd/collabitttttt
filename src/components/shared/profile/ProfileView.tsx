@@ -1,0 +1,608 @@
+"use client";
+import AnalyticsDashboard from "./AnalyticsDashboard";
+import React, { useEffect, useState } from "react";
+import { useUser } from "@/hooks/useUser";
+import { useSocial } from "@/hooks/useSocial";
+import { BadgeCheck } from 'lucide-react';
+import { User } from "@/lib/types/auth";
+import { useMarketplace } from "@/hooks/useMarketplace";
+import Link from "next/link";
+import Image from "next/image";
+import { useAuthStore } from "@/stores/authStore";
+import { usePathname, useRouter } from "next/navigation";
+import { useViewInfluencer } from "@/hooks/useViewInfluencer";
+import { Influencer } from "@/types/influencer";
+import { formatNumber } from "@/lib/utils/validators";
+import { YouTubeChannelResponse, UserMeResponse } from "@/lib/types/social";
+import Carousel from "../business-matching-influencer/Carousel";
+import { useInfluencerStore } from "@/stores/influencer";
+import MultipleSelector from "@/components/ui/multiselect";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Pencil } from 'lucide-react';
+
+interface ProfileViewProps {
+    userData?: UserMeResponse['data'] | User | null;
+    youtubeChannel?: YouTubeChannelResponse['data'] | null;
+    isInfluencerView?: boolean;
+    influencerId?: number;
+}
+
+const ProfileHeader = () => (
+    <div className="absolute top-0 left-0 -z-10 bg-gradient-to-l from-[#F37321] via-[#2B3D41] via-57% to-[#263235] to-80% h-48 sm:h-64 md:h-96 flex justify-start items-start w-full">
+        <div className="max-w-7xl w-full flex justify-center lg:justify-between items-center mx-auto px-4 md:px-0 py-6 sm:py-10">
+            {/* <p className="capitalize font-medium text-black text-3xl md:text-4xl lg:text-5xl">User Profile</p> */}
+        </div>
+    </div>
+);
+
+interface ProfileCardProps {
+    influencerData: Influencer | null;
+    userData: UserMeResponse['data'] | User | null;
+    youtubeConnected: boolean;
+    bannerUrl: string | null;
+    isLoading: boolean;
+    isInfluencerView?: boolean;
+    isPurchased?: boolean;
+}
+
+interface EditProfileDialogProps {
+    influencerData: Influencer | null;
+    onSave: () => void;
+}
+
+const EditProfileDialog: React.FC<EditProfileDialogProps> = ({ influencerData, onSave }) => {
+    const router = useRouter();
+    const [fullName, setFullName] = useState(influencerData?.fullName || '');
+    const [bio, setBio] = useState(influencerData?.bio || '');
+    const [niche, setNiche] = useState<{ value: string; label: string; }[]>(() => {
+        const currentNiche = influencerData?.niche || [];
+        return currentNiche.map((n: string) => ({ value: n, label: n }));
+    });
+    const [isOpen, setIsOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const { updateInfluencer } = useInfluencerStore();
+
+    // Reset form data when modal opens/closes or when influencerData changes
+    useEffect(() => {
+        if (isOpen && influencerData) {
+            setFullName(influencerData.fullName || '');
+            setBio(influencerData.bio || '');
+            setNiche(
+                (influencerData.niche || []).map((n: string) => ({ 
+                    value: n, 
+                    label: n 
+                }))
+            );
+        }
+    }, [isOpen, influencerData]);
+
+    const nicheOptions: { value: string; label: string; }[] = [
+        'Fashion', 'Beauty', 'Lifestyle', 'Technology',
+        'Food', 'Travel', 'Fitness', 'Gaming', 'Education'
+    ].map((n: string) => ({ value: n, label: n }));
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!influencerData?.influencerId) return;
+
+        try {
+            setIsLoading(true);
+            await updateInfluencer(influencerData.influencerId, {
+                fullName,
+                bio,
+                niche: niche.map(n => n.value)
+            });
+            setIsOpen(false);
+            // Call onSave to refresh data
+            await onSave();
+            // Refresh the page
+            router.refresh();
+        } catch (error) {
+            console.error('Failed to update profile:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <button className="absolute cursor-pointer top-4 right-4 p-2 rounded-full bg-white hover:bg-gray-100 transition-colors">
+                    <Pencil className="w-4 h-4" />
+                </button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Edit Profile</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="fullName">Full Name</Label>
+                        <Input
+                            id="fullName"
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
+                            placeholder="Enter your full name"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="bio">Bio</Label>
+                        <textarea
+                            id="bio"
+                            value={bio}
+                            onChange={(e) => setBio(e.target.value)}
+                            placeholder="Tell us about yourself"
+                            className="w-full min-h-[100px] p-2 border rounded-md"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Niche</Label>
+                        <MultipleSelector
+                            value={niche}
+                            onChange={setNiche}
+                            defaultOptions={nicheOptions}
+                            options={nicheOptions}
+                            placeholder="Select your niches"
+                        />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={isLoading}>
+                        {isLoading ? 'Saving...' : 'Save Changes'}
+                    </Button>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+};
+
+const ProfileCard: React.FC<ProfileCardProps> = ({
+    influencerData,
+    userData,
+    youtubeConnected,
+    bannerUrl,
+    isLoading,
+    isInfluencerView,
+    isPurchased = true
+}) => {
+    const { addToCart } = useMarketplace();
+    const [cartStatus, setCartStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'already_in_cart'>(() =>
+        influencerData?.isAddedToCart ? 'already_in_cart' : 'idle'
+    );
+    const [errorMessage, setErrorMessage] = useState<string>('');
+    const pathname = usePathname();
+    const currentRole = pathname.split('/')[1];
+    const isUser = currentRole === 'user';
+    const { user } = useAuthStore();
+    const { fetchInfluencerById } = useInfluencerStore();
+
+    useEffect(() => {
+        if (influencerData?.isAddedToCart) {
+            setCartStatus('already_in_cart');
+        } else {
+            setCartStatus('idle');
+        }
+    }, [influencerData?.isAddedToCart]);
+
+    if (!user?.role) {
+        return null;
+    }
+
+    const handleAddToCart = async () => {
+        if (!influencerData?.influencerId) return;
+
+        try {
+            setCartStatus('loading');
+            await addToCart(influencerData.influencerId);
+            setCartStatus('success');
+
+            // Auto-update to already_in_cart after success
+            setTimeout(() => {
+                setCartStatus('already_in_cart');
+            }, 2000);
+        } catch (error) {
+            const errorMsg = error instanceof Error ? error.message : 'Failed to add to cart';
+
+            if (errorMsg.toLowerCase().includes('already in cart')) {
+                setCartStatus('already_in_cart');
+            } else {
+                setCartStatus('error');
+                setErrorMessage(errorMsg);
+
+                // Reset error state after 3 seconds
+                setTimeout(() => {
+                    setCartStatus('idle');
+                    setErrorMessage('');
+                }, 3000);
+            }
+        }
+    };
+
+    const handleProfileUpdate = async () => {
+        if (influencerData?.influencerId) {
+            await fetchInfluencerById(influencerData.influencerId);
+        }
+        window.location.reload();
+    };
+
+    const renderButtons = () => {
+        // If current role is user, return null to disable buttons
+        if (isUser) {
+            return null;
+        }
+
+        const cvButton = (
+            <button className="px-4 py-3 md:px-7 md:py-4 border-black w-full text-base md:text-xl text-white bg-gradient-to-br from-[#28363A] to-[#925931] border flex items-center justify-center gap-3">
+                <Image src="/Hidden/CV.svg" className="w-4 h-4 md:w-6 md:h-6" alt="CV" width={24} height={24} />
+                Influencer CV
+            </button>
+        );
+
+        const chatButton = (
+            <Link className="w-full" href={`/${currentRole}/messages`}>
+                <button className="px-4 py-3 md:px-7 md:py-4 text-base md:text-xl border-[#2C3E42] w-full text-[#2C3E42] border cursor-pointer">
+                    Chat
+                </button>
+            </Link>
+        );
+
+        const addToCartButton = (
+            <button
+                onClick={handleAddToCart}
+                disabled={cartStatus === 'loading' || cartStatus === 'success' || cartStatus === 'already_in_cart'}
+                className={`px-4 py-3 md:px-7 md:py-4 text-base md:text-xl w-full text-white transition-colors flex items-center justify-center gap-3 ${cartStatus === 'success'
+                    ? 'bg-green-500 hover:bg-green-600'
+                    : cartStatus === 'error'
+                        ? 'bg-red-500 hover:bg-red-600'
+                        : cartStatus === 'already_in_cart'
+                            ? 'bg-gray-500 cursor-not-allowed'
+                            : 'bg-[#F37321] hover:bg-[#e5651c]'
+                    }`}
+            >
+                {cartStatus === 'loading' ? (
+                    <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                ) : cartStatus === 'success' ? (
+                    <div className="flex items-center gap-2">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        Added to Cart
+                    </div>
+                ) : cartStatus === 'error' ? (
+                    <div className="flex items-center gap-2">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        {errorMessage || 'Click to Retry'}
+                    </div>
+                ) : cartStatus === 'already_in_cart' ? (
+                    <div className="flex items-center gap-2">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        Already in Cart
+                    </div>
+                ) : (
+                    'Add to Cart'
+                )}
+            </button>
+        );
+
+        // const shareProfileButton = (
+        //     <button className="px-4 py-3 md:px-7 md:py-4 text-base md:text-xl border-[#2C3E42] w-full text-[#2C3E42] border">
+        //         Share Profile
+        //     </button>
+        // );
+
+        if (isInfluencerView) {
+            if (!isPurchased) {
+                return addToCartButton;
+            }
+            return (
+                <>
+                    {cvButton}
+                    {chatButton}
+                </>
+            );
+        }
+
+        return (
+            <>
+                {cvButton}
+                {/* {shareProfileButton} */}
+            </>
+        );
+    };
+
+    return (
+        <div className="w-full z-10 max-w-7xl h-full mx-auto gap-5 border-[#696979] border bg-white px-4 sm:px-5 mt-24 sm:mt-36 lg:px-10 py-6 sm:py-10 flex flex-col lg:flex-row justify-center lg:justify-start items-center lg:items-start relative">
+            {!isInfluencerView && user?.role === 'influencer' && (
+                <EditProfileDialog influencerData={influencerData} onSave={handleProfileUpdate} />
+            )}
+            <div className="relative w-full lg:w-auto">
+                {isLoading ? (
+                    <div className="h-48 sm:h-64 md:h-[380px] aspect-square w-auto bg-gray-200 animate-pulse"></div>
+                ) : (
+                    <div className="relative h-48 sm:h-64 md:h-[380px] aspect-square w-auto">
+                        <Image
+                            src={bannerUrl || "/Profile/Profileshow.png"}
+                            className="object-cover h-48 sm:h-64 md:h-[380px] aspect-square w-auto"
+                            alt="Profile Picture"
+                            width={380}
+                            height={380}
+                            onError={(e) => {
+                                (e.target as HTMLImageElement).src = "/Profile/Profileshow.png";
+                            }}
+                        />
+                        {!isPurchased && (
+                            <div className="absolute inset-0 bg-white bg-opacity-70 backdrop-blur-sm flex flex-col items-center justify-center">
+                                <Image src="/Hidden/hiddenProfile.png" alt="Profile" width={200} height={200} />
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            <div className="flex w-full flex-col justify-between h-full gap-4 md:gap-0 items-start mt-4 sm:mt-5 lg:mt-0">
+                <div className="w-full flex flex-col justify-start items-start gap-4 md:gap-8">
+                    <div className="w-full flex-row flex justify-between items-start">
+                        <div className="flex justify-start flex-col gap-y-2 md:gap-y-4 items-start w-full">
+                            <div className="flex flex-col md:flex-row md:items-center gap-2 sm:gap-3">
+                                {isLoading ? (
+                                    <>
+                                        <div className="h-8 sm:h-12 w-48 sm:w-64 bg-gray-200 animate-pulse rounded"></div>
+                                        <div className="h-6 sm:h-8 w-24 sm:w-32 bg-gray-200 animate-pulse rounded-full"></div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className="text-2xl sm:text-3xl md:text-5xl lg:text-7xl uppercase font-semibold font-big-shoulder break-words">
+                                            {!isPurchased ? <Image src="/Hidden/hiddenName.png" alt="Profile" width={224} height={40} /> : (influencerData?.fullName || "N/A")}
+                                        </p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {influencerData?.category.split(',').map((platform: string, index: number) => (
+                                                <div key={index} className="px-2 sm:px-3 py-1 flex items-center gap-2 sm:py-1 md:px-4 md:py-1  text-blue-700 font-medium text-xs sm:text-base md:text-2xl capitalize border-1 border-black ">
+                                                    {platform.trim()} Influencer <BadgeCheck className="fill-blue-700 text-white" />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+
+                            <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-3">
+                                {isLoading ? (
+                                    <>
+                                        <div className="h-4 sm:h-6 w-36 sm:w-48 bg-gray-200 animate-pulse rounded"></div>
+                                        <div className="h-6 sm:h-8 w-24 sm:w-32 bg-gray-200 animate-pulse rounded"></div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className="text-base sm:text-lg md:text-xl font-medium  text-[#696979]">
+                                            {!isPurchased ? <Image src="/Hidden/hiddenName.png" alt="Profile" width={224} height={40} /> : (`@${userData?.username}` || "N/A")}
+                                        </p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {youtubeConnected && isPurchased && (
+                                                <div className="flex items-center gap-1 px-2 py-1 md:px-3 md:py-1 bg-red-50 text-red-600 rounded-md border border-red-200 text-xs md:text-sm font-medium">
+                                                    <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 text-red-500 fill-current" viewBox="0 0 24 24">
+                                                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                                                    </svg>
+                                                    YouTube Connected
+                                                </div>
+                                            )}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+
+                            <hr className="border-[0.5px] border-[#D9D9D9] w-full" />
+
+                            <div className="mt-2 md:mt-4">
+                                {isLoading ? (
+                                    <div className="space-y-2">
+                                        <div className="h-3 sm:h-4 w-full bg-gray-200 animate-pulse rounded"></div>
+                                        <div className="h-3 sm:h-4 w-3/4 bg-gray-200 animate-pulse rounded"></div>
+                                    </div>
+                                ) : (
+                                    <p className="text-gray-700  text-xs sm:text-sm md:text-base">
+                                        {!isPurchased ? <Image src="/Hidden/hiddenName.png" alt="Profile" width={224} height={48} /> : (influencerData?.bio || "No bio available")}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="mt-2 md:mt-4">
+                                {isLoading ? (
+                                    <div className="flex flex-wrap gap-2">
+                                        <div className="h-6 sm:h-8 w-20 sm:w-24 bg-gray-200 animate-pulse rounded"></div>
+                                        <div className="h-6 sm:h-8 w-20 sm:w-24 bg-gray-200 animate-pulse rounded"></div>
+                                        <div className="h-6 sm:h-8 w-20 sm:w-24 bg-gray-200 animate-pulse rounded"></div>
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-wrap gap-2">
+                                        {influencerData?.niche?.toString().split(',').map((niche: string, index: number) => (
+                                            <span key={index} className="px-2 sm:px-3 py-1 border border-black text-xs sm:text-sm">
+                                                {niche}
+                                            </span>
+                                        )) || <span className="text-gray-700 text-xs sm:text-sm">No Niches available</span>}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex flex-col lg:flex-row justify-start items-start w-full gap-3 md:gap-5 mt-3 md:mt-5">
+                    {isLoading ? (
+                        <div className="flex gap-3 w-full">
+                            <div className="h-10 sm:h-12 w-full bg-gray-200 animate-pulse rounded"></div>
+                            <div className="h-10 sm:h-12 w-full bg-gray-200 animate-pulse rounded"></div>
+                        </div>
+                    ) : (
+                        renderButtons()
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+interface StatsGridProps {
+    channelAnalytics: YouTubeChannelResponse['data'] | null;
+    influencerData: Influencer | null;
+}
+
+const StatsGrid: React.FC<StatsGridProps> = ({ channelAnalytics, influencerData }) => (
+    <div className="relative grid grid-cols-2 lg:grid-cols-3 items-center w-full max-w-7xl mx-auto lg:border-[0.5px] border-[#6B6B6B]">
+        <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
+            <p className="text-gray-600  text-xs sm:text-sm md:text-base">Followers</p>
+            <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
+                {formatNumber(channelAnalytics?.channel?.statistics?.subscriberCount || influencerData?.followerCount || 0)}
+            </p>
+        </div>
+
+        <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
+            <p className="text-gray-600  text-xs sm:text-sm md:text-base">Base Fare</p>
+            <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
+                ₹{formatNumber(influencerData?.baseFare || 0)}
+            </p>
+        </div>
+
+        <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
+            <p className="text-gray-600  text-xs sm:text-sm md:text-base">Engagement Rate</p>
+            <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
+                {channelAnalytics?.engagementRate ? `${channelAnalytics.engagementRate}%` : 'N/A'}
+            </p>
+        </div>
+    </div>
+);
+
+const CollaboratedBrands = ({ collaborations }: { collaborations: Influencer['collaborations'] }) => {
+    if (!collaborations || collaborations.length === 0) return null;
+
+    return (
+        <div className="w-full max-w-7xl mx-auto mt-8">
+            <h2 className="text-2xl font-semibold mb-6 font-big-shoulder">Collaborated Brands</h2>
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+                {collaborations.map((brand, index) => (
+                    <div key={index} className="flex flex-col items-center border p-3 aspect-square border-black">
+                        <div className="w-full h-[60%] overflow-hidden mb-3">
+                            <Image
+                                src={brand.logo || "/brandShow.png"}
+                                alt={brand.name}
+                                width={200}
+                                height={200}
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                    (e.target as HTMLImageElement).src = "/brandShow.png";
+                                }}
+                            />
+                        </div>
+                        <p
+                            className="text-left text-xl w-full uppercase font-medium text-gray-800 truncate"
+                            title={brand.name}
+                        >
+                            {brand.name}
+                        </p>
+                        <p
+                            className="text-gray-500 text-left w-full truncate"
+                            title={brand.username.length > 15 ? brand.username : ''}
+                        >
+                            @{brand.username.length > 15 ? brand.username.substring(0, 15) + '...' : brand.username}
+                        </p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtubeChannel: propYoutubeChannel, isInfluencerView, influencerId }) => {
+    const { userData: hookUserData, isLoading: userLoading, fetchUserData } = useUser();
+    const { youtubeChannel: hookYoutubeChannel, isLoading: socialLoading, fetchYouTubeChannel } = useSocial();
+    const {
+        influencer,
+        youtubeChannel: influencerYoutubeChannel,
+        loading: influencerLoading,
+    } = useViewInfluencer(influencerId || 0);
+    
+    const userData = isInfluencerView
+        ? influencer?.user || null
+        : (propUserData || hookUserData || null);
+
+    const youtubeChannel = isInfluencerView
+        ? influencerYoutubeChannel
+        : (propYoutubeChannel || hookYoutubeChannel);
+
+    const isLoading = isInfluencerView
+        ? influencerLoading
+        : (userLoading || socialLoading);
+
+    useEffect(() => {
+        if (!isInfluencerView) {
+            fetchUserData();
+            fetchYouTubeChannel();
+        }
+    }, [isInfluencerView, fetchUserData, fetchYouTubeChannel]);
+
+    const getYoutubeAccessToken = () => {
+        if (!userData) return null;
+        return userData.youtubeAccessToken || null;
+    };
+
+    const getInfluencerData = () => {
+        if (!userData) return null;
+        return isInfluencerView ? influencer : userData.influencer || null;
+    };
+
+    const influencerData = getInfluencerData();
+    const isInfluencerPurchased = isInfluencerView ? influencer?.isPurchased : true;
+
+    return (
+        <div className="w-full relative flex flex-col justify-start items-start z-20">
+            <div className="relative w-full px-2 sm:px-4 space-y-6 sm:space-y-8 pb-6 sm:pb-10">
+                <ProfileHeader />
+
+                <div className="px-4 sm:px-8">
+                    <ProfileCard
+                        influencerData={influencerData}
+                        userData={userData}
+                        youtubeConnected={!!getYoutubeAccessToken()}
+                        bannerUrl={isInfluencerPurchased ? influencerData?.profilePicture || null : null}
+                        isLoading={isLoading}
+                        isInfluencerView={isInfluencerView}
+                        isPurchased={isInfluencerPurchased}
+                    />
+                </div>
+
+                <StatsGrid
+                    channelAnalytics={youtubeChannel}
+                    influencerData={influencerData}
+                />
+
+                {isInfluencerView && influencerData?.collaborations && (
+                    <CollaboratedBrands collaborations={influencerData.collaborations} />
+                )}
+
+                {isLoading ? (
+                    <div className="w-full h-64 sm:h-96 flex items-center justify-center">
+                        <div className="w-8 h-8 sm:w-12 sm:h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                ) : (
+                    <AnalyticsDashboard />
+                )}
+
+                {isInfluencerView && (
+                    isLoading ? (
+                        <div className="w-full h-64 sm:h-96 flex items-center justify-center">
+                            <div className="w-8 h-8 sm:w-12 sm:h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                    ) : (
+                        <Carousel />
+                    )
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default ProfileView;

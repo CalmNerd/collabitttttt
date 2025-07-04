@@ -1,0 +1,393 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { ArrowLeft } from 'lucide-react';
+import { useApplicants } from '@/hooks/useApplicants';
+import { CampaignApplicant, InfluencerCategory } from '@/lib/types/campaign';
+import Pagination from '@/components/shared/Marketplace/Pagination';
+
+const TableSkeleton = () => {
+    const rows = Array.from({ length: 5 }, (_, i) => (
+        <div key={i} className="flex space-x-4 mb-2">
+            <div className="h-12 bg-gray-200 rounded w-full"></div>
+        </div>
+    ));
+
+    return (
+        <div className="animate-pulse">
+            <div className="h-10 bg-gray-200 rounded-t mb-2"></div>
+            {rows}
+        </div>
+    );
+};
+
+const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> }) => {
+    const router = useRouter();
+    const resolvedParams = React.use(params);
+    const {
+        selectedCampaign,
+        applicants,
+        modalLoading,
+        modalError,
+        currentPage,
+        totalPages,
+        activeTab,
+        selectCampaign,
+        handlePageChange,
+        handleTabChange,
+        updateApplicationStatus,
+        updateEntriesPerPage
+    } = useApplicants();
+
+    const [searchTerm, setSearchTerm] = useState("");
+    const [selectedEntries, setSelectedEntries] = useState<number[]>([]);
+    const [isInitialized, setIsInitialized] = useState(false);
+
+    useEffect(() => {
+        if (!isInitialized && resolvedParams.id) {
+            const initializePage = async () => {
+                await selectCampaign(parseInt(resolvedParams.id));
+                setIsInitialized(true);
+            };
+            initializePage();
+        }
+    }, [resolvedParams.id, selectCampaign, isInitialized]);
+
+    const getFilteredApplicants = () => {
+        if (!applicants) return [];
+
+        if (searchTerm) {
+            return applicants.filter(applicant =>
+                applicant.influencer.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                applicant.influencer.email.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+        }
+
+        return applicants;
+    };
+
+    const handleSelectAll = (checked: boolean) => {
+        if (checked) {
+            setSelectedEntries(getFilteredApplicants().map(app => app.id));
+        } else {
+            setSelectedEntries([]);
+        }
+    };
+
+    const handleSelectEntry = (id: number, checked: boolean) => {
+        if (checked) {
+            setSelectedEntries([...selectedEntries, id]);
+        } else {
+            setSelectedEntries(selectedEntries.filter(entryId => entryId !== id));
+        }
+    };
+
+    const getStatusBadgeClass = (status: string) => {
+        switch (status) {
+            case "PENDING":
+                return "bg-yellow-100 text-yellow-800";
+            case "ACCEPT":
+                return "bg-green-100 text-green-800";
+            case "REJECT":
+                return "bg-red-100 text-red-800";
+            default:
+                return "bg-gray-100 text-gray-800";
+        }
+    };
+
+    const handleStatusChange = async (applicant: CampaignApplicant, newStatus: 'ACCEPT' | 'REJECT' | 'PENDING') => {
+        if (!selectedCampaign) return;
+
+        await updateApplicationStatus(
+            selectedCampaign.id.toString(),
+            applicant.category.id.toString(),
+            applicant.id.toString(),
+            newStatus
+        );
+    };
+
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            handlePageChange(currentPage + 1);
+        }
+    };
+
+    const handlePreviousPage = () => {
+        if (currentPage > 1) {
+            handlePageChange(currentPage - 1);
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-white">
+            <div className="bg-white w-full max-w-7xl px-4 border mx-auto flex flex-col">
+                {/* Header - Card Style */}
+                <div className="flex flex-col items-center border-b border-gray-200 relative flex-shrink-0">
+                    <div className="bg-gray-100 min-h-28 w-full p-8 flex flex-col items-center border-b border-gray-200 relative">
+                        <div className="absolute top-2 left-4">
+                            <button
+                                onClick={() => router.back()}
+                                className="text-gray-600 hover:text-gray-800 flex items-center gap-2 font-medium cursor-pointer"
+                            >
+                                <ArrowLeft className="w-5 h-5" />
+                                Back to Applicants
+                            </button>
+                        </div>
+                    </div>
+
+                    {selectedCampaign && (
+                        <div className="relative flex min-h-32 flex-col items-start w-full">
+                            <div className="absolute -top-14 flex items-start px-8 gap-4 w-full flex-col mb-4">
+                                <div className="relative w-28 h-28 overflow-hidden border-2 border-gray-200">
+                                    <img
+                                        src={selectedCampaign.banner || '/campaign.png'}
+                                        alt={selectedCampaign.name}
+                                        className="w-full h-full object-cover"
+                                        onError={(e) => {
+                                            const target = e.target as HTMLImageElement;
+                                            target.onerror = null;
+                                            target.src = '/campaign.png';
+                                        }}
+                                    />
+                                </div>
+                                <h1 className="text-2xl md:text-3xl font-bold  capitalize">
+                                    {selectedCampaign.name}
+                                </h1>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 p-8">
+                    {selectedCampaign && (
+                        <>
+                            {/* Requirements Section */}
+                            <div className="mb-8">
+                                <h2 className="text-lg font-bold mb-4 ">Campaign Requirements</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {/* Collaboration Type and Payment */}
+                                    <div className='bg-gray-50 rounded-lg px-4 py-2'>
+                                        <h3 className="text-md font-semibold mb-2 ">Collaboration Details</h3>
+                                        <div className="space-y-2">
+                                            <p className="text-gray-700  capitalize">
+                                                Type: {selectedCampaign.collaborationType}
+                                            </p>
+                                            {selectedCampaign.influencerCategories.map((category: InfluencerCategory, index: number) => (
+                                                <div key={index} className="text-gray-700 ">
+                                                    <p className="capitalize">{category.type} Influencers:</p>
+                                                    <ul className="list-disc list-inside pl-4 text-sm">
+                                                        <li>Required: {category.noOfInfluencers}</li>
+                                                        {category.minimumPayment !== undefined && category.maximumPayment !== undefined && (
+                                                            <li>Payment: ₹{category.minimumPayment} - ₹{category.maximumPayment}</li>
+                                                        )}
+                                                        {category.negotiablePayment && (
+                                                            <li>Payment is negotiable</li>
+                                                        )}
+                                                    </ul>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Content Requirements */}
+                                    <div className='bg-gray-50 rounded-lg px-4 py-2'>
+                                        <h3 className="text-md font-semibold mb-2 ">Content Requirements</h3>
+                                        <div className="space-y-2">
+                                            {selectedCampaign.influencerCategories.map((category: InfluencerCategory, index: number) => (
+                                                <div key={index}>
+                                                    <p className="text-gray-700  capitalize mb-1">
+                                                        {category.type} Influencers:
+                                                    </p>
+                                                    <ul className="list-disc list-inside pl-4 text-sm">
+                                                        {Object.entries(category.contentRequirements).map(([name, value], reqIndex) => (
+                                                            <li key={reqIndex} className="text-gray-700 ">
+                                                                {name}: {value}
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Details Section */}
+                            <div className="mb-6 bg-gray-50 rounded-lg px-4 py-2">
+                                <h2 className="text-lg font-bold mb-2 ">Details</h2>
+                                <p className="text-gray-700 ">{selectedCampaign.description}</p>
+                            </div>
+
+                            {/* Tabs - Pill/Segmented Style */}
+                            {/* Tab buttons for md+ screens */}
+                            <div className="hidden md:flex mb-6 bg-gray-100 rounded-lg w-fit mx-auto">
+                                {['All', 'ACCEPT', 'REJECT', 'PENDING'].map((tab) => (
+                                    <button
+                                        key={tab}
+                                        onClick={() => handleTabChange(tab)}
+                                        className={`px-8 py-2 font-medium  rounded-lg transition-all ${activeTab === tab
+                                            ? 'bg-white text-orange-600 shadow'
+                                            : 'text-gray-500 hover:text-orange-600'
+                                            }`}
+                                    >
+                                        {tab === 'ACCEPT' ? 'Accepted' :
+                                            tab === 'REJECT' ? 'Rejected' :
+                                                tab === 'PENDING' ? 'Pending' : 'All'
+                                        }
+                                    </button>
+                                ))}
+                            </div>
+                            {/* Select dropdown for small screens */}
+                            <div className="block md:hidden mb-6 w-full max-w-xs mx-auto">
+                                <select
+                                    value={activeTab}
+                                    onChange={e => handleTabChange(e.target.value)}
+                                    className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-gray-100 text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                >
+                                    <option value="All">All</option>
+                                    <option value="ACCEPT">Accepted</option>
+                                    <option value="REJECT">Rejected</option>
+                                    <option value="PENDING">Pending</option>
+                                </select>
+                            </div>
+
+                            {/* Search and Controls */}
+                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                                <div className="flex items-center gap-4">
+                                    <span className="text-sm text-gray-600 ">Show</span>
+                                    <select
+                                        onChange={(e) => updateEntriesPerPage(Number(e.target.value))}
+                                        className="border border-gray-300 rounded px-3 py-1 text-sm "
+                                    >
+                                        <option value={10}>10</option>
+                                        <option value={25}>25</option>
+                                        <option value={50}>50</option>
+                                    </select>
+                                    <span className="text-sm text-gray-600 ">entries</span>
+                                </div>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        placeholder="Search name, email, or etc."
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        className="border border-gray-300 rounded-lg px-4 py-2 pl-10 w-64 "
+                                    />
+                                    <svg
+                                        className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                        />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            {/* Table */}
+                            {modalLoading ? (
+                                <TableSkeleton />
+                            ) : modalError ? (
+                                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+                                    {modalError}
+                                </div>
+                            ) : (
+                                <div className="overflow-x-auto relative">
+                                    <table className="w-full border-collapse border border-gray-200 rounded-lg overflow-hidden">
+                                        <thead className="bg-gray-50">
+                                            <tr>
+                                                <th className="border border-gray-200 p-3 text-left">
+                                                    <input
+                                                        type="checkbox"
+                                                        onChange={(e) => handleSelectAll(e.target.checked)}
+                                                        checked={selectedEntries.length === getFilteredApplicants().length && getFilteredApplicants().length > 0}
+                                                    />
+                                                </th>
+                                                <th className="border border-gray-200 p-3 text-left font-medium ">Name</th>
+                                                <th className="border border-gray-200 p-3 text-left font-medium ">Contact</th>
+                                                <th className="border border-gray-200 p-3 text-left font-medium ">Category</th>
+                                                <th className="border border-gray-200 p-3 text-left font-medium ">Status</th>
+                                                <th className="border border-gray-200 p-3 text-left font-medium ">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {getFilteredApplicants().length > 0 ? (
+                                                getFilteredApplicants().map((applicant) => (
+                                                    <tr key={applicant.id} className="hover:bg-gray-50">
+                                                        <td className="border border-gray-200 p-3">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={selectedEntries.includes(applicant.id)}
+                                                                onChange={(e) => handleSelectEntry(applicant.id, e.target.checked)}
+                                                            />
+                                                        </td>
+                                                        <td className="border border-gray-200 p-3">
+                                                            <div>
+                                                                <p className="font-medium ">{applicant.influencer.username}</p>
+                                                                <p className="text-sm text-gray-500 ">{applicant.influencer.role}</p>
+                                                            </div>
+                                                        </td>
+                                                        <td className="border border-gray-200 p-3">
+                                                            <div>
+                                                                <p className="">{applicant.influencer.email}</p>
+                                                            </div>
+                                                        </td>
+                                                        <td className="border border-gray-200 p-3">
+                                                            <p className=" capitalize">{applicant.category.type}</p>
+                                                        </td>
+                                                        <td className="border border-gray-200 p-3">
+                                                            <span className={`px-3 py-1 rounded-full text-xs font-medium  ${getStatusBadgeClass(applicant.status)}`}>
+                                                                {applicant.status.charAt(0).toUpperCase() + applicant.status.slice(1).toLowerCase()}
+                                                            </span>
+                                                        </td>
+                                                        <td className="border border-gray-200 p-3">
+                                                            <select
+                                                                onChange={(e) => handleStatusChange(applicant, e.target.value as 'ACCEPT' | 'REJECT' | 'PENDING')}
+                                                                value={applicant.status}
+                                                                className="w-full border border-gray-300 rounded px-2 py-1 text-sm "
+                                                            >
+                                                                <option value="PENDING">Pending</option>
+                                                                <option value="ACCEPT">Accept</option>
+                                                                <option value="REJECT">Reject</option>
+                                                            </select>
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                            ) : (
+                                                <tr>
+                                                    <td colSpan={6} className="border border-gray-200 p-4 text-center text-gray-500 ">
+                                                        No applicants found
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+
+                            {/* Pagination */}
+                            <div className="mt-6">
+                                <Pagination
+                                    currentPage={currentPage}
+                                    totalPages={totalPages}
+                                    onPageChange={handlePageChange}
+                                    onPreviousPage={handlePreviousPage}
+                                    onNextPage={handleNextPage}
+                                />
+                            </div>
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default CampaignApplicantsPage; 
