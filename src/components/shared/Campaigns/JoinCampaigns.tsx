@@ -440,9 +440,9 @@ const JoinCampaigns = () => {
               </div>
 
               {/* Description*/}
-              <div className='mt-6 space-y-2'>
+              <div className='mt-6 space-y-2 w-full'>
                 <p className='text-sm  text-[#6B6B6B]'>Description</p>
-                <p className=' text-sm sm:text-base leading-relaxed'>{selectedCampaign?.description || 'No description available'}</p>
+                <p className=' text-sm sm:text-base leading-relaxed max-w-full break-words'>{selectedCampaign?.description || 'No description available'}</p>
               </div>
 
               <hr className='my-6 border-[#D3D4DD]' />

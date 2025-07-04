@@ -4,7 +4,7 @@ import React from 'react'
 import { usePathname, useRouter } from 'next/navigation';
 import { useApplicants } from '@/hooks/useApplicants';
 import Link from 'next/link';
-import Image from 'next/image';
+import { ChevronLeft } from 'lucide-react';
 
 const CampaignCardSkeleton = () => (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden animate-pulse">
@@ -46,7 +46,7 @@ const ApplicantsHome = () => {
 
             <div className='relative flex flex-col lg:flex-row w-full'>
                 <Link href={`/${currentRole}`} className="flex w-fit items-center gap-2 lg:absolute left-0 top-0 border border-gray-200 px-2 py-1 lg:px-4 lg:py-2">
-                    <Image src="/LeftIcons.svg" className="w-5" alt="back" width={20} height={20} />
+                    <ChevronLeft className="w-5" />
                     Back
                 </Link>
                 <p className='text-center uppercase text-3xl md:text-5xl font-semibold font-big-shoulder w-full'>Applicants</p>

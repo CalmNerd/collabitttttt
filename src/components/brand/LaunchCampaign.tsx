@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from 'next/navigation';
-import { Plus } from "lucide-react";
+import { ChevronLeft, Plus } from "lucide-react";
 import MultipleSelector from "../ui/multiselect";
 import { useCreateCampaign } from "@/hooks/useCreateCampaign";
 import { toast } from "react-hot-toast";
@@ -267,7 +266,7 @@ const LaunchCampaign = () => {
             <div className="flex justify-start items-start w-full">
                 <button className=" border items-center border-[#2C3E42] px-4 py-2 hover:scale-105 hover:shadow-inner transition-all duration-100 delay-100 ease-linear flex gap-2">
                     <Link href="/" className="flex w-full items-center gap-2">
-                        <Image src="/LeftIcons.svg" className="w-5" alt="back" width={20} height={20} />
+                        <ChevronLeft className="w-5" />
                         Back
                     </Link>
                 </button>

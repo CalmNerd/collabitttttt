@@ -5,6 +5,7 @@ import Cards from "../Marketplace/Cards";
 import { useWishlist } from "@/hooks/useWishlist";
 import { Influencer } from "@/types/influencer";
 import { usePathname } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 
 const WishList = () => {
     const cardsPerPage = 8;
@@ -83,7 +84,7 @@ const WishList = () => {
                 <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8">
                     <a href={`/${currentRole}/marketplace`} className="flex items-center hover:opacity-80 transition-opacity">
                         <div className="flex items-center px-4 py-2 border border-gray-300 rounded-lg gap-x-2">
-                            <Image src="/leftIcons.svg" width={20} height={20} className="w-5 h-5" alt="back" />
+                            <ChevronLeft className="w-5 h-5" />
                             <span className="text-gray-800 font-medium">Back</span>
                         </div>
                     </a>
