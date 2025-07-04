@@ -78,10 +78,10 @@ const SignUp = () => {
         />
         <Image
           src="/SignUp.svg"
-          className="absolute z-30 top-10 lg:top-20 left-4 lg:left-20"
+          className="absolute z-30 top-10 left-1/2 -translate-x-1/2"
           alt="Sign up"
-          width={200}
-          height={200}
+          width={600}
+          height={600}
         />
       </div>
 

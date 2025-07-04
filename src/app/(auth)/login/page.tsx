@@ -45,16 +45,15 @@ const SignIn = () => {
             className="max-w-xl z-20 w-full"
             alt="Background"
             width={500}
-            height={500}
+            height={300}
             priority
           />
           <Image
             src="/SignUp.svg"
-            className="absolute z-30 top-10 lg:top-20 left-4 lg:left-20"
+            className="absolute z-30 top-10  left-1/2 -translate-x-1/2"
             alt="Sign up"
-            width={200}
-            height={200}
-            priority
+            width={600}
+            height={600}
           />
         </div>
         <div className="bg-[#FFFBF5] w-full lg:w-1/2 mx-auto h-full max-h-fit p-10">
@@ -81,13 +80,12 @@ const SignIn = () => {
           priority
         />
         <Image
-          src="/SignUp.svg"
-          className="absolute z-30 top-10 lg:top-20 left-4 lg:left-20"
-          alt="Sign up"
-          width={200}
-          height={200}
-          priority
-        />
+            src="/SignUp.svg"
+            className="absolute z-30 top-10  left-1/2 -translate-x-1/2"
+            alt="Sign up"
+            width={600}
+            height={600}
+          />
       </div>
 
       <div className="bg-[#FFFBF5] w-full lg:w-1/2 mx-auto h-full max-h-fit p-10">
