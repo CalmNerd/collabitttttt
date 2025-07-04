@@ -49,7 +49,7 @@ const ApplicantsHome = () => {
                     <ChevronLeft className="w-5" />
                     Back
                 </Link>
-                <p className='text-center uppercase text-3xl md:text-5xl font-semibold font-big-shoulder w-full'>Applicants</p>
+                <p className='text-center uppercase text-3xl md:text-5xl font-semibold font-big-shoulder w-full'>Your Campaigns</p>
             </div>
 
             {/* Campaigns Section */}
