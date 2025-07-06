@@ -16,6 +16,10 @@ export const campaignApi = {
       if (filters.isBrand) queryParams.append('isBrand', filters.isBrand);
       if (filters.orderBy) queryParams.append('orderBy', filters.orderBy);
       if (filters.orderDirection) queryParams.append('orderDirection', filters.orderDirection);
+      if (filters.isNegotiable !== undefined) queryParams.append('isNegotiable', filters.isNegotiable.toString());
+      if (filters.minPrice !== undefined) queryParams.append('minPrice', filters.minPrice.toString());
+      if (filters.maxPrice !== undefined) queryParams.append('maxPrice', filters.maxPrice.toString());
+      if (filters.collaborationType) queryParams.append('collaborationType', filters.collaborationType);
     }
 
     const url = `${API_ENDPOINTS.campaigns.list}?${queryParams.toString()}`;

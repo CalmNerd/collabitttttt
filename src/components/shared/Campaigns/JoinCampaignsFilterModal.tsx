@@ -12,7 +12,11 @@ interface FilterModalProps {
 
 const defaultFilters: CampaignFilters = {
   page: 1,
-  limit: 10
+  limit: 10,
+  minPrice: 200,
+  maxPrice: 4000,
+  isNegotiable: undefined,
+  collaborationType: undefined
 };
 
 const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFilters }: FilterModalProps) => {
@@ -33,6 +37,12 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
     { value: 'other', label: 'Other' }
   ];
 
+  const collaborationOptions = [
+    { value: 'paid', label: 'Paid' },
+    { value: 'barter', label: 'Barter' },
+    { value: 'both', label: 'Both' }
+  ];
+
   const sortOptions = [
     { value: 'startDate', label: 'Start Date' },
     { value: 'endDate', label: 'End Date' },
@@ -46,6 +56,11 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
     { value: 'all', label: 'All' }
   ];
 
+  const handleCollaborationTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value === '' ? undefined : e.target.value as 'paid' | 'barter' | 'both';
+    setLocalFilters({ ...localFilters, collaborationType: value });
+  };
+
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setLocalFilters({ ...localFilters, orderBy: e.target.value });
   };
@@ -56,6 +71,19 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
 
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setLocalFilters({ ...localFilters, status: e.target.value });
+  };
+
+  const handlePriceChange = (type: 'min' | 'max', value: string) => {
+    const numValue = value === '' ? undefined : Number(value);
+    setLocalFilters({ 
+      ...localFilters, 
+      [type === 'min' ? 'minPrice' : 'maxPrice']: numValue 
+    });
+  };
+
+  const handleNegotiableChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value === '' ? undefined : e.target.value === 'true';
+    setLocalFilters({ ...localFilters, isNegotiable: value });
   };
 
   const handleReset = () => {
@@ -80,6 +108,64 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
         </div>
 
         <div className="space-y-6">
+          {/* Collaboration Type */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Collaboration Type</label>
+            <select
+              value={localFilters.collaborationType || ''}
+              onChange={handleCollaborationTypeChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+            >
+              <option value="">Any</option>
+              {collaborationOptions.map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Price Range */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Price Range (₹)</label>
+            <div className="flex gap-4">
+              <div className="flex-1">
+                <input
+                  type="number"
+                  placeholder="Min Price"
+                  value={localFilters.minPrice || ''}
+                  onChange={(e) => handlePriceChange('min', e.target.value)}
+                  min={0}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+                />
+              </div>
+              <div className="flex-1">
+                <input
+                  type="number"
+                  placeholder="Max Price"
+                  value={localFilters.maxPrice || ''}
+                  onChange={(e) => handlePriceChange('max', e.target.value)}
+                  min={0}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Negotiability */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Payment Negotiability</label>
+            <select
+              value={localFilters.isNegotiable?.toString() || ''}
+              onChange={handleNegotiableChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+            >
+              <option value="">Any</option>
+              <option value="true">Negotiable</option>
+              <option value="false">Non-Negotiable</option>
+            </select>
+          </div>
+
           {/* Niche Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Niche</label>
@@ -157,7 +243,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
                 onApply(localFilters);
                 onClose();
               }}
-              className="px-4 py-2 bg-[#279C9C] text-white rounded-md hover:bg-[#1e7b7b]"
+              className="px-4 py-2 bg-[#279C9C] text-white rounded-md hover:bg-[#279C9C]/90"
             >
               Apply Filters
             </button>
