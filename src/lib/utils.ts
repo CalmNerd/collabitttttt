@@ -15,3 +15,10 @@ export const formatFollowerCount = (count: number): string => {
   }
   return count.toString();
 };
+
+export const randomPastelColorGenerator = (): string => {
+  const hue = Math.floor(Math.random() * 360)
+  const saturation = Math.floor(Math.random() * 30) + 70
+  const lightness = Math.floor(Math.random() * 20) + 70
+  return `hsl(${hue}, ${saturation}%, ${lightness}%)`
+}

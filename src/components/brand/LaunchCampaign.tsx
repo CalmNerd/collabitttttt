@@ -1,270 +1,353 @@
-"use client";
+"use client"
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from 'next/navigation';
-import { ChevronLeft, Plus } from "lucide-react";
-import MultipleSelector from "../ui/multiselect";
-import { useCreateCampaign } from "@/hooks/useCreateCampaign";
-import { toast } from "react-hot-toast";
-import InfluencerFormCard, { Requirement } from "./InfluencerForm";
-import { campaignSchema } from "@/lib/utils/validators";
+import type React from "react"
+import { useState } from "react"
+import { ChevronLeft, Plus, X } from "lucide-react"
+import Link from "next/link"
+import { randomPastelColorGenerator } from "@/lib/utils"
+import MultipleSelector from "../ui/multiselect"
+import { toast } from "react-hot-toast"
+import { useCreateCampaign } from "@/hooks/useCreateCampaign"
+import { usePathname } from "next/navigation"
 
-// Types
-interface Campaign {
-    id?: string;
-    title: string;
-    description: string;
-    start: string;
-    end: string;
-    type: 'Paid' | 'Barter' | 'Both';
-    requirements: Requirement[];
-    niches: string[];
+type ContentType = "Instagram Reels" | "Instagram Posts" | "Instagram Stories"
+
+interface ContentRequirement {
+    name: ContentType
+    value: number
 }
 
-// Form Errors Type
-interface InfluencerFormErrors {
-    type?: string;
-    noOfInfluencers?: string;
-    minimumPayment?: string;
-    maximumPayment?: string;
-    negotiablePayment?: string;
+type InfluencerType = "nano" | "micro" | "macro" | "mega"
+
+interface InfluencerCategory {
+    name: string
+    type: InfluencerType | ""
+    noOfInfluencers: number
+    minimumPayment: number
+    maximumPayment: number
+    negotiablePayment: boolean
+    contentRequirements: ContentRequirement[]
 }
 
-interface FormErrors {
-    name?: string;
-    description?: string;
-    start?: string;
-    end?: string;
-    type?: string;
-    niches?: string;
-    requirements?: string;
-    startDate?: string;
-    endDate?: string;
-    collaborationType?: string;
-    [key: string]: string | InfluencerFormErrors | undefined;
+interface FormData {
+    name: string
+    niche: string[]
+    description: string
+    collaborationType: "paid" | "barter" | "both"
+    startDate: string
+    endDate: string
+    influencerCategories: InfluencerCategory[]
 }
 
-// Custom Dropdown Component
-// interface CustomDropdownProps {
-//     value: string;
-//     onChange: (value: string) => void;
-//     options: { value: string; label: string }[];
-//     placeholder: string;
-//     className?: string;
-// }
+const NICHE_OPTIONS = [
+    "Lifestyle",
+    "Technology",
+    "Fashion",
+    "Food",
+    "Travel",
+    "Fitness",
+    "Beauty",
+    "Gaming",
+    "Music",
+    "Sports",
+    "Education",
+    "Business",
+]
 
+const INFLUENCER_TYPES = [
+    { value: "nano" as const, label: "Nano Influencers" },
+    { value: "micro" as const, label: "Micro Influencers" },
+    { value: "macro" as const, label: "Macro Influencers" },
+    { value: "mega" as const, label: "Mega Influencers" },
+] as const
 
-// Main Launch Campaign Component
-const LaunchCampaign = () => {
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [formErrors, setFormErrors] = useState<FormErrors>({});
-    const pathname = usePathname();
-    const currentRole = pathname.split('/')[1];
+const CONTENT_TYPES = [
+    { name: "Instagram Reels" as const, key: "reels" },
+    { name: "Instagram Posts" as const, key: "posts" },
+    { name: "Instagram Stories" as const, key: "stories" },
+] as const
 
-    // Form state
-    const [campaignData, setCampaignData] = useState<Omit<Campaign, 'id' | 'requirements'>>({
-        title: '',
-        description: '',
-        start: '',
-        end: '',
-        type: 'Paid',
-        niches: []
-    });
+const CustomDropdown = ({
+    value,
+    onChange,
+    options,
+    placeholder,
+    className = "",
+}: {
+    value: string
+    onChange: (value: InfluencerType | "") => void
+    options: { value: InfluencerType | ""; label: string }[]
+    placeholder: string
+    className?: string
+}) => {
+    const [isOpen, setIsOpen] = useState(false)
+    const selectedOption = options.find((option) => option.value === value)
 
-    // Influencer requirements state with individual management
-    const [requirements, setRequirements] = useState<Requirement[]>([]);
-    const [colors, setColors] = useState<string[]>([]);
+    return (
+        <div className={`relative ${className}`}>
+            <button
+                type="button"
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-left flex items-center justify-between hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+            >
+                <span className={`text-base ${selectedOption ? "text-gray-900" : "text-gray-500"}`}>
+                    {selectedOption ? selectedOption.label : placeholder}
+                </span>
+                <svg
+                    className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${isOpen ? "transform rotate-180" : ""}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path d="M19 9l-7 7-7-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+            </button>
+            {isOpen && (
+                <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto">
+                    {options.map((option) => (
+                        <button
+                            key={option.value}
+                            type="button"
+                            onClick={() => {
+                                onChange(option.value)
+                                setIsOpen(false)
+                            }}
+                            className={`w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors duration-150 ${value === option.value ? "bg-blue-50 text-blue-700" : "text-gray-900"}`}
+                        >
+                            {option.label}
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
 
-    const router = useRouter();
-    const { createCampaign, isLoading, error } = useCreateCampaign();
+// Content Block Component
+const ContentBlock = ({
+    title,
+    children,
+    className = "",
+}: {
+    title: string
+    children: React.ReactNode
+    className?: string
+}) => (
+    <div className={`bg-white rounded-lg border border-gray-200 p-5 ${className}`}>
+        <h3 className="text-lg font-semibold text-gray-800 mb-4 font-['Helvetica']">{title}</h3>
+        {children}
+    </div>
+)
 
-    // Initialize with one influencer form
-    useEffect(() => {
-        if (requirements.length === 0) {
-            addInfluencerCard();
+export default function LaunchCampaign() {
+    const { createCampaign, isLoading } = useCreateCampaign()
+    const [formData, setFormData] = useState<FormData>({
+        name: "",
+        niche: [],
+        description: "",
+        collaborationType: "paid",
+        startDate: "",
+        endDate: "",
+        influencerCategories: [
+            {
+                name: "",
+                type: "" as InfluencerType | "",
+                noOfInfluencers: 0,
+                minimumPayment: 0,
+                maximumPayment: 0,
+                negotiablePayment: false,
+                contentRequirements: [],
+            },
+        ],
+    })
+
+    const [errors, setErrors] = useState<Record<string, string>>({})
+    const [colors, setColors] = useState<string[]>([])
+    const [isModalOpen, setIsModalOpen] = useState(false)
+    const currentRoute = usePathname().split("/")[1]
+
+    // Initialize colors
+    useState(() => {
+        if (colors.length === 0) {
+            setColors([randomPastelColorGenerator()])
         }
-    }, []);
+    })
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        const { name, value } = e.target;
-        setCampaignData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-        // Clear error when user starts typing
-        if (formErrors[name]) {
-            setFormErrors(prev => ({ ...prev, [name]: undefined }));
-        }
-    };
-
-    const updateRequirement = (id: string, updates: Partial<Requirement>) => {
-        setRequirements(prev =>
-            prev.map(req =>
-                req.id === id ? { ...req, ...updates } : req
-            )
-        );
-        // Clear requirements error when user updates a requirement
-        if (formErrors.requirements) {
-            setFormErrors(prev => ({ ...prev, requirements: undefined }));
-        }
-    };
-
-    const removeRequirement = (id: string) => {
-        if (requirements.length <= 1) {
-            toast.error("At least one influencer form is required");
-            return;
-        }
-        setRequirements(prev => prev.filter(req => req.id !== id));
-        setColors(prev => {
-            const index = requirements.findIndex(req => req.id === id);
-            if (index > -1) {
-                const newColors = [...prev];
-                newColors.splice(index, 1);
-                return newColors;
-            }
-            return prev;
-        });
-    };
+    const clearForm = () => {
+        setFormData({
+            name: "",
+            niche: [],
+            description: "",
+            collaborationType: "paid",
+            startDate: "",
+            endDate: "",
+            influencerCategories: [
+                {
+                    name: "",
+                    type: "" as InfluencerType | "",
+                    noOfInfluencers: 0,
+                    minimumPayment: 0,
+                    maximumPayment: 0,
+                    negotiablePayment: false,
+                    contentRequirements: [],
+                },
+            ],
+        })
+        setErrors({})
+        setColors([randomPastelColorGenerator()])
+    }
 
     const validateForm = () => {
-        try {
-            const payload = {
-                name: campaignData.title,
-                description: campaignData.description,
-                startDate: campaignData.start,
-                endDate: campaignData.end,
-                niche: campaignData.niches,
-                collaborationType: campaignData.type.toLowerCase() as 'paid' | 'barter' | 'both',
-                influencerCategories: requirements.map(req => ({
-                    name: `${req.influencerType.charAt(0).toUpperCase()}${req.influencerType.slice(1)} Influencers`,
-                    type: req.influencerType.toLowerCase() as 'mega' | 'macro' | 'micro' | 'nano',
-                    noOfInfluencers: req.count,
-                    minimumPayment: req.paymentMin || 0,
-                    maximumPayment: req.paymentMax || 0,
-                    negotiablePayment: req.negotiate,
-                    contentRequirements: [
-                        { name: "Instagram Posts" as const, value: req.posts ? (req.postsCount || 1) : 0 },
-                        { name: "Instagram Stories" as const, value: req.story ? (req.storyCount || 1) : 0 },
-                        { name: "Instagram Reels" as const, value: req.reels ? (req.reelsCount || 1) : 0 }
-                    ].filter(content => content.value > 0)
-                }))
-            };
+        const newErrors: Record<string, string> = {}
 
-            campaignSchema.parse(payload);
-            return true;
-        } catch (err: any) {
-            const errors: FormErrors = {};
-            if (err.errors) {
-                err.errors.forEach((error: any) => {
-                    const path = error.path.join('.');
-                    if (path.startsWith('influencerCategories')) {
-                        const [index, field] = path.split('.');
-                        const reqId = requirements[parseInt(index)].id;
-                        if (!errors[reqId]) errors[reqId] = {} as FormErrors;
-                        (errors[reqId] as FormErrors)[field] = error.message;
-                    } else {
-                        errors[path] = error.message;
+        // Campaign validation
+        if (!formData.name.trim()) newErrors.name = "Campaign name is required"
+        if (formData.niche.length === 0) newErrors.niche = "At least one niche is required"
+        if (!formData.description.trim()) newErrors.description = "Description is required"
+        else if (formData.description.length < 200) newErrors.description = "Description must be at least 200 characters"
+        if (!formData.startDate) newErrors.startDate = "Start date is required"
+        if (!formData.endDate) newErrors.endDate = "End date is required"
+
+        // Influencer validation
+        formData.influencerCategories.forEach((influencer, index) => {
+            if (!influencer.type) newErrors[`influencer_${index}_type`] = "Influencer type is required"
+            if (!influencer.noOfInfluencers || influencer.noOfInfluencers <= 0) {
+                newErrors[`influencer_${index}_count`] = "Number of influencers is required"
+            }
+            if (!influencer.minimumPayment || influencer.minimumPayment <= 0) {
+                newErrors[`influencer_${index}_minPayment`] = "Minimum payment is required"
+            }
+            if (!influencer.maximumPayment || influencer.maximumPayment <= 0) {
+                newErrors[`influencer_${index}_maxPayment`] = "Maximum payment is required"
+            }
+            if (influencer.maximumPayment < influencer.minimumPayment) {
+                newErrors[`influencer_${index}_maxPayment`] = "Maximum payment must be greater than minimum payment"
+            }
+        })
+
+        setErrors(newErrors)
+        return Object.keys(newErrors).length === 0
+    }
+
+    const clearError = (field: string) => {
+        if (errors[field]) {
+            setErrors((prev) => {
+                const newErrors = { ...prev }
+                delete newErrors[field]
+                return newErrors
+            })
+        }
+    }
+
+    const clearInfluencerError = (index: number, field: string) => {
+        const errorKey = `influencer_${index}_${field}`
+        if (errors[errorKey]) {
+            setErrors((prev) => {
+                const newErrors = { ...prev }
+                delete newErrors[errorKey]
+                return newErrors
+            })
+        }
+    }
+
+    const updateInfluencer = (index: number, field: string, value: any) => {
+        setFormData((prev) => ({
+            ...prev,
+            influencerCategories: prev.influencerCategories.map((inf, i) => (i === index ? { ...inf, [field]: value } : inf)),
+        }))
+
+        // Clear errors based on field and value
+        if (field === "type" && value) clearInfluencerError(index, "type")
+        if (field === "noOfInfluencers" && value > 0) clearInfluencerError(index, "count")
+        if (field === "minimumPayment" && value > 0) clearInfluencerError(index, "minPayment")
+        if (field === "maximumPayment" && value > 0) clearInfluencerError(index, "maxPayment")
+    }
+
+    const updateInfluencerContent = (influencerIndex: number, contentType: ContentType, value: number, checked: boolean) => {
+        setFormData((prev) => {
+            const updatedCategories = prev.influencerCategories.map((inf, i) => {
+                if (i === influencerIndex) {
+                    const existingContent = inf.contentRequirements.filter((c) => c.name !== contentType)
+                    const newContent = checked && value > 0 ? [{ name: contentType, value }] : []
+                    return {
+                        ...inf,
+                        contentRequirements: [...existingContent, ...newContent],
                     }
-                });
+                }
+                return inf
+            })
+            return {
+                ...prev,
+                influencerCategories: updatedCategories,
             }
-            setFormErrors(errors);
-            return false;
+        })
+    }
+
+    const addInfluencer = () => {
+        const color = randomPastelColorGenerator()
+        setColors((prev) => [...prev, color])
+        setFormData((prev) => ({
+            ...prev,
+            influencerCategories: [
+                ...prev.influencerCategories,
+                {
+                    name: "",
+                    type: "" as InfluencerType | "",
+                    noOfInfluencers: 0,
+                    minimumPayment: 0,
+                    maximumPayment: 0,
+                    negotiablePayment: false,
+                    contentRequirements: [],
+                },
+            ],
+        }))
+    }
+
+    const removeInfluencer = (index: number) => {
+        if (formData.influencerCategories.length > 1) {
+            setFormData((prev) => ({
+                ...prev,
+                influencerCategories: prev.influencerCategories.filter((_, i) => i !== index),
+            }))
+            setColors((prev) => prev.filter((_, i) => i !== index))
         }
-    };
+    }
 
-    const handleLaunchCampaign = async () => {
-        try {
-            if (!validateForm()) {
-                toast.error("Please fill in all required fields marked with *");
-                return;
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (validateForm()) {
+            // Update influencer names based on type and ensure all types are valid
+            const finalData = {
+                ...formData,
+                influencerCategories: formData.influencerCategories.map((inf) => ({
+                    ...inf,
+                    name: INFLUENCER_TYPES.find((t) => t.value === inf.type)?.label || inf.name,
+                    type: inf.type as InfluencerType // This is safe because validateForm ensures type is not empty
+                })),
             }
+            try {
+                const response = await createCampaign(finalData)
 
-            const payload = {
-                name: campaignData.title,
-                description: campaignData.description,
-                startDate: campaignData.start,
-                endDate: campaignData.end,
-                niche: campaignData.niches,
-                collaborationType: campaignData.type.toLowerCase() as 'paid' | 'barter' | 'both',
-                influencerCategories: requirements.map(req => ({
-                    name: `${req.influencerType.charAt(0).toUpperCase()}${req.influencerType.slice(1)} Influencers`,
-                    type: req.influencerType.toLowerCase() as 'mega' | 'macro' | 'micro' | 'nano',
-                    noOfInfluencers: req.count,
-                    minimumPayment: req.paymentMin || 0,
-                    maximumPayment: req.paymentMax || 0,
-                    negotiablePayment: req.negotiate,
-                    contentRequirements: [
-                        { name: "Instagram Posts" as const, value: req.posts ? (req.postsCount || 1) : 0 },
-                        { name: "Instagram Stories" as const, value: req.story ? (req.storyCount || 1) : 0 },
-                        { name: "Instagram Reels" as const, value: req.reels ? (req.reelsCount || 1) : 0 }
-                    ].filter(content => content.value > 0)
-                }))
-            };
-
-            const response = await createCampaign(payload);
-
-            if (response.success) {
-                setIsModalOpen(true);
-                clearAll();
-            } else {
-                throw new Error(response.error || 'Failed to create campaign');
+                if (response.success) {
+                    setIsModalOpen(true)
+                    clearForm()
+                    // toast.success("Campaign created successfully!")
+                } else {
+                    throw new Error(response.error || "Failed to create campaign")
+                }
+            } catch (err) {
+                const errorMessage = err instanceof Error ? err.message : "An unexpected error occurred"
+                console.error("Error creating campaign:", errorMessage)
+                toast.error(errorMessage)
             }
-        } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-            console.error('Error creating campaign:', errorMessage);
-            toast.error(errorMessage);
         }
-    };
-
-    const addInfluencerCard = () => {
-        const color = randomPastelColorGenerator();
-        const newRequirement: Requirement = {
-            id: `req-${Date.now()}-${Math.random()}`,
-            influencerType: '',
-            count: 0,
-            paymentMin: undefined,
-            paymentMax: undefined,
-            negotiate: false,
-            reels: false,
-            posts: false,
-            story: false,
-            reelsCount: undefined,
-            postsCount: undefined,
-            storyCount: undefined
-        };
-
-        setColors(prev => [...prev, color]);
-        setRequirements(prev => [...prev, newRequirement]);
-    };
-
-    const randomPastelColorGenerator = (): string => {
-        const hue = Math.floor(Math.random() * 360);
-        const saturation = Math.floor(Math.random() * 30) + 70;
-        const lightness = Math.floor(Math.random() * 20) + 70;
-        return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-    };
-
-    const clearAll = () => {
-        setCampaignData({
-            title: '',
-            description: '',
-            start: '',
-            end: '',
-            type: 'Paid',
-            niches: []
-        });
-        setRequirements([]);
-        setColors([]);
-        // Add one default form after clearing
-        addInfluencerCard();
-    };
+    }
 
     return (
         <div className="flex flex-col justify-center max-w-7xl mx-auto w-full items-center gap-5 py-14 px-8">
             {/* Back Button */}
             <div className="flex justify-start items-start w-full">
-                <button className=" border items-center border-[#2C3E42] px-4 py-2 hover:scale-105 hover:shadow-inner transition-all duration-100 delay-100 ease-linear flex gap-2">
+                <button className="border items-center border-[#2C3E42] px-4 py-2 hover:scale-105 hover:shadow-inner transition-all duration-100 delay-100 ease-linear flex gap-2">
                     <Link href="/" className="flex w-full items-center gap-2">
                         <ChevronLeft className="w-5" />
                         Back
@@ -279,175 +362,350 @@ const LaunchCampaign = () => {
                 </p>
             </div>
 
-            {/* Error Display */}
-            {error && (
-                <div className="w-full p-4 bg-red-100 border border-red-400 text-red-700 rounded">
-                    {error}
-                </div>
-            )}
-
-            {/* Campaign Details Form */}
-            <div className="mt-3 w-full relative rounded-md border-2 border-gray-600 bg-white">
-                <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600 rounded-md" />
-                <div className="pb-4 p-6 bg-orange-100 rounded-md border-b-2 border-b-gray-600">
-                    <h2 className="text-2xl font-bold font-['Helvetica'] uppercase text-zinc-700">
-                        Campaign Details
-                    </h2>
-                </div>
-
-                <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {/* Campaign Name */}
-                    <div>
-                        <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
-                            Campaign Name <span className="text-red-500">*</span>
-                        </p>
-                        <input
-                            type="text"
-                            name="title"
-                            value={campaignData.title}
-                            onChange={handleInputChange}
-                            className="mt-2 w-full pt-4 pb-4 px-5 text-lg border border-gray-300"
-                        />
+            <form onSubmit={handleSubmit} className="w-full space-y-8">
+                {/* Campaign Details Form */}
+                <div className="mt-3 w-full relative rounded-md border-2 border-gray-600 bg-white">
+                    <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600 rounded-md" />
+                    <div className="pb-4 p-6 bg-orange-100 rounded-md border-b-2 border-b-gray-600">
+                        <h2 className="text-2xl font-bold font-['Helvetica'] uppercase text-zinc-700">Campaign Details</h2>
                     </div>
-
-                    {/* Niche Selection */}
-                    <div>
-                        <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal mb-2">
-                            Add Niche <span className="text-red-500">*</span>
-                        </p>
-                        <div className="relative">
-                            <MultipleSelector
-                                className="py-3 rounded-none"
-                                commandProps={{
-                                    label: "Select Niches",
-                                }}
-                                value={campaignData.niches.map(niche => ({ value: niche, label: niche }))}
-                                onChange={(options) => {
-                                    setCampaignData(prev => ({
-                                        ...prev,
-                                        niches: options.map(opt => opt.value)
-                                    }));
-                                }}
-                                defaultOptions={[
-                                    'Fashion', 'Beauty', 'Lifestyle', 'Technology',
-                                    'Food', 'Travel', 'Fitness', 'Gaming', 'Education'
-                                ].map(niche => ({ value: niche, label: niche }))}
-                                placeholder="Select Niches"
-                                emptyIndicator={<p className="text-center text-sm">No results found</p>}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Campaign Description */}
-                    <div className="mt-5 md:col-span-1">
-                        <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
-                            Campaign Description <span className="text-red-500">*</span>
-                        </p>
-                        <textarea
-                            name="description"
-                            value={campaignData.description}
-                            onChange={handleInputChange}
-                            rows={4}
-                            className="mt-1 block px-5 text-lg w-full shadow-sm sm:text-sm focus:ring-indigo-500 focus:border-indigo-500 border border-gray-300 rounded-md py-8"
-                        />
-                    </div>
-
-                    {/* Collaboration Type and Dates */}
-                    <div className="md:col-span-1 space-y-8">
+                    <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {/* Campaign Name */}
                         <div>
                             <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
-                                Type of Collaboration <span className="text-red-500">*</span>
+                                Campaign Name <span className="text-red-500">*</span>
                             </p>
-                            <div className="flex mt-2">
-                                {['Paid', 'Barter', 'Both'].map((type) => (
-                                    <label key={type} className="flex items-center mr-4">
-                                        <input
-                                            type="radio"
-                                            name="type"
-                                            value={type}
-                                            checked={campaignData.type === type}
-                                            onChange={handleInputChange}
-                                            className="focus:ring-indigo-500 h-5 w-5 text-indigo-600 border-gray-300"
-                                        />
-                                        <p className="ml-2 text-lg font-normal text-zinc-500 font-['Helvetica'] leading-snug">
-                                            {type}
-                                        </p>
-                                    </label>
-                                ))}
+                            <input
+                                type="text"
+                                value={formData.name}
+                                onChange={(e) => {
+                                    setFormData((prev) => ({ ...prev, name: e.target.value }))
+                                    if (e.target.value.trim()) clearError("name")
+                                }}
+                                className="mt-2 w-full pt-4 pb-4 px-5 text-lg border border-gray-300"
+                            />
+                            {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                        </div>
+
+                        {/* Niche Selection */}
+                        <div>
+                            <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal mb-2">
+                                Add Niche <span className="text-red-500">*</span>
+                            </p>
+                            <div className="relative">
+                                <MultipleSelector
+                                    className="py-3 rounded-none"
+                                    value={formData.niche.map((niche) => ({ value: niche, label: niche }))}
+                                    onChange={(options) => {
+                                        const newNiches = options.map((opt) => opt.value)
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            niche: newNiches,
+                                        }))
+                                        if (newNiches.length > 0) clearError("niche")
+                                    }}
+                                    defaultOptions={NICHE_OPTIONS.map((niche) => ({ value: niche, label: niche }))}
+                                    placeholder="Select Niches"
+                                />
+                            </div>
+                            {errors.niche && <p className="text-red-500 text-sm mt-1">{errors.niche}</p>}
+                        </div>
+
+                        {/* Campaign Description */}
+                        <div className="mt-5 md:col-span-1">
+                            <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
+                                Campaign Description <span className="text-red-500">*</span>
+                            </p>
+                            <textarea
+                                value={formData.description}
+                                onChange={(e) => {
+                                    setFormData((prev) => ({ ...prev, description: e.target.value }))
+                                    if (e.target.value.trim() && e.target.value.length >= 200) clearError("description")
+                                }}
+                                rows={4}
+                                className="mt-1 block px-5 text-lg w-full shadow-sm sm:text-sm focus:ring-indigo-500 focus:border-indigo-500 border border-gray-300 rounded-md py-8"
+                            />
+                            <div className="flex justify-between text-sm mt-1">
+                                {errors.description && <p className="text-red-500">{errors.description}</p>}
+                                <p className="text-gray-500">{formData.description.length}/200</p>
                             </div>
                         </div>
 
-                        <div className="flex gap-4 w-full">
-                            <div className="flex flex-col w-1/2">
+                        {/* Collaboration Type and Dates */}
+                        <div className="md:col-span-1 space-y-8">
+                            <div>
                                 <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
-                                    Start Date <span className="text-red-500">*</span>
+                                    Type of Collaboration <span className="text-red-500">*</span>
                                 </p>
-                                <input
-                                    type="date"
-                                    name="start"
-                                    value={campaignData.start}
-                                    onChange={handleInputChange}
-                                    className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 font-['Helvetica'] leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
-                                />
+                                <div className="flex mt-2">
+                                    {["paid", "barter", "both"].map((type) => (
+                                        <label key={type} className="flex items-center mr-4">
+                                            <input
+                                                type="radio"
+                                                name="collaborationType"
+                                                value={type}
+                                                checked={formData.collaborationType === type}
+                                                onChange={(e) => setFormData((prev) => ({ ...prev, collaborationType: e.target.value as "paid" | "barter" | "both" }))}
+                                                className="focus:ring-indigo-500 h-5 w-5 text-indigo-600 border-gray-300"
+                                            />
+                                            <p className="ml-2 text-lg font-normal text-zinc-500 font-['Helvetica'] leading-snug">
+                                                {type.charAt(0).toUpperCase() + type.slice(1)}
+                                            </p>
+                                        </label>
+                                    ))}
+                                </div>
                             </div>
-                            <div className="flex flex-col w-1/2">
-                                <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
-                                    End Date <span className="text-red-500">*</span>
-                                </p>
-                                <input
-                                    type="date"
-                                    name="end"
-                                    value={campaignData.end}
-                                    onChange={handleInputChange}
-                                    className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 font-['Helvetica'] leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
-                                />
+                            <div className="flex gap-4 w-full">
+                                <div className="flex flex-col w-1/2">
+                                    <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
+                                        Start Date <span className="text-red-500">*</span>
+                                    </p>
+                                    <input
+                                        type="date"
+                                        value={formData.startDate}
+                                        onChange={(e) => {
+                                            setFormData((prev) => ({ ...prev, startDate: e.target.value }))
+                                            if (e.target.value) clearError("startDate")
+                                        }}
+                                        className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 font-['Helvetica'] leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
+                                    />
+                                    {errors.startDate && <p className="text-red-500 text-sm mt-1">{errors.startDate}</p>}
+                                </div>
+                                <div className="flex flex-col w-1/2">
+                                    <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
+                                        End Date <span className="text-red-500">*</span>
+                                    </p>
+                                    <input
+                                        type="date"
+                                        value={formData.endDate}
+                                        onChange={(e) => {
+                                            setFormData((prev) => ({ ...prev, endDate: e.target.value }))
+                                            if (e.target.value) clearError("endDate")
+                                        }}
+                                        className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 font-['Helvetica'] leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
+                                    />
+                                    {errors.endDate && <p className="text-red-500 text-sm mt-1">{errors.endDate}</p>}
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Influencer Cards */}
-            {requirements.map((requirement, index) => (
-                <InfluencerFormCard
-                    key={requirement.id}
-                    requirement={requirement}
-                    number={index + 1}
-                    color={colors[index]}
-                    onUpdate={updateRequirement}
-                    onRemove={removeRequirement}
-                    errors={formErrors[requirement.id] as InfluencerFormErrors | undefined}
-                />
-            ))}
-
-            {/* Action Buttons */}
-            <div className="container mx-auto px-4 py-6">
-                <div className="flex flex-col items-start mb-4 gap-5">
-                    <button
-                        onClick={addInfluencerCard}
-                        className="flex items-center gap-x-2 px-4 py-2 border border-transparent text-orange-500 text-xl font-medium font-['Helvetica'] leading-normal rounded-md focus:outline-none active:text-white hover:text-white hover:bg-orange-500 transition duration-150 ease-in-out"
-                    >
-                        <Plus />
-                        Add Influencer Detail
-                    </button>
-
-                    <div className="flex justify-between border-gray-200 w-full mt-4">
-                        <button
-                            onClick={clearAll}
-                            className="text-xl border-2 rounded-md px-6 py-2 border-gray-900 font-medium font-['Helvetica'] leading-normal text-gray-600 hover:text-gray-800 focus:outline-none focus:underline transition duration-150 ease-in-out"
+                {/* Influencer Cards */}
+                {formData.influencerCategories.map((influencer, index) => (
+                    <div key={index} className="relative w-full max-w-7xl mx-auto bg-white rounded-md border-2 border-gray-600">
+                        <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600 rounded-md" />
+                        {/* Header */}
+                        <div
+                            className="px-6 py-5 flex items-center justify-between rounded-md border-b-2 border-b-gray-600"
+                            style={{ backgroundColor: colors[index] || randomPastelColorGenerator() }}
                         >
-                            Clear All
-                        </button>
+                            <h2 className="text-2xl font-bold font-['Helvetica'] text-gray-800">Influencer {index + 1}</h2>
+                            {formData.influencerCategories.length > 1 && (
+                                <button
+                                    type="button"
+                                    onClick={() => removeInfluencer(index)}
+                                    className="p-2 hover:bg-black/10 rounded-full transition-colors duration-200"
+                                >
+                                    <X className="w-6 h-6 text-gray-700" />
+                                </button>
+                            )}
+                        </div>
+                        {/* Content */}
+                        <div className="p-6 space-y-6 bg-gray-50 rounded-md">
+                            {/* Basic Info */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <ContentBlock title="Influencer Details">
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                                Influencer Type <span className="text-red-500">*</span>
+                                            </label>
+                                            <CustomDropdown
+                                                value={influencer.type}
+                                                onChange={(value) => {
+                                                    if (value) {
+                                                        updateInfluencer(index, "type", value)
+                                                    }
+                                                }}
+                                                options={[
+                                                    { value: "" as const, label: "Select Influencer Type" },
+                                                    ...INFLUENCER_TYPES
+                                                ]}
+                                                placeholder="Select Influencer Type"
+                                                className="border-gray-300"
+                                            />
+                                            {errors[`influencer_${index}_type`] && (
+                                                <p className="text-red-500 text-sm mt-1">{errors[`influencer_${index}_type`]}</p>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                                Number of Influencers <span className="text-red-500">*</span>
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                value={influencer.noOfInfluencers || ""}
+                                                onChange={(e) =>
+                                                    updateInfluencer(index, "noOfInfluencers", Number.parseInt(e.target.value) || 0)
+                                                }
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                                placeholder="Enter count"
+                                            />
+                                            {errors[`influencer_${index}_count`] && (
+                                                <p className="text-red-500 text-sm mt-1">{errors[`influencer_${index}_count`]}</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </ContentBlock>
+                                <ContentBlock title="Content Requirements">
+                                    <div className="space-y-4">
+                                        {CONTENT_TYPES.map((contentType) => {
+                                            const existingContent = influencer.contentRequirements.find((c) => c.name === contentType.name)
+                                            const isChecked = !!existingContent
+                                            const value = existingContent?.value || 0
+
+                                            return (
+                                                <div key={contentType.key} className="flex items-center space-x-3">
+                                                    <div className="flex items-center">
+                                                        <input
+                                                            id={`${contentType.key}-${index}`}
+                                                            type="checkbox"
+                                                            checked={isChecked}
+                                                            onChange={(e) => {
+                                                                updateInfluencerContent(
+                                                                    index,
+                                                                    contentType.name,
+                                                                    e.target.checked ? 1 : 0,
+                                                                    e.target.checked
+                                                                )
+                                                            }}
+                                                            className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                                        />
+                                                        <label
+                                                            htmlFor={`${contentType.key}-${index}`}
+                                                            className="ml-3 text-sm font-medium text-gray-700 min-w-0 flex-1"
+                                                        >
+                                                            {contentType.name.replace("Instagram ", "")}
+                                                        </label>
+                                                    </div>
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        value={isChecked ? value : ""}
+                                                        onChange={(e) =>
+                                                            updateInfluencerContent(
+                                                                index,
+                                                                contentType.name,
+                                                                Number.parseInt(e.target.value) || 0,
+                                                                isChecked,
+                                                            )
+                                                        }
+                                                        disabled={!isChecked}
+                                                        className="w-20 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-400 transition-all duration-200"
+                                                        placeholder="0"
+                                                    />
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                </ContentBlock>
+                            </div>
+                            {/* Payment Section */}
+                            <ContentBlock title="Payment Information">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            Payment Range <span className="text-red-500">*</span>
+                                        </label>
+                                        <div className="flex space-x-3">
+                                            <div className="flex-1">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    placeholder="Min amount"
+                                                    value={influencer.minimumPayment || ""}
+                                                    onChange={(e) =>
+                                                        updateInfluencer(index, "minimumPayment", Number.parseInt(e.target.value) || 0)
+                                                    }
+                                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                                />
+                                            </div>
+                                            <span className="flex items-center text-gray-500 px-2">to</span>
+                                            <div className="flex-1">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    placeholder="Max amount"
+                                                    value={influencer.maximumPayment || ""}
+                                                    onChange={(e) =>
+                                                        updateInfluencer(index, "maximumPayment", Number.parseInt(e.target.value) || 0)
+                                                    }
+                                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                                />
+                                            </div>
+                                        </div>
+                                        {(errors[`influencer_${index}_minPayment`] || errors[`influencer_${index}_maxPayment`]) && (
+                                            <p className="text-red-500 text-sm mt-1">
+                                                {errors[`influencer_${index}_minPayment`] || errors[`influencer_${index}_maxPayment`]}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center justify-center md:justify-start">
+                                        <div className="flex items-center">
+                                            <input
+                                                id={`negotiate-${index}`}
+                                                type="checkbox"
+                                                checked={influencer.negotiablePayment || false}
+                                                onChange={(e) => updateInfluencer(index, "negotiablePayment", e.target.checked)}
+                                                className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                            />
+                                            <label htmlFor={`negotiate-${index}`} className="ml-3 text-sm font-medium text-gray-700">
+                                                Open to Negotiation
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ContentBlock>
+                        </div>
+                    </div>
+                ))}
+
+                {/* Action Buttons */}
+                <div className="container mx-auto px-4 py-6">
+                    <div className="flex flex-col items-start mb-4 gap-5">
                         <button
-                            onClick={handleLaunchCampaign}
-                            disabled={isLoading}
-                            className={`px-6 py-2 border border-transparent text-white text-xl font-medium font-['Helvetica'] leading-normal rounded-md bg-orange-600 hover:bg-orange-700 focus:outline-none focus:border-orange-800 focus:ring-orange active:bg-orange-800 transition duration-150 ease-in-out ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            type="button"
+                            onClick={addInfluencer}
+                            className="flex items-center gap-x-2 px-4 py-2 border border-transparent text-orange-500 text-xl font-medium font-['Helvetica'] leading-normal rounded-md focus:outline-none active:text-white hover:text-white hover:bg-orange-500 transition duration-150 ease-in-out"
                         >
-                            {isLoading ? 'Launching...' : 'Launch Campaign'}
+                            <Plus />
+                            Add Influencer Detail
                         </button>
+                        <div className="flex justify-between border-gray-200 w-full mt-4">
+                            <button
+                                type="button"
+                                onClick={clearForm}
+                                className="text-xl border-2 rounded-md px-6 py-2 border-gray-900 font-medium font-['Helvetica'] leading-normal text-gray-600 hover:text-gray-800 focus:outline-none focus:underline transition duration-150 ease-in-out"
+                            >
+                                Clear All
+                            </button>
+                            <button
+                                type="submit"
+                                className={`px-6 py-2 border border-transparent text-xl font-medium font-['Helvetica'] leading-normal rounded-md transition duration-150 ease-in-out ${
+                                    isLoading
+                                        ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                                        : "text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:border-orange-800 focus:ring-orange active:bg-orange-800"
+                                }`}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? "Launching..." : "Launch Campaign"}
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </form>
 
             {/* Success Modal */}
             {isModalOpen && (
@@ -456,51 +714,28 @@ const LaunchCampaign = () => {
                         <div className="text-center">
                             {/* Success Icon */}
                             <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
-                                <svg
-                                    className="h-6 w-6 text-green-600"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M5 13l4 4L19 7"
-                                    />
+                                <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>
-
                             {/* Success Message */}
-                            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-8">
-                                Campaign Created Successfully!
-                            </h3>
-
-                            {/* Go to Campaigns Button */}
+                            <h3 className="text-lg leading-6 font-medium text-gray-900 mb-8">Campaign Created Successfully!</h3>
+                            {/* Buttons */}
                             <button
-                                onClick={() => {
-                                    setIsModalOpen(false);
-                                    router.push(`/${currentRole}`);
-                                }}
-                                className="mt-4 w-full cursor-pointer inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-orange-600 text-base font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 sm:text-sm"
-                            >
-                                Go to Home
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setIsModalOpen(false);
-                                    router.push(`/${currentRole}/launch-campaign`);
-                                }}
+                                onClick={() => setIsModalOpen(false)}
                                 className="mt-4 w-full cursor-pointer inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-orange-600 text-base font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 sm:text-sm"
                             >
                                 Create New Campaign
                             </button>
+                            <Link href={`/${currentRoute}`}
+                                className="mt-4 w-full cursor-pointer inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-orange-600 text-base font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 sm:text-sm"
+                            >
+                                Home
+                            </Link>
                         </div>
                     </div>
                 </div>
             )}
         </div>
-    );
-};
-
-export default LaunchCampaign;
+    )
+}
