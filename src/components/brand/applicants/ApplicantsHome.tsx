@@ -5,9 +5,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useApplicants } from '@/hooks/useApplicants';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
-import { CampaignFilters } from '@/lib/types/campaign';
+import { CampaignFilters, Campaign } from '@/lib/types/campaign';
 import JoinCampaignsFilterModal from '@/components/shared/Campaigns/JoinCampaignsFilterModal';
 import Pagination from '@/components/shared/Marketplace/Pagination';
+import { useCampaignStore } from '@/stores/campaignStore';
 
 const CampaignCardSkeleton = () => (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden animate-pulse">
@@ -39,6 +40,7 @@ const defaultFilters: CampaignFilters = {
 const ApplicantsHome = () => {
     const router = useRouter();
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+    const setSelectedCampaign = useCampaignStore(state => state.setSelectedCampaign);
     const [filters, setFilters] = useState<CampaignFilters>({
         ...defaultFilters,
         orderBy: 'startDate',
@@ -54,7 +56,8 @@ const ApplicantsHome = () => {
         meta
     } = useApplicants({ filters });
 
-    const handleCampaignClick = (campaign: any) => {
+    const handleCampaignClick = (campaign: Campaign) => {
+        setSelectedCampaign(campaign);
         router.push(`/brand/applicants/${campaign.id}`);
     };
 

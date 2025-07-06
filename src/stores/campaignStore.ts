@@ -8,12 +8,14 @@ interface CampaignState {
   isLoading: boolean;
   error: string | null;
   filters: CampaignFilters;
+  selectedCampaign: Campaign | null;
   setCampaigns: (campaigns: Campaign[]) => void;
   setCounts: (counts: CampaignCounts) => void;
   setMeta: (meta: Meta) => void;
   setLoading: (isLoading: boolean) => void;
   setError: (error: string | null) => void;
   setFilters: (filters: CampaignFilters) => void;
+  setSelectedCampaign: (campaign: Campaign | null) => void;
   reset: () => void;
 }
 
@@ -23,6 +25,7 @@ const initialState = {
   meta: null,
   isLoading: false,
   error: null,
+  selectedCampaign: null,
   filters: {
     page: 1,
     limit: 10,
@@ -38,5 +41,6 @@ export const useCampaignStore = create<CampaignState>((set) => ({
   setLoading: (isLoading) => set({ isLoading }),
   setError: (error) => set({ error }),
   setFilters: (filters) => set({ filters }),
+  setSelectedCampaign: (campaign) => set({ selectedCampaign: campaign }),
   reset: () => set(initialState),
 })); 

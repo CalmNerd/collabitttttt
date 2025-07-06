@@ -106,18 +106,16 @@ export const useApplicants = ({ initialCampaigns, filters: initialFilters }: Use
         return;
       }
 
-      // If not found, fetch all campaigns and find the one we need
-      const response = await brandApi.getBrandCampaigns();
-      if (response.success) {
-        const campaign = response.data.data.find(c => c.id === campaignId);
-        if (campaign) {
-          setSelectedCampaign(campaign);
-          setCurrentPage(1);
-          setActiveTab('All');
-          await fetchApplicants(campaignId.toString(), 1);
-        } else {
-          throw new Error('Campaign not found');
-        }
+      // If not found, fetch the specific campaign
+      const response = await brandApi.getBrandCampaigns({ id: campaignId.toString() });
+      if (response.success && response.data.data.length > 0) {
+        const campaign = response.data.data[0];
+        setSelectedCampaign(campaign);
+        setCurrentPage(1);
+        setActiveTab('All');
+        await fetchApplicants(campaignId.toString(), 1);
+      } else {
+        throw new Error('Campaign not found');
       }
     } catch (err) {
       setModalError(err instanceof Error ? err.message : 'Failed to fetch campaign details');

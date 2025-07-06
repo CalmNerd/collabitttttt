@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useApplicants } from '@/hooks/useApplicants';
 import { CampaignApplicant, InfluencerCategory } from '@/lib/types/campaign';
 import Pagination from '@/components/shared/Marketplace/Pagination';
+import { useCampaignStore } from '@/stores/campaignStore';
 
 const TableSkeleton = () => {
     const rows = Array.from({ length: 5 }, (_, i) => (
@@ -25,6 +26,7 @@ const TableSkeleton = () => {
 const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> }) => {
     const router = useRouter();
     const resolvedParams = React.use(params);
+    const selectedCampaignFromStore = useCampaignStore(state => state.selectedCampaign);
     const {
         selectedCampaign,
         applicants,
@@ -47,12 +49,16 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
     useEffect(() => {
         if (!isInitialized && resolvedParams.id) {
             const initializePage = async () => {
-                await selectCampaign(parseInt(resolvedParams.id));
+                if (!selectedCampaignFromStore || selectedCampaignFromStore.id.toString() !== resolvedParams.id) {
+                    await selectCampaign(parseInt(resolvedParams.id));
+                }
                 setIsInitialized(true);
             };
             initializePage();
         }
-    }, [resolvedParams.id, selectCampaign, isInitialized]);
+    }, [resolvedParams.id, selectCampaign, isInitialized, selectedCampaignFromStore]);
+
+    const displayCampaign = selectedCampaignFromStore || selectedCampaign;
 
     const getFilteredApplicants = () => {
         if (!applicants) return [];
@@ -97,10 +103,10 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
     };
 
     const handleStatusChange = async (applicant: CampaignApplicant, newStatus: 'ACCEPT' | 'REJECT' | 'PENDING') => {
-        if (!selectedCampaign) return;
+        if (!displayCampaign) return;
 
         await updateApplicationStatus(
-            selectedCampaign.id.toString(),
+            displayCampaign.id.toString(),
             applicant.category.id.toString(),
             applicant.id.toString(),
             newStatus
@@ -136,13 +142,13 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
                         </div>
                     </div>
 
-                    {selectedCampaign && (
+                    {displayCampaign && (
                         <div className="relative flex min-h-32 flex-col items-start w-full">
                             <div className="absolute -top-14 flex items-start px-8 gap-4 w-full flex-col mb-4">
                                 <div className="relative w-28 h-28 overflow-hidden border-2 border-gray-200">
                                     <img
-                                        src={selectedCampaign.banner || '/campaign.png'}
-                                        alt={selectedCampaign.name}
+                                        src={displayCampaign.banner || '/campaign.png'}
+                                        alt={displayCampaign.name}
                                         className="w-full h-full object-cover"
                                         onError={(e) => {
                                             const target = e.target as HTMLImageElement;
@@ -152,7 +158,7 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
                                     />
                                 </div>
                                 <h1 className="text-2xl md:text-3xl font-bold  capitalize">
-                                    {selectedCampaign.name}
+                                    {displayCampaign.name}
                                 </h1>
                             </div>
                         </div>
@@ -161,7 +167,7 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
 
                 {/* Content */}
                 <div className="flex-1 p-8">
-                    {selectedCampaign && (
+                    {displayCampaign && (
                         <>
                             {/* Requirements Section */}
                             <div className="mb-8">
@@ -172,9 +178,9 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
                                         <h3 className="text-md font-semibold mb-2 ">Collaboration Details</h3>
                                         <div className="space-y-2">
                                             <p className="text-gray-700  capitalize">
-                                                Type: {selectedCampaign.collaborationType}
+                                                Type: {displayCampaign.collaborationType}
                                             </p>
-                                            {selectedCampaign.influencerCategories.map((category: InfluencerCategory, index: number) => (
+                                            {displayCampaign.influencerCategories.map((category: InfluencerCategory, index: number) => (
                                                 <div key={index} className="text-gray-700 ">
                                                     <p className="capitalize">{category.type} Influencers:</p>
                                                     <ul className="list-disc list-inside pl-4 text-sm">
@@ -195,7 +201,7 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
                                     <div className='bg-gray-50 rounded-lg px-4 py-2'>
                                         <h3 className="text-md font-semibold mb-2 ">Content Requirements</h3>
                                         <div className="space-y-2">
-                                            {selectedCampaign.influencerCategories.map((category: InfluencerCategory, index: number) => (
+                                            {displayCampaign.influencerCategories.map((category: InfluencerCategory, index: number) => (
                                                 <div key={index}>
                                                     <p className="text-gray-700  capitalize mb-1">
                                                         {category.type} Influencers:
@@ -217,7 +223,7 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
                             {/* Details Section */}
                             <div className="mb-6 bg-gray-50 rounded-lg px-4 py-2">
                                 <h2 className="text-lg font-bold mb-2 ">Details</h2>
-                                <p className="text-gray-700 ">{selectedCampaign.description}</p>
+                                <p className="text-gray-700 ">{displayCampaign.description}</p>
                             </div>
 
                             {/* Tabs - Pill/Segmented Style */}
