@@ -62,6 +62,7 @@ export interface CampaignFilters {
   limit?: number;
   niche?: string;
   search?: string;
+  q?: string;
   status?: string;
   isBrand?: string;
   orderBy?: string;

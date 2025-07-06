@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { brandApi } from '@/lib/api/brand';
-import { Campaign, CampaignApplicant } from '@/lib/types/campaign';
+import { Campaign, CampaignApplicant, CampaignFilters, PaginationMeta } from '@/lib/types/campaign';
 
 interface UseApplicantsProps {
   initialCampaigns?: Campaign[];
+  filters?: CampaignFilters;
 }
 
 interface UseApplicantsReturn {
@@ -19,10 +20,12 @@ interface UseApplicantsReturn {
   currentPage: number;
   totalPages: number;
   activeTab: string;
+  meta: PaginationMeta | null;
   fetchCampaigns: () => Promise<void>;
   selectCampaign: (campaignId: number) => Promise<void>;
   handlePageChange: (page: number) => void;
   handleTabChange: (tab: string) => void;
+  handleFilterChange: (filters: CampaignFilters) => Promise<void>;
   updateApplicationStatus: (
     campaignId: string,
     categoryId: string,
@@ -32,7 +35,7 @@ interface UseApplicantsReturn {
   updateEntriesPerPage: (limit: number) => Promise<void>;
 }
 
-export const useApplicants = ({ initialCampaigns }: UseApplicantsProps = {}): UseApplicantsReturn => {
+export const useApplicants = ({ initialCampaigns, filters: initialFilters }: UseApplicantsProps = {}): UseApplicantsReturn => {
   const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns || []);
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
   const [applicants, setApplicants] = useState<CampaignApplicant[]>([]);
@@ -44,22 +47,26 @@ export const useApplicants = ({ initialCampaigns }: UseApplicantsProps = {}): Us
   const [totalPages, setTotalPages] = useState(1);
   const [activeTab, setActiveTab] = useState('All');
   const [limit, setLimit] = useState(10);
+  const [filters, setFilters] = useState<CampaignFilters>(initialFilters || {});
+  const [meta, setMeta] = useState<PaginationMeta | null>(null);
 
   const fetchCampaigns = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await brandApi.getBrandCampaigns();
+      const response = await brandApi.getBrandCampaigns(filters);
       if (response.success) {
         setCampaigns(response.data.data);
+        setMeta(response.data.meta);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch campaigns');
       setCampaigns([]);
+      setMeta(null);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [filters]);
 
   const fetchApplicants = useCallback(async (campaignId: string, page: number, status?: string) => {
     try {
@@ -135,6 +142,25 @@ export const useApplicants = ({ initialCampaigns }: UseApplicantsProps = {}): Us
     }
   }, [selectedCampaign, fetchApplicants]);
 
+  const handleFilterChange = useCallback(async (newFilters: CampaignFilters) => {
+    setFilters(newFilters);
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await brandApi.getBrandCampaigns(newFilters);
+      if (response.success) {
+        setCampaigns(response.data.data);
+        setMeta(response.data.meta);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch campaigns');
+      setCampaigns([]);
+      setMeta(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const updateApplicationStatus = useCallback(async (
     campaignId: string,
     categoryId: string,
@@ -180,10 +206,12 @@ export const useApplicants = ({ initialCampaigns }: UseApplicantsProps = {}): Us
     currentPage,
     totalPages,
     activeTab,
+    meta,
     fetchCampaigns,
     selectCampaign,
     handlePageChange,
     handleTabChange,
+    handleFilterChange,
     updateApplicationStatus,
     updateEntriesPerPage,
   };

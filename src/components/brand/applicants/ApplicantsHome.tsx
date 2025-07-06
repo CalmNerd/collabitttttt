@@ -1,10 +1,13 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation';
 import { useApplicants } from '@/hooks/useApplicants';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
+import { CampaignFilters } from '@/lib/types/campaign';
+import JoinCampaignsFilterModal from '@/components/shared/Campaigns/JoinCampaignsFilterModal';
+import Pagination from '@/components/shared/Marketplace/Pagination';
 
 const CampaignCardSkeleton = () => (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden animate-pulse">
@@ -27,13 +30,29 @@ const CampaignCardSkeleton = () => (
     </div>
 );
 
+const defaultFilters: CampaignFilters = {
+    page: 1,
+    limit: 10,
+    isBrand: 'true'
+};
+
 const ApplicantsHome = () => {
     const router = useRouter();
+    const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+    const [filters, setFilters] = useState<CampaignFilters>({
+        ...defaultFilters,
+        orderBy: 'startDate',
+        orderDirection: 'DESC',
+        status: 'ongoing'
+    });
+
     const {
         campaigns,
         loading,
         error,
-    } = useApplicants();
+        handleFilterChange,
+        meta
+    } = useApplicants({ filters });
 
     const handleCampaignClick = (campaign: any) => {
         router.push(`/brand/applicants/${campaign.id}`);
@@ -41,9 +60,51 @@ const ApplicantsHome = () => {
 
     const currentRole = usePathname().split('/')[1];
 
-    return (
-        <div className='flex flex-col max-w-7xl w-full mx-auto px-8 py-5 justify-start items-start'>
+    // Handle search
+    const handleSearch = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newFilters = { ...filters, q: e.target.value, search: undefined };
+        setFilters(newFilters);
+        await handleFilterChange(newFilters);
+    };
 
+    // Handle filter changes
+    const handleFilterUpdate = async (newFilters: CampaignFilters) => {
+        const updatedFilters = { ...newFilters, isBrand: 'true' };
+        setFilters(updatedFilters);
+        await handleFilterChange(updatedFilters);
+    };
+
+    // Handle filter reset
+    const handleFilterReset = async () => {
+        setFilters(defaultFilters);
+        await handleFilterChange(defaultFilters);
+    };
+
+    // Handle pagination
+    const handlePageChange = async (page: number) => {
+        const newFilters = { ...filters, page };
+        setFilters(newFilters);
+        await handleFilterChange(newFilters);
+    };
+
+    const handlePreviousPage = async () => {
+        if (meta && meta.page > 1) {
+            const newFilters = { ...filters, page: meta.page - 1 };
+            setFilters(newFilters);
+            await handleFilterChange(newFilters);
+        }
+    };
+
+    const handleNextPage = async () => {
+        if (meta && meta.hasNextPage) {
+            const newFilters = { ...filters, page: meta.page + 1 };
+            setFilters(newFilters);
+            await handleFilterChange(newFilters);
+        }
+    };
+
+    return (
+        <div className='flex flex-col max-w-7xl w-full mx-auto px-8 py-5 justify-start items-start min-h-screen relative'>
             <div className='relative flex flex-col lg:flex-row w-full'>
                 <Link href={`/${currentRole}`} className="flex w-fit items-center gap-2 lg:absolute left-0 top-0 border border-gray-200 px-2 py-1 lg:px-4 lg:py-2">
                     <ChevronLeft className="w-5" />
@@ -52,9 +113,46 @@ const ApplicantsHome = () => {
                 <p className='text-center uppercase text-3xl md:text-5xl font-semibold font-big-shoulder w-full'>Your Campaigns</p>
             </div>
 
-            {/* Campaigns Section */}
-            <div className='w-full mt-8'>
-                <h2 className='text-xl md:text-2xl font-medium mb-6 '>Select a Campaign</h2>
+            {/* Search and Filter Section */}
+            <div className="w-full mt-8 mb-20">
+                <div className="flex flex-col sm:flex-row gap-4 w-full mb-6">
+                    <div className="flex-1">
+                        <div className="relative">
+                            <input
+                                type="text"
+                                placeholder="Search campaigns..."
+                                value={filters.q || ''}
+                                onChange={handleSearch}
+                                className="w-full px-4 py-2 border border-[#F0F0F5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent pl-10"
+                            />
+                            <span className="absolute left-3 top-1/2 transform -translate-y-1/2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                    <button
+                        onClick={() => setIsFilterModalOpen(true)}
+                        className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-[#F0F0F5] rounded-lg hover:bg-gray-50"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="4" y1="21" x2="4" y2="14"></line>
+                            <line x1="4" y1="10" x2="4" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12" y2="3"></line>
+                            <line x1="20" y1="21" x2="20" y2="16"></line>
+                            <line x1="20" y1="12" x2="20" y2="3"></line>
+                            <line x1="1" y1="14" x2="7" y2="14"></line>
+                            <line x1="9" y1="8" x2="15" y2="8"></line>
+                            <line x1="17" y1="16" x2="23" y2="16"></line>
+                        </svg>
+                        Filters
+                    </button>
+                </div>
+
+                <h2 className='text-xl md:text-2xl font-medium mb-6'>Select a Campaign</h2>
                 {loading ? (
                     <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
                         {[...Array(6)].map((_, i) => (
@@ -131,6 +229,26 @@ const ApplicantsHome = () => {
                     </div>
                 )}
             </div>
+
+            {/* Pagination */}
+            {meta && meta.totalPages > 1 && (
+                <Pagination
+                    currentPage={meta.page}
+                    totalPages={meta.totalPages}
+                    onPageChange={handlePageChange}
+                    onPreviousPage={handlePreviousPage}
+                    onNextPage={handleNextPage}
+                />
+            )}
+
+            {/* Filter Modal */}
+            <JoinCampaignsFilterModal
+                isOpen={isFilterModalOpen}
+                onClose={() => setIsFilterModalOpen(false)}
+                onApply={handleFilterUpdate}
+                onReset={handleFilterReset}
+                currentFilters={filters}
+            />
         </div>
     );
 };

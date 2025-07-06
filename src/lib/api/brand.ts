@@ -1,7 +1,7 @@
 import { API_ENDPOINTS } from '@/constants/endpoints';
 import { BrandVerificationData, BrandVerificationResponse, UploadResponse } from '../types/brand';
 import api from './axios';
-import { CampaignsResponse, CampaignApplicantsResponse } from '@/lib/types/campaign';
+import { CampaignsResponse, CampaignApplicantsResponse, CampaignFilters } from '@/lib/types/campaign';
 
 export const brandApi = {
     verifyBrand: async (data: BrandVerificationData): Promise<BrandVerificationResponse> => {
@@ -22,8 +22,22 @@ export const brandApi = {
     },
 
     // Get brand's campaigns
-    getBrandCampaigns: async (): Promise<CampaignsResponse> => {
-        const response = await api.get(API_ENDPOINTS.campaigns.brandCampaigns);
+    getBrandCampaigns: async (filters?: CampaignFilters): Promise<CampaignsResponse> => {
+        const queryParams = new URLSearchParams();
+        
+        if (filters) {
+            Object.entries(filters).forEach(([key, value]) => {
+                if (value !== undefined && value !== null && value !== '') {
+                    queryParams.append(key, value.toString());
+                }
+            });
+        }
+
+        const url = queryParams.toString()
+            ? `${API_ENDPOINTS.campaigns.brandCampaigns}?${queryParams.toString()}`
+            : API_ENDPOINTS.campaigns.brandCampaigns;
+
+        const response = await api.get(url);
         return response.data;
     },
 
