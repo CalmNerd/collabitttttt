@@ -177,8 +177,10 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove }) => {
       {/* Profile Section */}
       <div className="relative font-big-shoulder">
         {!influencer.isPurchased ? (
-          <div className="relative h-16 w-full">
-            <Image src="/Cards/hiddenBox.png" alt="hidden box" fill className="object-cover" />
+          <div className="relative h-16 w-full cursor-pointer">
+            <a href={`/${currentRole}/view/${influencer.influencerId}`}>
+              <Image src="/Cards/hiddenBox.png" alt="hidden box" fill className="object-cover" />
+            </a>
           </div>
         ) : (
           <div className="flex items-center gap-4">
