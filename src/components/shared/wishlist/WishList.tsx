@@ -83,10 +83,10 @@ const WishList = () => {
             <div className="py-8 sm:py-12 w-full">
                 <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8">
                     <a href={`/${currentRole}/marketplace`} className="flex items-center hover:opacity-80 transition-opacity">
-                        <div className="flex items-center px-4 py-2 border border-gray-300 rounded-lg gap-x-2">
+                        <button className="border items-center border-[#2C3E42] px-4 py-2 hover:scale-105 transition-all duration-100 delay-100 ease-linear flex gap-2 cursor-pointer">
                             <ChevronLeft className="w-5 h-5" />
                             <span className="text-gray-800 font-medium">Back</span>
-                        </div>
+                        </button>
                     </a>
                     <h1 className="text-2xl sm:text-3xl font-semibold font-big-shoulder text-gray-900 underline decoration-2 w-full text-center">Wishlist</h1>
                 </div>
@@ -117,7 +117,7 @@ const WishList = () => {
                     <p className="text-xl text-gray-600">Your wishlist is empty</p>
                     <a
                         href={`/${currentRole}/marketplace`}
-                        className="px-6 py-3 bg-[#F37321] text-white rounded-lg font-medium hover:bg-[#d65d0d] transition-all shadow-sm hover:shadow-md"
+                        className="px-6 py-3 bg-[#F37321] text-white rounded-none font-medium hover:bg-[#d65d0d] transition-all shadow-sm hover:shadow-md"
                     >
                         Discover Influencers
                     </a>
