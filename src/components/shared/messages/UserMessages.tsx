@@ -15,6 +15,8 @@ import { unlockedApi } from "@/lib/api/unlocked";
 import InfiniteScroll from "react-infinite-scroll-component";
 // import axios from "axios";
 import { useChat } from '@/hooks/useChat';
+import CategoryFilter from "./components/category-filter";
+import SearchInput from "./components/search-input";
 
 interface Profile {
   id: number;
@@ -137,6 +139,8 @@ const UserMessages = () => {
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [waitingForSpecificRoom, setWaitingForSpecificRoom] = useState(false);
   const [roomNotFound, setRoomNotFound] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Chat hook
   const {
@@ -447,6 +451,12 @@ const UserMessages = () => {
     return undefined;
   };
 
+  // Helper function to check if item matches search query
+  const matchesSearch = (name: string) => {
+    if (!searchQuery) return true;
+    return name.toLowerCase().includes(searchQuery.toLowerCase());
+  };
+
   // Show loading state while checking auth
   if (!isAuthChecked) {
     return (
@@ -499,7 +509,7 @@ const UserMessages = () => {
         <p className="uppercase text-xl md:text-3xl lg:text-4xl font-bold text-[#2B3D41] font-big-shoulder">
           MESSAGES
         </p>
-        <div className="flex mt-4 ">
+        <div className="flex mt-4">
           <button
             className={`flex-1 cursor-pointer text-center py-2 font-bold focus:outline-none ${selectedTab === "General"
               ? "text-[#F37321] font-bold border-b-2 border-[#F37321]"
@@ -520,7 +530,19 @@ const UserMessages = () => {
           </button>
         </div>
 
-        <div className="flex flex-col gap-3 mt-6 p-0 overflow-y-auto h-[calc(100%-120px)] hide-scrollbar">
+        <div className="mt-4 space-y-4">
+          <SearchInput
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            placeholder={`Search ${selectedTab === "General" ? "unlocked influencers" : "conversations"}...`}
+          />
+          <CategoryFilter
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+          />
+        </div>
+
+        <div className="flex flex-col gap-3 mt-6 p-0 overflow-y-auto h-[calc(100%-180px)] hide-scrollbar">
           {selectedTab === "General" ? (
             <>
               {loadingUnlocked ? (
@@ -528,19 +550,38 @@ const UserMessages = () => {
                   <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#F37321]"></div>
                 </div>
               ) : unlockedInfluencers.length > 0 ? (
-                unlockedInfluencers.map((profile) => (
-                  <ProfileCards
-                    key={profile.id}
-                    id={profile.id}
-                    name={profile.name}
-                    messages={profile.messages}
-                    time={profile.time + 'd'}
-                    image={profile.imageSource}
-                    selectedId={selectedId}
-                    setSelectedId={handleCardSelection}
-                    category={profile.category || ""}
-                  />
-                ))
+                (() => {
+                  const filteredInfluencers = unlockedInfluencers
+                    .filter(profile => 
+                      (selectedCategory === "All" || profile.category?.toLowerCase() === selectedCategory.toLowerCase()) &&
+                      matchesSearch(profile.name)
+                    );
+                  
+                  return filteredInfluencers.length > 0 ? (
+                    filteredInfluencers.map((profile) => (
+                      <ProfileCards
+                        key={profile.id}
+                        id={profile.id}
+                        name={profile.name}
+                        messages={profile.messages}
+                        time={profile.time + 'd'}
+                        image={profile.imageSource}
+                        selectedId={selectedId}
+                        setSelectedId={handleCardSelection}
+                        category={profile.category || ""}
+                      />
+                    ))
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-10">
+                      <p className="text-gray-500 font-medium">
+                        {searchQuery 
+                          ? `No ${selectedCategory.toLowerCase()} influencers found matching "${searchQuery}"`
+                          : `No ${selectedCategory.toLowerCase()} influencers found`
+                        }
+                      </p>
+                    </div>
+                  );
+                })()
               ) : (
                 <div className="flex flex-col items-center justify-center py-10">
                   <p className="text-gray-500 font-medium">No unlocked influencers yet</p>
@@ -564,53 +605,74 @@ const UserMessages = () => {
                   <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#F37321]"></div>
                 </div>
               ) : rooms.length > 0 ? (
-                rooms.filter(room => {
-                  if (!room) {
-                    return false;
-                  }
+                (() => {
+                  const filteredRooms = rooms.filter(room => {
+                    if (!room) return false;
+                    if (!room.id || !room.roomId) return false;
+                    if (!room.sender || !room.sender.id || !room.sender.username) return false;
+                    if (!room.receiver || !room.receiver.id || !room.receiver.username) return false;
 
-                  if (!room.id || !room.roomId) {
-                    return false;
-                  }
-
-                  if (!room.sender || !room.sender.id || !room.sender.username) {
-                    return false;
-                  }
-
-                  if (!room.receiver || !room.receiver.id || !room.receiver.username) {
-                    return false;
-                  }
-
-                  return true;
-                }).map((room) => {
-                  try {
                     const otherUser = room.sender.id === currentUserId ? room.receiver : room.sender;
-                    const lastMessage = room.lastMessage?.content || '';
-                    const unreadCount = room.unreadMessageCount || 0;
+                    const userName = otherUser.influencer
+                      ? otherUser.influencer.fullName || otherUser.username
+                      : otherUser.brand?.fullName || otherUser.username || 'Unknown User';
 
-                    return (
-                      <ProfileCards
-                        key={room.id}
-                        id={otherUser.id}
-                        name={
-                          otherUser.influencer
-                            ? otherUser.influencer.fullName || otherUser.username
-                            : otherUser.brand?.fullName || otherUser.username || 'Unknown User'
+                    // Add category and search filters
+                    if (selectedCategory !== "All") {
+                      const category = otherUser.influencer?.category?.toLowerCase();
+                      if (category !== selectedCategory.toLowerCase()) {
+                        return false;
+                      }
+                    }
+
+                    if (!matchesSearch(userName)) {
+                      return false;
+                    }
+
+                    return true;
+                  });
+
+                  return filteredRooms.length > 0 ? (
+                    filteredRooms.map((room) => {
+                      try {
+                        const otherUser = room.sender.id === currentUserId ? room.receiver : room.sender;
+                        const lastMessage = room.lastMessage?.content || '';
+                        const unreadCount = room.unreadMessageCount || 0;
+
+                        return (
+                          <ProfileCards
+                            key={room.id}
+                            id={otherUser.id}
+                            name={
+                              otherUser.influencer
+                                ? otherUser.influencer.fullName || otherUser.username
+                                : otherUser.brand?.fullName || otherUser.username || 'Unknown User'
+                            }
+                            messages={0}
+                            time={formatTimeAgo(room.updatedAt)}
+                            image={otherUser.influencer?.profilePicture || otherUser.brand?.profilePicture || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"}
+                            selectedId={selectedId}
+                            setSelectedId={handleCardSelection}
+                            category={otherUser.influencer?.category || ""}
+                            lastMessage={lastMessage}
+                            unreadCount={unreadCount}
+                          />
+                        );
+                      } catch {
+                        return null;
+                      }
+                    }).filter(Boolean)
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-10">
+                      <p className="text-gray-500 font-medium">
+                        {searchQuery 
+                          ? `No ${selectedCategory.toLowerCase()} influencers found matching "${searchQuery}"`
+                          : `No ${selectedCategory.toLowerCase()} influencers found in your conversations`
                         }
-                        messages={0}
-                        time={formatTimeAgo(room.updatedAt)}
-                        image={otherUser.influencer?.profilePicture || otherUser.brand?.profilePicture || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"}
-                        selectedId={selectedId}
-                        setSelectedId={handleCardSelection}
-                        category={otherUser.influencer?.category || ""}
-                        lastMessage={lastMessage}
-                        unreadCount={unreadCount}
-                      />
-                    );
-                  } catch {
-                    return null;
-                  }
-                }).filter(Boolean)
+                      </p>
+                    </div>
+                  );
+                })()
               ) : (
                 <div className="flex flex-col items-center justify-center py-10">
                   <p className="text-gray-500 font-medium">No messages yet</p>
