@@ -85,11 +85,11 @@ const CustomDropdown = ({
 
     return (
         <div className={`relative ${className}`}>
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-left flex items-center justify-between hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-            >
+                                        <button
+                                type="button"
+                                onClick={() => setIsOpen(!isOpen)}
+                                className="w-full bg-white border border-[#696979] px-4 py-3 text-left flex items-center justify-between hover:border-orange-400 focus:outline-none  transition-all duration-200"
+                            >
                 <span className={`text-base ${selectedOption ? "text-gray-900" : "text-gray-500"}`}>
                     {selectedOption ? selectedOption.label : placeholder}
                 </span>
@@ -103,7 +103,7 @@ const CustomDropdown = ({
                 </svg>
             </button>
             {isOpen && (
-                <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto">
+                <div className="absolute z-10 w-full mt-1 bg-white border border-[#696979] max-h-60 overflow-auto">
                     {options.map((option) => (
                         <button
                             key={option.value}
@@ -133,7 +133,7 @@ const ContentBlock = ({
     children: React.ReactNode
     className?: string
 }) => (
-    <div className={`bg-white rounded-lg border border-gray-200 p-5 ${className}`}>
+    <div className={`bg-white border border-gray-200 p-5 ${className}`}>
         <h3 className="text-lg font-semibold text-gray-800 mb-4">{title}</h3>
         {children}
     </div>
@@ -207,6 +207,15 @@ export default function LaunchCampaign() {
         else if (formData.description.length < 200) newErrors.description = "Description must be at least 200 characters"
         if (!formData.startDate) newErrors.startDate = "Start date is required"
         if (!formData.endDate) newErrors.endDate = "End date is required"
+        
+        // Date validation - check if end date is before start date
+        if (formData.startDate && formData.endDate) {
+            const startDate = new Date(formData.startDate)
+            const endDate = new Date(formData.endDate)
+            if (endDate < startDate) {
+                newErrors.endDate = "End date cannot be before start date"
+            }
+        }
 
         // Influencer validation
         formData.influencerCategories.forEach((influencer, index) => {
@@ -220,8 +229,18 @@ export default function LaunchCampaign() {
             if (!influencer.maximumPayment || influencer.maximumPayment <= 0) {
                 newErrors[`influencer_${index}_maxPayment`] = "Maximum payment is required"
             }
-            if (influencer.maximumPayment < influencer.minimumPayment) {
-                newErrors[`influencer_${index}_maxPayment`] = "Maximum payment must be greater than minimum payment"
+            if (
+                influencer.maximumPayment > 0 &&
+                influencer.minimumPayment > 0 &&
+                influencer.maximumPayment === influencer.minimumPayment
+            ) {
+                newErrors[`influencer_${index}_range`] = "Maximum and minimum payment cannot be the same"
+            } else if (
+                influencer.maximumPayment > 0 &&
+                influencer.minimumPayment > 0 &&
+                influencer.maximumPayment < influencer.minimumPayment
+            ) {
+                newErrors[`influencer_${index}_range`] = "Maximum payment must be greater than minimum payment"
             }
         })
 
@@ -347,7 +366,7 @@ export default function LaunchCampaign() {
         <div className="flex flex-col justify-center max-w-7xl mx-auto w-full items-center gap-5 py-14 px-8">
             {/* Back Button */}
             <div className="flex justify-start items-start w-full">
-                <button className="border items-center border-[#2C3E42] px-4 py-2 hover:scale-105 hover:shadow-inner transition-all duration-100 delay-100 ease-linear flex gap-2">
+                <button className="border items-center border-[#2C3E42] px-4 py-2 hover:scale-105 transition-all duration-100 delay-100 ease-linear flex gap-2">
                     <Link href="/" className="flex w-full items-center gap-2">
                         <ChevronLeft className="w-5" />
                         Back
@@ -364,9 +383,9 @@ export default function LaunchCampaign() {
 
             <form onSubmit={handleSubmit} className="w-full space-y-8">
                 {/* Campaign Details Form */}
-                <div className="mt-3 w-full relative rounded-md border-2 border-gray-600 bg-white">
-                    <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600 rounded-md" />
-                    <div className="pb-4 p-6 bg-orange-100 rounded-md border-b-2 border-b-gray-600">
+                <div className="mt-3 w-full relative border border-gray-600 bg-white">
+                    <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600" />
+                    <div className="pb-4 p-6 bg-orange-100 border-b-2 border-b-gray-600">
                         <h2 className="text-2xl font-bold uppercase text-zinc-700">Campaign Details</h2>
                     </div>
                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -382,7 +401,7 @@ export default function LaunchCampaign() {
                                     setFormData((prev) => ({ ...prev, name: e.target.value }))
                                     if (e.target.value.trim()) clearError("name")
                                 }}
-                                className="mt-2 w-full pt-4 pb-4 px-5 text-lg border border-gray-300"
+                                className="mt-2 w-full px-4 py-3 text-lg border border-[#696979] focus:outline-none transition-all duration-200"
                             />
                             {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
                         </div>
@@ -394,7 +413,7 @@ export default function LaunchCampaign() {
                             </p>
                             <div className="relative">
                                 <MultipleSelector
-                                    className="py-3 rounded-none"
+                                    className="p-2 rounded-none border-[#696979] text-black  focus:outline-none  transition-all duration-200"
                                     value={formData.niche.map((niche) => ({ value: niche, label: niche }))}
                                     onChange={(options) => {
                                         const newNiches = options.map((opt) => opt.value)
@@ -423,7 +442,7 @@ export default function LaunchCampaign() {
                                     if (e.target.value.trim() && e.target.value.length >= 200) clearError("description")
                                 }}
                                 rows={4}
-                                className="mt-1 block p-4 text-lg w-full shadow-sm focus:ring-indigo-500 focus:border-indigo-500 border border-gray-300 rounded-md"
+                                className="mt-1 block px-4 py-3 text-lg w-full focus:outline-none border border-[#696979] transition-all duration-200"
                             />
                             <div className="flex justify-between text-sm mt-1">
                                 {errors.description && <p className="text-red-500">{errors.description}</p>}
@@ -467,7 +486,7 @@ export default function LaunchCampaign() {
                                             setFormData((prev) => ({ ...prev, startDate: e.target.value }))
                                             if (e.target.value) clearError("startDate")
                                         }}
-                                        className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
+                                        className="mt-1 w-full border bg-white font-normal text-zinc-500 leading-snug px-4 py-3 focus:outline-none text-lg border-[#696979] transition-all duration-200"
                                     />
                                     {errors.startDate && <p className="text-red-500 text-sm mt-1">{errors.startDate}</p>}
                                 </div>
@@ -478,11 +497,12 @@ export default function LaunchCampaign() {
                                     <input
                                         type="date"
                                         value={formData.endDate}
+                                        min={formData.startDate || undefined}
                                         onChange={(e) => {
                                             setFormData((prev) => ({ ...prev, endDate: e.target.value }))
                                             if (e.target.value) clearError("endDate")
                                         }}
-                                        className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
+                                        className="mt-1 w-full border bg-white font-normal text-zinc-500 leading-snug px-4 py-3 focus:outline-none text-lg border-[#696979] transition-all duration-200"
                                     />
                                     {errors.endDate && <p className="text-red-500 text-sm mt-1">{errors.endDate}</p>}
                                 </div>
@@ -493,26 +513,26 @@ export default function LaunchCampaign() {
 
                 {/* Influencer Cards */}
                 {formData.influencerCategories.map((influencer, index) => (
-                    <div key={index} className="relative w-full max-w-7xl mx-auto bg-white rounded-md border-2 border-gray-600">
-                        <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600 rounded-md" />
+                    <div key={index} className="relative w-full max-w-7xl mx-auto bg-white border border-gray-600">
+                        <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600" />
                         {/* Header */}
                         <div
-                            className="px-6 py-5 flex items-center justify-between rounded-md border-b-2 border-b-gray-600"
+                            className="px-6 py-5 flex items-center justify-between border-b-2 border-b-gray-600"
                             style={{ backgroundColor: colors[index] || randomPastelColorGenerator() }}
                         >
                             <h2 className="text-2xl font-bold text-gray-800">Influencer {index + 1}</h2>
                             {formData.influencerCategories.length > 1 && (
-                                <button
-                                    type="button"
-                                    onClick={() => removeInfluencer(index)}
-                                    className="p-2 hover:bg-black/10 rounded-full transition-colors duration-200"
-                                >
+                                                            <button
+                                type="button"
+                                onClick={() => removeInfluencer(index)}
+                                className="p-2 hover:bg-black/10 transition-colors duration-200"
+                            >
                                     <X className="w-6 h-6 text-gray-700" />
                                 </button>
                             )}
                         </div>
                         {/* Content */}
-                        <div className="p-6 space-y-6 bg-gray-50 rounded-md">
+                        <div className="p-6 space-y-6 bg-gray-50">
                             {/* Basic Info */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <ContentBlock title="Influencer Details">
@@ -543,16 +563,16 @@ export default function LaunchCampaign() {
                                             <label className="block text-sm font-medium text-gray-700 mb-2">
                                                 Number of Influencers <span className="text-red-500">*</span>
                                             </label>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                value={influencer.noOfInfluencers || ""}
-                                                onChange={(e) =>
-                                                    updateInfluencer(index, "noOfInfluencers", Number.parseInt(e.target.value) || 0)
-                                                }
-                                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                                                placeholder="Enter count"
-                                            />
+                                                                        <input
+                                type="number"
+                                min="0"
+                                value={influencer.noOfInfluencers || ""}
+                                onChange={(e) =>
+                                    updateInfluencer(index, "noOfInfluencers", Number.parseInt(e.target.value) || 0)
+                                }
+                                className="w-full px-4 py-3 border border-[#696979] focus:outline-none transition-all duration-200 text-lg"
+                                placeholder="Enter count"
+                            />
                                             {errors[`influencer_${index}_count`] && (
                                                 <p className="text-red-500 text-sm mt-1">{errors[`influencer_${index}_count`]}</p>
                                             )}
@@ -603,7 +623,7 @@ export default function LaunchCampaign() {
                                                             )
                                                         }
                                                         disabled={!isChecked}
-                                                        className="w-20 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-400 transition-all duration-200"
+                                                        className="w-20 px-3 py-2 border border-[#696979] text-lg focus:outline-none disabled:bg-gray-100 disabled:text-gray-400 transition-all duration-200"
                                                         placeholder="0"
                                                     />
                                                 </div>
@@ -614,59 +634,58 @@ export default function LaunchCampaign() {
                             </div>
                             {/* Payment Section */}
                             <ContentBlock title="Payment Information">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                                            Payment Range <span className="text-red-500">*</span>
-                                        </label>
-                                        <div className="flex space-x-3">
-                                            <div className="flex-1">
+                                <div className="flex flex-row justify-start max-w-xl gap-6">
+                                    {/* Minimum Payment */}
+                                    <div className="relative flex flex-col items-start w-full">
+                                        <span className="absolute -top-3 left-4 bg-[#f3f7f8] px-4 py-1 text-lg text-gray-400" style={{zIndex:2}}>Minimum</span>
+                                        <div className=" border w-full px-4 py-4 border-[#bfc3c7] bg-white flex flex-col items-center justify-center">
+                                            <div className="flex items-start mt-4 w-full">
+                                                <span className="text-lg text-gray-500 font-normal mr-1">Rs:</span>
                                                 <input
-                                                    type="number"
-                                                    min="0"
-                                                    placeholder="Min amount"
-                                                    value={influencer.minimumPayment || ""}
-                                                    onChange={(e) =>
-                                                        updateInfluencer(index, "minimumPayment", Number.parseInt(e.target.value) || 0)
-                                                    }
-                                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                                                />
-                                            </div>
-                                            <span className="flex items-center text-gray-500 px-2">to</span>
-                                            <div className="flex-1">
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    placeholder="Max amount"
-                                                    value={influencer.maximumPayment || ""}
-                                                    onChange={(e) =>
-                                                        updateInfluencer(index, "maximumPayment", Number.parseInt(e.target.value) || 0)
-                                                    }
-                                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    pattern="[0-9,]*"
+                                                    value={influencer.minimumPayment ? influencer.minimumPayment.toLocaleString("en-IN") : ""}
+                                                    onChange={e => {
+                                                        // Remove commas and parse
+                                                        const raw = e.target.value.replace(/,/g, "");
+                                                        const val = Number.parseInt(raw) || 0;
+                                                        updateInfluencer(index, "minimumPayment", val);
+                                                    }}
+                                                    className="text-lg text-gray-500 text-start font-normal bg-transparent border-none outline-none w-32 text-center"
+                                                    style={{boxShadow: 'none'}}
                                                 />
                                             </div>
                                         </div>
-                                        {(errors[`influencer_${index}_minPayment`] || errors[`influencer_${index}_maxPayment`]) && (
-                                            <p className="text-red-500 text-sm mt-1">
-                                                {errors[`influencer_${index}_minPayment`] || errors[`influencer_${index}_maxPayment`]}
-                                            </p>
-                                        )}
                                     </div>
-                                    <div className="flex items-center justify-center md:justify-start">
-                                        <div className="flex items-center">
-                                            <input
-                                                id={`negotiate-${index}`}
-                                                type="checkbox"
-                                                checked={influencer.negotiablePayment || false}
-                                                onChange={(e) => updateInfluencer(index, "negotiablePayment", e.target.checked)}
-                                                className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                                            />
-                                            <label htmlFor={`negotiate-${index}`} className="ml-3 text-sm font-medium text-gray-700">
-                                                Open to Negotiation
-                                            </label>
+                                    {/* Maximum Payment */}
+                                    <div className="relative flex flex-col items-start w-full">
+                                        <span className="absolute -top-3 left-4 bg-[#f3f7f8] px-4 py-1 text-lg text-gray-400" style={{zIndex:2}}>Maximum</span>
+                                        <div className="border w-full border-[#bfc3c7] bg-white flex flex-col items-center justify-center px-4 py-4 ">
+                                            <div className="flex items-start mt-4 w-full">
+                                                <span className="text-lg text-gray-500 font-normal mr-1">Rs:</span>
+                                                <input
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    pattern="[0-9,]*"
+                                                    value={influencer.maximumPayment ? influencer.maximumPayment.toLocaleString("en-IN") : ""}
+                                                    onChange={e => {
+                                                        const raw = e.target.value.replace(/,/g, "");
+                                                        const val = Number.parseInt(raw) || 0;
+                                                        updateInfluencer(index, "maximumPayment", val);
+                                                    }}
+                                                    className="text-lg text-gray-500 text-start font-normal bg-transparent border-none outline-none w-32 text-center"
+                                                    style={{boxShadow: 'none'}}
+                                                />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+                                {(errors[`influencer_${index}_minPayment`] || errors[`influencer_${index}_maxPayment`] || errors[`influencer_${index}_range`]) && (
+                                    <p className="text-red-500 text-sm mt-1">
+                                        {errors[`influencer_${index}_minPayment`] || errors[`influencer_${index}_maxPayment`] || errors[`influencer_${index}_range`]}
+                                    </p>
+                                )}
                             </ContentBlock>
                         </div>
                     </div>
@@ -674,11 +693,11 @@ export default function LaunchCampaign() {
 
                 {/* Action Buttons */}
                 <div className="container mx-auto px-4 py-6">
-                    <div className="flex flex-col items-start mb-4 gap-5">
+                    <div className="flex flex-col items-start mb-4 gap-5 w-full ">
                         <button
                             type="button"
                             onClick={addInfluencer}
-                            className="flex items-center gap-x-2 px-4 py-2 border border-transparent text-orange-500 text-xl font-medium leading-normal rounded-md focus:outline-none active:text-white hover:text-white hover:bg-orange-500 transition duration-150 ease-in-out"
+                            className="flex items-center gap-x-2 px-4 py-2  cursor-pointer text-orange-500 border border-orange-500 text-xl font-medium leading-normal focus:outline-none active:text-white hover:text-white hover:bg-orange-500 transition duration-150 ease-in-out"
                         >
                             <Plus />
                             Add Influencer Detail
@@ -687,13 +706,13 @@ export default function LaunchCampaign() {
                             <button
                                 type="button"
                                 onClick={clearForm}
-                                className="text-xl border-2 rounded-md px-6 py-2 border-gray-900 font-medium leading-normal text-gray-600 hover:text-gray-800 focus:outline-none focus:underline transition duration-150 ease-in-out"
+                                className="text-xl border px-6 py-2 border-gray-900 font-medium leading-normal text-gray-600 hover:text-gray-800 focus:outline-none focus:underline transition duration-150 ease-in-out"
                             >
                                 Clear All
                             </button>
                             <button
                                 type="submit"
-                                className={`px-6 py-2 border border-transparent text-xl font-medium leading-normal rounded-md transition duration-150 ease-in-out ${
+                                className={`px-6 py-2 cursor-pointer border border-transparent text-xl font-medium leading-normal transition duration-150 ease-in-out ${
                                     isLoading
                                         ? "bg-gray-400 text-gray-200 cursor-not-allowed"
                                         : "text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:border-orange-800 focus:ring-orange active:bg-orange-800"
@@ -710,10 +729,10 @@ export default function LaunchCampaign() {
             {/* Success Modal */}
             {isModalOpen && (
                 <div className="fixed inset-0 bg-black/50 bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg p-8 max-w-sm w-full mx-4 transform transition-all scale-100 opacity-100">
+                    <div className="bg-white p-8 max-w-sm w-full mx-4 transform transition-all scale-100 opacity-100">
                         <div className="text-center">
                             {/* Success Icon */}
-                            <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+                            <div className="mx-auto flex items-center justify-center h-12 w-12 bg-green-100 mb-4">
                                 <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                 </svg>
@@ -723,12 +742,12 @@ export default function LaunchCampaign() {
                             {/* Buttons */}
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className="mt-4 w-full cursor-pointer inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-orange-600 text-base font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 sm:text-sm"
+                                className="mt-4 w-full cursor-pointer inline-flex justify-center border border-transparent px-4 py-2 bg-orange-600 text-base font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 sm:text-sm"
                             >
                                 Create New Campaign
                             </button>
                             <Link href={`/${currentRoute}`}
-                                className="mt-4 w-full cursor-pointer inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-orange-600 text-base font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 sm:text-sm"
+                                className="mt-4 w-full cursor-pointer inline-flex justify-center border border-transparent px-4 py-2 bg-orange-600 text-base font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 sm:text-sm"
                             >
                                 Home
                             </Link>
