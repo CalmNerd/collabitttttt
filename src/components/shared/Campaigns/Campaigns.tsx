@@ -208,9 +208,21 @@ const Campaigns = () => {
     setActiveTab(tabId);
 
     if (isBrand) {
-      // Brand logic - filter is now handled through UI only
-      // No need to send status filter to API anymore
-      handleNewCampaignsFilterChange({});
+      // Brand logic - filter campaigns based on status
+      let statusFilter = {};
+      
+      switch(tabId) {
+        case 'ongoing':
+          statusFilter = { status: 'ongoing' };
+          break;
+        case 'past':
+          statusFilter = { status: 'past' };
+          break;
+        default: // 'all' case
+          statusFilter = {};
+      }
+
+      handleNewCampaignsFilterChange({ ...newCampaignsMeta, ...statusFilter });
     }
     // Influencer logic handled separately in search and filter functions
   };
