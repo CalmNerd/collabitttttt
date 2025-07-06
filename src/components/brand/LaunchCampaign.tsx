@@ -134,7 +134,7 @@ const ContentBlock = ({
     className?: string
 }) => (
     <div className={`bg-white rounded-lg border border-gray-200 p-5 ${className}`}>
-        <h3 className="text-lg font-semibold text-gray-800 mb-4 font-['Helvetica']">{title}</h3>
+        <h3 className="text-lg font-semibold text-gray-800 mb-4">{title}</h3>
         {children}
     </div>
 )
@@ -367,12 +367,12 @@ export default function LaunchCampaign() {
                 <div className="mt-3 w-full relative rounded-md border-2 border-gray-600 bg-white">
                     <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600 rounded-md" />
                     <div className="pb-4 p-6 bg-orange-100 rounded-md border-b-2 border-b-gray-600">
-                        <h2 className="text-2xl font-bold font-['Helvetica'] uppercase text-zinc-700">Campaign Details</h2>
+                        <h2 className="text-2xl font-bold uppercase text-zinc-700">Campaign Details</h2>
                     </div>
                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
                         {/* Campaign Name */}
                         <div>
-                            <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
+                            <p className="text-gray-700 text-xl font-medium leading-normal">
                                 Campaign Name <span className="text-red-500">*</span>
                             </p>
                             <input
@@ -389,7 +389,7 @@ export default function LaunchCampaign() {
 
                         {/* Niche Selection */}
                         <div>
-                            <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal mb-2">
+                            <p className="text-gray-700 text-xl font-medium leading-normal mb-2">
                                 Add Niche <span className="text-red-500">*</span>
                             </p>
                             <div className="relative">
@@ -413,7 +413,7 @@ export default function LaunchCampaign() {
 
                         {/* Campaign Description */}
                         <div className="mt-5 md:col-span-1">
-                            <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
+                            <p className="text-gray-700 text-xl font-medium leading-normal">
                                 Campaign Description <span className="text-red-500">*</span>
                             </p>
                             <textarea
@@ -423,7 +423,7 @@ export default function LaunchCampaign() {
                                     if (e.target.value.trim() && e.target.value.length >= 200) clearError("description")
                                 }}
                                 rows={4}
-                                className="mt-1 block px-5 text-lg w-full shadow-sm sm:text-sm focus:ring-indigo-500 focus:border-indigo-500 border border-gray-300 rounded-md py-8"
+                                className="mt-1 block p-4 text-lg w-full shadow-sm focus:ring-indigo-500 focus:border-indigo-500 border border-gray-300 rounded-md"
                             />
                             <div className="flex justify-between text-sm mt-1">
                                 {errors.description && <p className="text-red-500">{errors.description}</p>}
@@ -434,7 +434,7 @@ export default function LaunchCampaign() {
                         {/* Collaboration Type and Dates */}
                         <div className="md:col-span-1 space-y-8">
                             <div>
-                                <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
+                                <p className="text-gray-700 text-xl font-medium leading-normal">
                                     Type of Collaboration <span className="text-red-500">*</span>
                                 </p>
                                 <div className="flex mt-2">
@@ -448,7 +448,7 @@ export default function LaunchCampaign() {
                                                 onChange={(e) => setFormData((prev) => ({ ...prev, collaborationType: e.target.value as "paid" | "barter" | "both" }))}
                                                 className="focus:ring-indigo-500 h-5 w-5 text-indigo-600 border-gray-300"
                                             />
-                                            <p className="ml-2 text-lg font-normal text-zinc-500 font-['Helvetica'] leading-snug">
+                                            <p className="ml-2 text-lg font-normal text-zinc-500 leading-snug">
                                                 {type.charAt(0).toUpperCase() + type.slice(1)}
                                             </p>
                                         </label>
@@ -457,7 +457,7 @@ export default function LaunchCampaign() {
                             </div>
                             <div className="flex gap-4 w-full">
                                 <div className="flex flex-col w-1/2">
-                                    <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
+                                    <p className="text-gray-700 text-xl font-medium leading-normal">
                                         Start Date <span className="text-red-500">*</span>
                                     </p>
                                     <input
@@ -467,12 +467,12 @@ export default function LaunchCampaign() {
                                             setFormData((prev) => ({ ...prev, startDate: e.target.value }))
                                             if (e.target.value) clearError("startDate")
                                         }}
-                                        className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 font-['Helvetica'] leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
+                                        className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
                                     />
                                     {errors.startDate && <p className="text-red-500 text-sm mt-1">{errors.startDate}</p>}
                                 </div>
                                 <div className="flex flex-col w-1/2">
-                                    <p className="text-gray-700 text-xl font-medium font-['Helvetica'] leading-normal">
+                                    <p className="text-gray-700 text-xl font-medium leading-normal">
                                         End Date <span className="text-red-500">*</span>
                                     </p>
                                     <input
@@ -482,7 +482,7 @@ export default function LaunchCampaign() {
                                             setFormData((prev) => ({ ...prev, endDate: e.target.value }))
                                             if (e.target.value) clearError("endDate")
                                         }}
-                                        className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 font-['Helvetica'] leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
+                                        className="mt-1 w-full border-2 bg-white font-normal text-zinc-500 leading-snug py-4 px-5 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg border-gray-300"
                                     />
                                     {errors.endDate && <p className="text-red-500 text-sm mt-1">{errors.endDate}</p>}
                                 </div>
@@ -500,7 +500,7 @@ export default function LaunchCampaign() {
                             className="px-6 py-5 flex items-center justify-between rounded-md border-b-2 border-b-gray-600"
                             style={{ backgroundColor: colors[index] || randomPastelColorGenerator() }}
                         >
-                            <h2 className="text-2xl font-bold font-['Helvetica'] text-gray-800">Influencer {index + 1}</h2>
+                            <h2 className="text-2xl font-bold text-gray-800">Influencer {index + 1}</h2>
                             {formData.influencerCategories.length > 1 && (
                                 <button
                                     type="button"
@@ -678,7 +678,7 @@ export default function LaunchCampaign() {
                         <button
                             type="button"
                             onClick={addInfluencer}
-                            className="flex items-center gap-x-2 px-4 py-2 border border-transparent text-orange-500 text-xl font-medium font-['Helvetica'] leading-normal rounded-md focus:outline-none active:text-white hover:text-white hover:bg-orange-500 transition duration-150 ease-in-out"
+                            className="flex items-center gap-x-2 px-4 py-2 border border-transparent text-orange-500 text-xl font-medium leading-normal rounded-md focus:outline-none active:text-white hover:text-white hover:bg-orange-500 transition duration-150 ease-in-out"
                         >
                             <Plus />
                             Add Influencer Detail
@@ -687,13 +687,13 @@ export default function LaunchCampaign() {
                             <button
                                 type="button"
                                 onClick={clearForm}
-                                className="text-xl border-2 rounded-md px-6 py-2 border-gray-900 font-medium font-['Helvetica'] leading-normal text-gray-600 hover:text-gray-800 focus:outline-none focus:underline transition duration-150 ease-in-out"
+                                className="text-xl border-2 rounded-md px-6 py-2 border-gray-900 font-medium leading-normal text-gray-600 hover:text-gray-800 focus:outline-none focus:underline transition duration-150 ease-in-out"
                             >
                                 Clear All
                             </button>
                             <button
                                 type="submit"
-                                className={`px-6 py-2 border border-transparent text-xl font-medium font-['Helvetica'] leading-normal rounded-md transition duration-150 ease-in-out ${
+                                className={`px-6 py-2 border border-transparent text-xl font-medium leading-normal rounded-md transition duration-150 ease-in-out ${
                                     isLoading
                                         ? "bg-gray-400 text-gray-200 cursor-not-allowed"
                                         : "text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:border-orange-800 focus:ring-orange active:bg-orange-800"
