@@ -8,6 +8,12 @@ import { CampaignApplicant, InfluencerCategory } from '@/lib/types/campaign';
 import Pagination from '@/components/shared/Marketplace/Pagination';
 import { useCampaignStore } from '@/stores/campaignStore';
 
+const LoadingSpinner = () => (
+    <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-orange-500"></div>
+    </div>
+);
+
 const TableSkeleton = () => {
     const rows = Array.from({ length: 5 }, (_, i) => (
         <div key={i} className="flex space-x-4 mb-2">
@@ -27,6 +33,7 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
     const router = useRouter();
     const resolvedParams = React.use(params);
     const selectedCampaignFromStore = useCampaignStore(state => state.selectedCampaign);
+    const isStoreLoading = useCampaignStore(state => state.isLoading);
     const {
         selectedCampaign,
         applicants,
@@ -45,19 +52,32 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedEntries, setSelectedEntries] = useState<number[]>([]);
     const [isInitialized, setIsInitialized] = useState(false);
+    const [isInitializing, setIsInitializing] = useState(true);
 
     useEffect(() => {
         if (!isInitialized && resolvedParams.id) {
             const initializePage = async () => {
-                if (!selectedCampaignFromStore || selectedCampaignFromStore.id.toString() !== resolvedParams.id) {
-                    await selectCampaign(parseInt(resolvedParams.id));
+                setIsInitializing(true);
+                try {
+                    // Only fetch if we don't have the campaign in store or if the IDs don't match
+                    if (!selectedCampaignFromStore || selectedCampaignFromStore.id.toString() !== resolvedParams.id) {
+                        await selectCampaign(parseInt(resolvedParams.id));
+                    }
+                    setIsInitialized(true);
+                } finally {
+                    setIsInitializing(false);
                 }
-                setIsInitialized(true);
             };
             initializePage();
         }
     }, [resolvedParams.id, selectCampaign, isInitialized, selectedCampaignFromStore]);
 
+    // Show loading state while initializing or when store is loading
+    if (isInitializing || isStoreLoading) {
+        return <LoadingSpinner />;
+    }
+
+    // Use the campaign from store if available, otherwise use the one from hook
     const displayCampaign = selectedCampaignFromStore || selectedCampaign;
 
     const getFilteredApplicants = () => {

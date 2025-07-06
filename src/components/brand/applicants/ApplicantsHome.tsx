@@ -41,6 +41,7 @@ const ApplicantsHome = () => {
     const router = useRouter();
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
     const setSelectedCampaign = useCampaignStore(state => state.setSelectedCampaign);
+    const [loadingCampaignId, setLoadingCampaignId] = useState<number | null>(null);
     const [filters, setFilters] = useState<CampaignFilters>({
         ...defaultFilters,
         orderBy: 'startDate',
@@ -56,9 +57,15 @@ const ApplicantsHome = () => {
         meta
     } = useApplicants({ filters });
 
-    const handleCampaignClick = (campaign: Campaign) => {
-        setSelectedCampaign(campaign);
-        router.push(`/brand/applicants/${campaign.id}`);
+    const handleCampaignClick = async (campaign: Campaign) => {
+        try {
+            setLoadingCampaignId(campaign.id);
+            setSelectedCampaign(campaign);
+            await router.push(`/brand/applicants/${campaign.id}`);
+        } catch (error) {
+            console.error('Navigation error:', error);
+            setLoadingCampaignId(null);
+        }
     };
 
     const currentRole = usePathname().split('/')[1];
@@ -105,6 +112,23 @@ const ApplicantsHome = () => {
             await handleFilterChange(newFilters);
         }
     };
+
+    if (loading) {
+        return (
+            <div className='flex flex-col max-w-7xl w-full mx-auto px-8 py-5 justify-start items-start min-h-screen relative'>
+                <div className='relative flex flex-col lg:flex-row w-full'>
+                    <Link href={`/${currentRole}`} className="flex w-fit items-center gap-2 lg:absolute left-0 top-0 border border-gray-200 px-2 py-1 lg:px-4 lg:py-2">
+                        <ChevronLeft className="w-5" />
+                        Back
+                    </Link>
+                    <p className='text-center uppercase text-3xl md:text-5xl font-semibold font-big-shoulder w-full'>Your Campaigns</p>
+                </div>
+                <div className="w-full h-[80vh] flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-orange-500"></div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className='flex flex-col max-w-7xl w-full mx-auto px-8 py-5 justify-start items-start min-h-screen relative'>
@@ -171,9 +195,22 @@ const ApplicantsHome = () => {
                         {campaigns.map((campaign) => (
                             <div
                                 key={campaign.id}
-                                onClick={() => handleCampaignClick(campaign)}
-                                className='bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md cursor-pointer transition-all duration-300 ease-in-out overflow-hidden'
+                                onClick={() => !loadingCampaignId && handleCampaignClick(campaign)}
+                                className={`bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 ease-in-out overflow-hidden relative ${loadingCampaignId === campaign.id ? 'cursor-wait pointer-events-none' : 'cursor-pointer'}`}
                             >
+                                {loadingCampaignId === campaign.id && (
+                                    <div 
+                                        className="absolute inset-0 flex items-center justify-center"
+                                        style={{
+                                            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                                            backdropFilter: 'blur(2px)',
+                                            zIndex: 9999
+                                        }}
+                                    >
+                                        <div className="animate-spin rounded-full h-12 w-12 border-4 border-white border-t-transparent shadow-lg"></div>
+                                    </div>
+                                )}
+
                                 {/* Card Header */}
                                 <div className='relative'>
                                     <div className='relative h-32 w-full'>
@@ -189,7 +226,7 @@ const ApplicantsHome = () => {
                                         />
                                         <div className='absolute inset-0 bg-black/60 flex items-center p-4'>
                                             <div className='text-white'>
-                                                <div className='text-lg font-medium capitalize '>{campaign.name}</div>
+                                                <div className='text-lg font-medium capitalize'>{campaign.name}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -197,12 +234,12 @@ const ApplicantsHome = () => {
 
                                 {/* Card Content */}
                                 <div className='p-6'>
-                                    <p className='text-gray-600 text-sm mb-4 leading-relaxed '>{campaign.description}</p>
+                                    <p className='text-gray-600 text-sm mb-4 leading-relaxed'>{campaign.description}</p>
 
                                     {/* Tags */}
                                     <div className='mt-4 flex flex-wrap gap-2'>
                                         {campaign.niche.map((tag, index) => (
-                                            <span key={index} className='bg-gray-100 text-gray-700 text-xs px-3 py-1 rounded-full font-medium '>
+                                            <span key={index} className='bg-gray-100 text-gray-700 text-xs px-3 py-1 rounded-full font-medium'>
                                                 {tag}
                                             </span>
                                         ))}
@@ -211,8 +248,8 @@ const ApplicantsHome = () => {
                                     {/* Payment Info */}
                                     <div className='mt-4 pt-4 border-t border-gray-100'>
                                         <div className='flex justify-between items-center text-sm'>
-                                            <span className='text-gray-600 capitalize '>Type: {campaign.collaborationType}</span>
-                                            <span className='font-medium text-gray-900 '>
+                                            <span className='text-gray-600 capitalize'>Type: {campaign.collaborationType}</span>
+                                            <span className='font-medium text-gray-900'>
                                                 {(() => {
                                                     if (campaign.influencerCategories.length === 0) return 'Free';
                                                     const minPayment = Math.min(...campaign.influencerCategories.map(cat => cat.minimumPayment));
@@ -221,7 +258,7 @@ const ApplicantsHome = () => {
                                                 })()}
                                             </span>
                                         </div>
-                                        <div className='mt-1 text-xs text-gray-500  capitalize'>
+                                        <div className='mt-1 text-xs text-gray-500 capitalize'>
                                             Categories: {campaign.influencerCategories.map(cat => cat.type).join(', ')}
                                             {campaign.influencerCategories.some(cat => cat.negotiablePayment) && ' • Negotiable'}
                                         </div>
