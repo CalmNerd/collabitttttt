@@ -48,7 +48,7 @@ export const API_ENDPOINTS = {
             callback: '/social/youtube/callback'
         }
     },
-    upload: '/upload',
+    upload: '/upload/',
     brands: {
         verify: '/brands'
     },
