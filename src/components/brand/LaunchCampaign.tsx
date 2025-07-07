@@ -319,19 +319,6 @@ export default function LaunchCampaign() {
         }
     }
 
-    const updateInfluencer = (index: number, field: string, value: any) => {
-        setFormData((prev) => ({
-            ...prev,
-            influencerCategories: prev.influencerCategories.map((inf, i) => (i === index ? { ...inf, [field]: value } : inf)),
-        }))
-
-        // Clear errors based on field and value
-        if (field === "type" && value) clearInfluencerError(index, "type")
-        if (field === "noOfInfluencers" && value > 0) clearInfluencerError(index, "count")
-        if (field === "minimumPayment" && value > 0) clearInfluencerError(index, "minPayment")
-        if (field === "maximumPayment" && value > 0) clearInfluencerError(index, "maxPayment")
-    }
-
     const updateInfluencerContent = (influencerIndex: number, contentType: ContentType, value: number, checked: boolean) => {
         setFormData((prev) => {
             const updatedCategories = prev.influencerCategories.map((inf, i) => {
@@ -342,6 +329,98 @@ export default function LaunchCampaign() {
                         ...inf,
                         contentRequirements: [...existingContent, ...newContent],
                     }
+                }
+                return inf
+            })
+
+            // Check content requirements validation
+            const currentInfluencer = updatedCategories[influencerIndex]
+            const hasValidContent = currentInfluencer.contentRequirements.some(content => content.value > 0)
+            
+            if (hasValidContent) {
+                clearInfluencerError(influencerIndex, "content")
+            } else {
+                setErrors(prev => ({
+                    ...prev,
+                    [`influencer_${influencerIndex}_content`]: "At least one content type with value greater than 0 is required"
+                }))
+            }
+
+            return {
+                ...prev,
+                influencerCategories: updatedCategories,
+            }
+        })
+    }
+
+    const updateInfluencer = (index: number, field: string, value: any) => {
+        setFormData((prev) => {
+            const updatedCategories = prev.influencerCategories.map((inf, i) => {
+                if (i === index) {
+                    const updatedInf = { ...inf, [field]: value }
+                    
+                    // Live validation for payment range
+                    if (field === "minimumPayment" || field === "maximumPayment") {
+                        if (!updatedInf.minimumPayment || updatedInf.minimumPayment <= 0) {
+                            setErrors(prevErrors => ({
+                                ...prevErrors,
+                                [`influencer_${index}_minPayment`]: "Minimum payment is required"
+                            }))
+                        } else {
+                            clearInfluencerError(index, "minPayment")
+                        }
+
+                        if (!updatedInf.maximumPayment || updatedInf.maximumPayment <= 0) {
+                            setErrors(prevErrors => ({
+                                ...prevErrors,
+                                [`influencer_${index}_maxPayment`]: "Maximum payment is required"
+                            }))
+                        } else {
+                            clearInfluencerError(index, "maxPayment")
+                        }
+
+                        // Only check range if both values are present and greater than 0
+                        if (updatedInf.minimumPayment > 0 && updatedInf.maximumPayment > 0) {
+                            if (updatedInf.minimumPayment === updatedInf.maximumPayment) {
+                                setErrors(prevErrors => ({
+                                    ...prevErrors,
+                                    [`influencer_${index}_range`]: "Maximum and minimum payment cannot be the same"
+                                }))
+                            } else if (updatedInf.maximumPayment < updatedInf.minimumPayment) {
+                                setErrors(prevErrors => ({
+                                    ...prevErrors,
+                                    [`influencer_${index}_range`]: "Maximum payment must be greater than minimum payment"
+                                }))
+                            } else {
+                                clearInfluencerError(index, "range")
+                            }
+                        }
+                    }
+
+                    // Validate other fields
+                    if (field === "type") {
+                        if (!value) {
+                            setErrors(prevErrors => ({
+                                ...prevErrors,
+                                [`influencer_${index}_type`]: "Influencer type is required"
+                            }))
+                        } else {
+                            clearInfluencerError(index, "type")
+                        }
+                    }
+
+                    if (field === "noOfInfluencers") {
+                        if (!value || value <= 0) {
+                            setErrors(prevErrors => ({
+                                ...prevErrors,
+                                [`influencer_${index}_count`]: "Number of influencers is required"
+                            }))
+                        } else {
+                            clearInfluencerError(index, "count")
+                        }
+                    }
+                    
+                    return updatedInf
                 }
                 return inf
             })
@@ -478,15 +557,22 @@ export default function LaunchCampaign() {
                             </p>
                             <div className="relative">
                                 <MultipleSelector
-                                    className="p-2 rounded-none border-[#696979] text-black  focus:outline-none  transition-all duration-200"
+                                    className="p-2 rounded-none border-[#696979] text-black focus:outline-none transition-all duration-200"
                                     value={formData.niche.map((niche) => ({ value: niche, label: niche }))}
                                     onChange={(options) => {
                                         const newNiches = options.map((opt) => opt.value)
                                         setFormData((prev) => ({
                                             ...prev,
-                                            niche: newNiches,
+                                            niche: newNiches
                                         }))
-                                        if (newNiches.length > 0) clearError("niche")
+                                        if (newNiches.length > 0) {
+                                            clearError("niche")
+                                        } else {
+                                            setErrors(prev => ({
+                                                ...prev,
+                                                niche: "At least one niche is required"
+                                            }))
+                                        }
                                     }}
                                     defaultOptions={NICHE_OPTIONS.map((niche) => ({ value: niche, label: niche }))}
                                     placeholder="Select Niches"
@@ -503,8 +589,18 @@ export default function LaunchCampaign() {
                             <textarea
                                 value={formData.description}
                                 onChange={(e) => {
-                                    setFormData((prev) => ({ ...prev, description: e.target.value }))
-                                    if (e.target.value.trim() && e.target.value.length >= 200) clearError("description")
+                                    const descriptionValue = e.target.value
+                                    setFormData((prev) => ({ ...prev, description: descriptionValue }))
+                                    if (descriptionValue.trim() && descriptionValue.length >= 200) {
+                                        clearError("description")
+                                    } else {
+                                        setErrors(prev => ({
+                                            ...prev,
+                                            description: descriptionValue.trim() 
+                                                ? "Description must be at least 200 characters"
+                                                : "Description is required"
+                                        }))
+                                    }
                                 }}
                                 rows={4}
                                 className="mt-1 block px-4 py-3 text-lg w-full focus:outline-none border border-[#696979] transition-all duration-200"
@@ -548,8 +644,30 @@ export default function LaunchCampaign() {
                                         type="date"
                                         value={formData.startDate}
                                         onChange={(e) => {
-                                            setFormData((prev) => ({ ...prev, startDate: e.target.value }))
-                                            if (e.target.value) clearError("startDate")
+                                            const newStartDate = e.target.value;
+                                            setFormData((prev) => ({ ...prev, startDate: newStartDate }))
+                                            
+                                            if (newStartDate) {
+                                                clearError("startDate")
+                                                // Check end date validation when start date changes
+                                                if (formData.endDate) {
+                                                    const startDate = new Date(newStartDate)
+                                                    const endDate = new Date(formData.endDate)
+                                                    if (endDate < startDate) {
+                                                        setErrors(prev => ({
+                                                            ...prev,
+                                                            endDate: "End date cannot be before start date"
+                                                        }))
+                                                    } else {
+                                                        clearError("endDate")
+                                                    }
+                                                }
+                                            } else {
+                                                setErrors(prev => ({
+                                                    ...prev,
+                                                    startDate: "Start date is required"
+                                                }))
+                                            }
                                         }}
                                         className="mt-1 w-full border bg-white font-normal text-zinc-500 leading-snug px-4 py-3 focus:outline-none text-lg border-[#696979] transition-all duration-200"
                                     />
@@ -564,8 +682,30 @@ export default function LaunchCampaign() {
                                         value={formData.endDate}
                                         min={formData.startDate || undefined}
                                         onChange={(e) => {
-                                            setFormData((prev) => ({ ...prev, endDate: e.target.value }))
-                                            if (e.target.value) clearError("endDate")
+                                            const newEndDate = e.target.value;
+                                            setFormData((prev) => ({ ...prev, endDate: newEndDate }))
+                                            
+                                            if (newEndDate) {
+                                                if (formData.startDate) {
+                                                    const startDate = new Date(formData.startDate)
+                                                    const endDate = new Date(newEndDate)
+                                                    if (endDate < startDate) {
+                                                        setErrors(prev => ({
+                                                            ...prev,
+                                                            endDate: "End date cannot be before start date"
+                                                        }))
+                                                    } else {
+                                                        clearError("endDate")
+                                                    }
+                                                } else {
+                                                    clearError("endDate")
+                                                }
+                                            } else {
+                                                setErrors(prev => ({
+                                                    ...prev,
+                                                    endDate: "End date is required"
+                                                }))
+                                            }
                                         }}
                                         className="mt-1 w-full border bg-white font-normal text-zinc-500 leading-snug px-4 py-3 focus:outline-none text-lg border-[#696979] transition-all duration-200"
                                     />
