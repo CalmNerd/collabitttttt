@@ -122,20 +122,6 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
     onClose();
   };
 
-  // Check if any non-default filters are applied
-  const hasActiveFilters = () => {
-    return (
-      localFilters.collaborationType !== undefined ||
-      localFilters.minPrice !== undefined ||
-      localFilters.maxPrice !== undefined ||
-      localFilters.isNegotiable !== undefined ||
-      localFilters.niche !== undefined ||
-      localFilters.status !== defaultFilters.status ||
-      localFilters.orderBy !== defaultFilters.orderBy ||
-      localFilters.orderDirection !== defaultFilters.orderDirection
-    );
-  };
-
   if (!isOpen) return null;
 
   return (

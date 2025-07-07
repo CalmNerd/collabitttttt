@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useCampaigns } from "@/hooks/useCampaigns";
 import { useInfluencerCampaigns } from "@/hooks/useInfluencerCampaigns";
-import { Campaign, CampaignFilters, PaginationMeta } from "@/lib/types/campaign";
+import { Campaign, CampaignFilters } from "@/lib/types/campaign";
 import MessagesDropdown from "../MessagesDropdown";
 import Link from "next/link";
 import MultipleSelector, { Option } from "@/components/ui/multiselect";
@@ -155,14 +155,6 @@ const FilterModal = ({
   );
 };
 
-interface CampaignMeta {
-  page: number;
-  totalPages: number;
-  niche?: string;
-  status?: string;
-  search?: string;
-}
-
 const Campaigns = () => {
   const router = useRouter();
   const pathname = usePathname();
@@ -266,24 +258,6 @@ const Campaigns = () => {
         ...currentFilters,
         page: 1,
         search: e.target.value
-      };
-      setCurrentFilters(newFilters);
-      handleNewCampaignsFilterChange(newFilters);
-    }
-  };
-
-  const handleFilterApply = (filters: CampaignFilters) => {
-    if (isInfluencer) {
-      if (activeTab === "your") {
-        handleYourCampaignsFilterChange(filters);
-      } else {
-        handleNewCampaignsFilterChange(filters);
-      }
-    } else if (isBrand) {
-      // Preserve the current status filter when applying niche filters
-      const newFilters = {
-        ...filters,
-        status: currentStatusFilter || undefined
       };
       setCurrentFilters(newFilters);
       handleNewCampaignsFilterChange(newFilters);
