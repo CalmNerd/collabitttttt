@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useApplicants } from '@/hooks/useApplicants';
 import { CampaignApplicant, InfluencerCategory } from '@/lib/types/campaign';
 import Pagination from '@/components/shared/Marketplace/Pagination';
@@ -154,10 +154,10 @@ const CampaignApplicantsPage = ({ params }: { params: Promise<{ id: string }> })
                         <div className="absolute top-2 left-4">
                             <button
                                 onClick={() => router.back()}
-                                className="text-gray-600 hover:text-gray-800 flex items-center gap-2 font-medium cursor-pointer"
+                                className="text-gray-600 hover:text-gray-800 flex items-center gap-1 border border-gray-200 px-1 py-0.5 font-medium cursor-pointer"
                             >
-                                <ArrowLeft className="w-5 h-5" />
-                                Back to Applicants
+                                <ChevronLeft className="w-5 h-5" />
+                                Back 
                             </button>
                         </div>
                     </div>
