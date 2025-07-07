@@ -48,7 +48,7 @@ const MarketPlace = () => {
   }));
 
   return (
-    <div className="w-full relative mx-auto px-3 lg:px-0 pb-10">
+    <div className="w-full max-w-7xl relative mx-auto px-3 lg:px-0 pb-10">
       {/* Success Modal */}
       {showSuccessModal && (
         <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/50 bg-opacity-50">
