@@ -87,8 +87,8 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
     
     // Validate price range
     if (newFilters.minPrice && newFilters.maxPrice) {
-      if (newFilters.minPrice > newFilters.maxPrice) {
-        setPriceError('Minimum price cannot be greater than maximum price');
+      if (newFilters.minPrice >= newFilters.maxPrice) {
+        setPriceError('Minimum price must be less than maximum price');
       } else if (newFilters.minPrice < 0 || newFilters.maxPrice < 0) {
         setPriceError('Price cannot be negative');
       } else {
