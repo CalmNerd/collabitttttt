@@ -137,7 +137,7 @@ export const BrandVerificationForm: React.FC<BrandVerificationFormProps> = ({ on
             <h2 className="text-4xl font-medium text-[#515162] font-big-shoulder mb-8">VERIFY YOUR BRAND</h2>
 
             <div className="flex flex-col lg:flex-row gap-8">
-                <div className="flex-1 h-[50vh] overflow-y-auto hide-scrollbar">
+                <div className="flex-1 h-[50vh] overflow-y-auto">
                     <h3 className="text-xl font-medium mb-4">Brand Details</h3>
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="space-y-5">
