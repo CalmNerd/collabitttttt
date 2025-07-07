@@ -10,12 +10,9 @@ import { useUserStore } from "@/stores/userStore";
 import { useUser } from "@/hooks/useUser";
 import { useInfluencerMatcher } from "@/hooks/useInfluencerMatcher";
 import Link from "next/link";
-import { Search } from "lucide-react";
 
 const MarketPlace = () => {
   const {
-    searchQuery,
-    setSearchQuery,
     showSuccessModal,
     setShowSuccessModal,
     lastAddedName,
@@ -25,7 +22,6 @@ const MarketPlace = () => {
     loading,
     error,
     filters,
-    handleSearch,
     handleFilterChange,
     handleClearFilters,
   } = useMarketplace();
@@ -44,11 +40,6 @@ const MarketPlace = () => {
       fetchUserData();
     }
   }, [authUser, userData, fetchUserData]);
-
-  // Handle search input change
-  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-  };
 
   // Add match scores to influencers
   const influencersWithMatch = influencers.map((influencer) => ({
@@ -95,31 +86,6 @@ const MarketPlace = () => {
           </div>
         </div>
       )}
-
-      {/* Search Form */}
-      <div className="max-w-2xl mx-auto z-40 mt-5 sm:mt-10 w-full px-4 sm:px-0">
-        <form onSubmit={handleSearch} className="bg-gradient-to-r">
-          <div className="relative w-full">
-            <input
-              type="text"
-              placeholder="Search influencers..."
-              value={searchQuery}
-              onChange={handleSearchInputChange}
-              className="w-full px-4 py-2 pr-24 border border-[#2B3D41] focus:outline-none focus:ring-1 focus:ring-[#2B3D41] focus:border-transparent"
-            />
-            <button
-              type="button"
-              onClick={handleSearch}
-              className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center text-white bg-[#2B3D41] px-2 h-8 min-w-max cursor-pointer"
-              tabIndex={0}
-              aria-label="Search"
-            >
-              <Search className="w-4 h-4" />
-              <span className="ml-1 text-xs sm:text-sm font-medium">Search</span>
-            </button>
-          </div>
-        </form>
-      </div>
 
       {/* Filter Section */}
       <div className="mt-6 pb-6 sm:px-20 px-4 max-w-7xl w-full mx-auto">
