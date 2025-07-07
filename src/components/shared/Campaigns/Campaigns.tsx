@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useCampaigns } from "@/hooks/useCampaigns";
 import { useInfluencerCampaigns } from "@/hooks/useInfluencerCampaigns";
-import { Campaign, CampaignFilters } from "@/lib/types/campaign";
+import { Campaign, CampaignFilters, PaginationMeta } from "@/lib/types/campaign";
 import MessagesDropdown from "../MessagesDropdown";
 import Link from "next/link";
 import MultipleSelector, { Option } from "@/components/ui/multiselect";
@@ -114,7 +114,7 @@ const FilterModal = ({
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Niche</label>
             <MultipleSelector
-              value={filters.niche ? filters.niche.split(',').map(n => ({ value: n, label: n.charAt(0).toUpperCase() + n.slice(1) })) : []}
+              value={filters.niche ? filters.niche.toString().split(',').map(n => ({ value: n, label: n.charAt(0).toUpperCase() + n.slice(1) })) : []}
               onChange={(selected: Option[]) => setFilters({ ...filters, niche: selected.map(s => s.value).join(',') })}
               options={nicheOptions}
               placeholder="Select niches..."
@@ -145,6 +145,14 @@ const FilterModal = ({
   );
 };
 
+interface CampaignMeta {
+  page: number;
+  totalPages: number;
+  niche?: string;
+  status?: string;
+  search?: string;
+}
+
 const Campaigns = () => {
   const router = useRouter();
   const pathname = usePathname();
@@ -155,6 +163,8 @@ const Campaigns = () => {
   // State management
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [currentStatusFilter, setCurrentStatusFilter] = useState<string>("");
+  const [currentFilters, setCurrentFilters] = useState<CampaignFilters>({});
 
   // Dynamic tab state based on user role
   const [activeTab, setActiveTab] = useState<string>(
@@ -207,22 +217,27 @@ const Campaigns = () => {
 
     if (isBrand) {
       // Brand logic - filter campaigns based on status
-      let statusFilter = {};
+      let statusFilter = "";
       
       switch(tabId) {
         case 'ongoing':
-          statusFilter = { status: 'ongoing' };
+          statusFilter = 'ongoing';
           break;
         case 'past':
-          statusFilter = { status: 'past' };
+          statusFilter = 'past';
           break;
         default: // 'all' case
-          statusFilter = {};
+          statusFilter = '';
       }
 
-      handleNewCampaignsFilterChange({ ...newCampaignsMeta, ...statusFilter });
+      setCurrentStatusFilter(statusFilter);
+      const newFilters = {
+        ...currentFilters,
+        status: statusFilter || undefined
+      };
+      setCurrentFilters(newFilters);
+      handleNewCampaignsFilterChange(newFilters);
     }
-    // Influencer logic handled separately in search and filter functions
   };
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -236,8 +251,14 @@ const Campaigns = () => {
         handleNewCampaignsFilterChange({ ...newCampaignsMeta, search: e.target.value });
       }
     } else if (isBrand) {
-      // Brand logic - single hook
-      handleNewCampaignsFilterChange({ ...newCampaignsMeta, page: 1, search: e.target.value });
+      // Brand logic - single hook with preserved filters
+      const newFilters = {
+        ...currentFilters,
+        page: 1,
+        search: e.target.value
+      };
+      setCurrentFilters(newFilters);
+      handleNewCampaignsFilterChange(newFilters);
     }
   };
 
@@ -249,7 +270,13 @@ const Campaigns = () => {
         handleNewCampaignsFilterChange(filters);
       }
     } else if (isBrand) {
-      handleNewCampaignsFilterChange(filters);
+      // Preserve the current status filter when applying niche filters
+      const newFilters = {
+        ...filters,
+        status: currentStatusFilter || undefined
+      };
+      setCurrentFilters(newFilters);
+      handleNewCampaignsFilterChange(newFilters);
     }
   };
 
