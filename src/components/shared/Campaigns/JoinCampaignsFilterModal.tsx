@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import MultipleSelector, { Option } from '@/components/ui/multiselect';
 import { CampaignFilters } from '@/lib/types/campaign';
 
@@ -13,14 +13,19 @@ interface FilterModalProps {
 const defaultFilters: CampaignFilters = {
   page: 1,
   limit: 10,
-  minPrice: 200,
-  maxPrice: 4000,
-  isNegotiable: undefined,
-  collaborationType: undefined
+  orderBy: 'startDate',
+  orderDirection: 'DESC',
+  status: 'ongoing'
 };
 
 const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFilters }: FilterModalProps) => {
   const [localFilters, setLocalFilters] = useState<CampaignFilters>(currentFilters);
+  const [priceError, setPriceError] = useState<string>('');
+
+  // Update local filters when currentFilters change
+  useEffect(() => {
+    setLocalFilters(currentFilters);
+  }, [currentFilters]);
 
   const nicheOptions: Option[] = [
     { value: 'fashion', label: 'Fashion' },
@@ -75,10 +80,25 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
 
   const handlePriceChange = (type: 'min' | 'max', value: string) => {
     const numValue = value === '' ? undefined : Number(value);
-    setLocalFilters({ 
+    const newFilters = { 
       ...localFilters, 
       [type === 'min' ? 'minPrice' : 'maxPrice']: numValue 
-    });
+    };
+    
+    // Validate price range
+    if (newFilters.minPrice && newFilters.maxPrice) {
+      if (newFilters.minPrice > newFilters.maxPrice) {
+        setPriceError('Minimum price cannot be greater than maximum price');
+      } else if (newFilters.minPrice < 0 || newFilters.maxPrice < 0) {
+        setPriceError('Price cannot be negative');
+      } else {
+        setPriceError('');
+      }
+    } else {
+      setPriceError('');
+    }
+    
+    setLocalFilters(newFilters);
   };
 
   const handleNegotiableChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -88,8 +108,32 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
 
   const handleReset = () => {
     setLocalFilters(defaultFilters);
+    setPriceError('');
     onReset();
     onClose();
+  };
+
+  const handleApply = () => {
+    // Don't apply if there are validation errors
+    if (priceError) {
+      return;
+    }
+    onApply(localFilters);
+    onClose();
+  };
+
+  // Check if any non-default filters are applied
+  const hasActiveFilters = () => {
+    return (
+      localFilters.collaborationType !== undefined ||
+      localFilters.minPrice !== undefined ||
+      localFilters.maxPrice !== undefined ||
+      localFilters.isNegotiable !== undefined ||
+      localFilters.niche !== undefined ||
+      localFilters.status !== defaultFilters.status ||
+      localFilters.orderBy !== defaultFilters.orderBy ||
+      localFilters.orderDirection !== defaultFilters.orderDirection
+    );
   };
 
   if (!isOpen) return null;
@@ -136,7 +180,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
                   value={localFilters.minPrice || ''}
                   onChange={(e) => handlePriceChange('min', e.target.value)}
                   min={0}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+                  className={`w-full px-3 py-2 border ${priceError ? 'border-red-500' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent`}
                 />
               </div>
               <div className="flex-1">
@@ -146,10 +190,13 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
                   value={localFilters.maxPrice || ''}
                   onChange={(e) => handlePriceChange('max', e.target.value)}
                   min={0}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+                  className={`w-full px-3 py-2 border ${priceError ? 'border-red-500' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent`}
                 />
               </div>
             </div>
+            {priceError && (
+              <p className="mt-1 text-sm text-red-500">{priceError}</p>
+            )}
           </div>
 
           {/* Negotiability */}
@@ -170,7 +217,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Niche</label>
             <MultipleSelector
-              value={localFilters.niche ? localFilters.niche.split(',').map(n => ({ value: n, label: n.charAt(0).toUpperCase() + n.slice(1) })) : []}
+              value={localFilters.niche ? localFilters.niche.toString().split(',').map(n => ({ value: n, label: n.charAt(0).toUpperCase() + n.slice(1) })) : []}
               onChange={(selected: Option[]) => setLocalFilters({ ...localFilters, niche: selected.map(s => s.value).join(',') })}
               options={nicheOptions}
               placeholder="Select niches..."
@@ -239,11 +286,9 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
               Cancel
             </button>
             <button
-              onClick={() => {
-                onApply(localFilters);
-                onClose();
-              }}
-              className="px-4 py-2 bg-[#279C9C] text-white rounded-md hover:bg-[#279C9C]/90"
+              onClick={handleApply}
+              disabled={!!priceError}
+              className={`px-4 py-2 ${priceError ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#279C9C] hover:bg-[#279C9C]/90'} text-white rounded-md`}
             >
               Apply Filters
             </button>
