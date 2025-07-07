@@ -35,7 +35,7 @@ export const YouTubeAuthForm: React.FC<YouTubeAuthFormProps> = ({ onRestart, onC
                     await completeOnboarding();
 
                     if (response.success) {
-                        setDialogMessage("Congratulations! You're now an influencer!");
+                        setDialogMessage("Congratulations! You're now an influencer!\n\nNote: You will be logged out to enable new features.");
                         setShowConfetti(true);
                     } else if (response.isSubscriberError) {
                         setDialogMessage('Your channel must have at least 1,000 subscribers to be eligible as an influencer.');
