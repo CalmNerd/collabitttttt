@@ -174,10 +174,10 @@ export default function LaunchCampaign() {
         }
     })
 
-    // Add debounce function
-    const debounce = (func: Function, wait: number) => {
+    // Add debounce function with proper typing
+    const debounce = <T extends (...args: any[]) => any>(func: T, wait: number) => {
         let timeout: NodeJS.Timeout
-        return (...args: any[]) => {
+        return (...args: Parameters<T>) => {
             clearTimeout(timeout)
             timeout = setTimeout(() => func(...args), wait)
         }
