@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Check, X } from 'lucide-react';
 import { signUpSchema, SignUpFormData } from '@/lib/utils/validators';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -13,19 +13,50 @@ const SignUp = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const { loading, error, signup, clearError } = useAuth();
+  const [password, setPassword] = useState('');
+
+  // Password validation states
+  const [validations, setValidations] = useState({
+    minLength: false,
+    hasNumber: false,
+    hasUpperCase: false,
+    hasSpecialChar: false
+  });
 
   // Ensure component only renders on client to avoid hydration issues
   useEffect(() => {
     setIsClient(true);
   }, [setIsClient]);
 
+  // Live password validation
+  useEffect(() => {
+    setValidations({
+      minLength: password.length >= 8,
+      hasNumber: /[0-9]/.test(password),
+      hasUpperCase: /[A-Z]/.test(password),
+      hasSpecialChar: /[^A-Za-z0-9]/.test(password)
+    });
+  }, [password]);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
+    watch
   } = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
   });
+
+  // Watch password field for live validation
+  useEffect(() => {
+    const subscription = watch((value, { name }) => {
+      if (name === 'password') {
+        setPassword(value.password || '');
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch]);
+
   const onSubmit = (data: SignUpFormData) => {
     signup(data);
   };
@@ -48,10 +79,10 @@ const SignUp = () => {
           />
           <Image
             src="/SignUp.svg"
-            className="absolute z-30 top-10 lg:top-20 left-4 lg:left-20"
+            className="absolute z-30 top-10 left-1/2 -translate-x-1/2"
             alt="Sign up"
-            width={200}
-            height={200}
+            width={600}
+            height={600}
           />
         </div>
         <div className="bg-[#FFFBF5] w-full lg:w-1/2 h-full mx-auto max-h-fit p-10">
@@ -65,6 +96,17 @@ const SignUp = () => {
       </div>
     );
   }
+
+  const ValidationItem = ({ isValid, text }: { isValid: boolean; text: string }) => (
+    <div className="flex items-center gap-2 text-sm">
+      {isValid ? (
+        <Check className="h-4 w-4 text-green-500" />
+      ) : (
+        <X className="h-4 w-4 text-red-500" />
+      )}
+      <span className={isValid ? 'text-green-500' : 'text-red-500'}>{text}</span>
+    </div>
+  );
 
   return (
     <div className="flex max-w-7xl py-10 h-full lg:flex-row flex-col overflow-hidden justify-center mx-auto px-2 items-center w-full">
@@ -136,7 +178,7 @@ const SignUp = () => {
             </div>
 
             {/* Password Input */}
-            <div className="relative z-0 w-full mb-8 group">
+            <div className="relative z-0 w-full mb-2 group">
               <input
                 type={showPassword ? 'text' : 'password'}
                 {...register('password', {
@@ -159,10 +201,19 @@ const SignUp = () => {
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
-              {errors.password && (
-                <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
-              )}
             </div>
+
+            {/* Password Validation Feedback */}
+            <div className="space-y-2 mb-6">
+              <ValidationItem isValid={validations.minLength} text="At least 8 characters" />
+              <ValidationItem isValid={validations.hasNumber} text="Contains a number" />
+              <ValidationItem isValid={validations.hasUpperCase} text="Contains an uppercase letter" />
+              <ValidationItem isValid={validations.hasSpecialChar} text="Contains a special character" />
+            </div>
+
+            {errors.password && (
+              <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+            )}
 
             {/* Confirm Password Input */}
             <div className="relative z-0 w-full mb-8 group">
