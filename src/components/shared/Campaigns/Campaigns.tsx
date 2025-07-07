@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useCampaigns } from "@/hooks/useCampaigns";
 import { useInfluencerCampaigns } from "@/hooks/useInfluencerCampaigns";
@@ -8,7 +8,6 @@ import { Campaign, CampaignFilters } from "@/lib/types/campaign";
 import MessagesDropdown from "../MessagesDropdown";
 import Link from "next/link";
 import MultipleSelector, { Option } from "@/components/ui/multiselect";
-import CampaignDetail from "./CampaignDetail";
 
 // Format date function
 const formatDate = (dateString: string) => {
@@ -147,6 +146,7 @@ const FilterModal = ({
 };
 
 const Campaigns = () => {
+  const router = useRouter();
   const pathname = usePathname();
   const isInfluencer = pathname.startsWith('/influencer');
   const isBrand = pathname.startsWith('/brand');
@@ -155,8 +155,6 @@ const Campaigns = () => {
   // State management
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
-  const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
-  const [showCampaignDetail, setShowCampaignDetail] = useState(false);
 
   // Dynamic tab state based on user role
   const [activeTab, setActiveTab] = useState<string>(
@@ -266,19 +264,23 @@ const Campaigns = () => {
     return 'Ongoing';
   };
 
+  const handleCampaignClick = (campaign: Campaign) => {
+    const baseUrl = isInfluencer ? '/influencer/campaigns' : 
+                   isBrand ? '/brand/campaigns' : 
+                   '/user/campaigns';
+    // Store campaign data in sessionStorage and pass ID in query
+    sessionStorage.setItem('selectedCampaign', JSON.stringify(campaign));
+    router.push(`${baseUrl}?selected=${campaign.id}`);
+  };
+
   const renderCampaignCard = (campaign: Campaign) => {
     const status = getCampaignStatus(campaign.startDate, campaign.endDate);
-
-    const handleCardClick = () => {
-      setSelectedCampaign(campaign);
-      setShowCampaignDetail(true);
-    };
 
     const cardContent = (
       <div
         className="bg-white rounded-lg flex box-shadow border flex-col w-full h-auto aspect-[390/280] justify-between cursor-pointer hover:shadow-lg transition-shadow"
         key={campaign.id}
-        onClick={handleCardClick}
+        onClick={() => handleCampaignClick(campaign)}
       >
         <div className="bg-[#2C3E42] rounded-t-lg text-white font-medium text-2xl">
           <div className="py-0 px-7 gap-5 flex justify-start items-center relative">
@@ -369,22 +371,6 @@ const Campaigns = () => {
 
     return cardContent;
   };
-
-  const handleBackToCampaigns = () => {
-    setShowCampaignDetail(false);
-    setSelectedCampaign(null);
-  };
-
-  // Updated return statement (add this after the existing return)
-  // Show campaign detail if selected
-  if (showCampaignDetail && selectedCampaign) {
-    return (
-      <CampaignDetail
-        campaign={selectedCampaign}
-        onBack={handleBackToCampaigns}
-      />
-    );
-  }
 
   // Get current campaigns and loading state based on active tab and user role
   const getCurrentCampaignsData = () => {
