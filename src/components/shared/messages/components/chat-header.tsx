@@ -20,10 +20,11 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
     ? otherUser.influencer.fullName || otherUser.username
     : otherUser.brand?.fullName || otherUser.username || 'Unknown User';
 
-  // Get profile picture based on user type
+  // Get profile picture based on user type with fallback
+  const defaultAvatar = "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg";
   const imageSource = otherUser.influencer 
-    ? otherUser.influencer.profilePicture 
-    : otherUser.brand?.profilePicture || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg";
+    ? (otherUser.influencer.profilePicture || defaultAvatar)
+    : (otherUser.brand?.profilePicture || defaultAvatar);
   
   return (
     <div className="w-full flex font-big-shoulder">
@@ -40,13 +41,15 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
           </button>
         )}
         
-        <Image
-          src={imageSource}
-          alt={`${displayName}'s profile`}
-          className="h-12 w-12 md:h-16 md:w-16 rounded-full object-cover"
-          width={64}
-          height={64}
-        />
+        {imageSource && (
+          <Image
+            src={imageSource}
+            alt={`${displayName}'s profile`}
+            className="h-12 w-12 md:h-16 md:w-16 rounded-full object-cover"
+            width={64}
+            height={64}
+          />
+        )}
         <div className="flex flex-col gap-1 justify-center">
           <p className="text-xl md:text-3xl font-semibold text-gray-800 truncate">
             {displayName}

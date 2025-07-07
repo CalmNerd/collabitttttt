@@ -38,6 +38,7 @@ const Navbar = () => {
     logout();
     setShowLogoutModal(false);
     router.push('/login');
+    window.location.reload();
   };
 
   const navItems = [
