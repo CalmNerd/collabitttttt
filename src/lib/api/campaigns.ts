@@ -55,4 +55,14 @@ export const campaignApi = {
     const response = await api.get(API_ENDPOINTS.campaigns.applications(id.toString()));
     return response.data;
   }
-}; 
+};
+
+export const checkSimilarCampaigns = async (name: string) => {
+    try {
+        const response = await api.get(`/campaigns/similar?q=${encodeURIComponent(name)}`)
+        return response.data
+    } catch (error) {
+        console.error("Error checking similar campaigns:", error)
+        throw error
+    }
+} 

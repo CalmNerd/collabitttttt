@@ -140,7 +140,7 @@ const ContentBlock = ({
 )
 
 export default function LaunchCampaign() {
-    const { createCampaign, isLoading } = useCreateCampaign()
+    const { createCampaign, checkCampaignName, isLoading } = useCreateCampaign()
     const [formData, setFormData] = useState<FormData>({
         name: "",
         niche: [],
@@ -164,6 +164,7 @@ export default function LaunchCampaign() {
     const [errors, setErrors] = useState<Record<string, string>>({})
     const [colors, setColors] = useState<string[]>([])
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [isCheckingName, setIsCheckingName] = useState(false)
     const currentRoute = usePathname().split("/")[1]
 
     // Initialize colors
@@ -172,6 +173,41 @@ export default function LaunchCampaign() {
             setColors([randomPastelColorGenerator()])
         }
     })
+
+    // Add debounce function
+    const debounce = (func: Function, wait: number) => {
+        let timeout: NodeJS.Timeout
+        return (...args: any[]) => {
+            clearTimeout(timeout)
+            timeout = setTimeout(() => func(...args), wait)
+        }
+    }
+
+    // Debounced function to check campaign name
+    const checkName = debounce(async (name: string) => {
+        if (name.trim()) {
+            setIsCheckingName(true)
+            try {
+                const response = await checkCampaignName(name)
+                if (response.success && response.data.hasSimilarCampaigns) {
+                    setErrors(prev => ({
+                        ...prev,
+                        name: `Campaign name "${name}" is already in use. Please choose a different name.`
+                    }))
+                } else {
+                    setErrors(prev => {
+                        const newErrors = { ...prev }
+                        delete newErrors.name
+                        return newErrors
+                    })
+                }
+            } catch (error) {
+                console.error("Error checking campaign name:", error)
+            } finally {
+                setIsCheckingName(false)
+            }
+        }
+    }, 500)
 
     const clearForm = () => {
         setFormData({
@@ -201,7 +237,11 @@ export default function LaunchCampaign() {
         const newErrors: Record<string, string> = {}
 
         // Campaign validation
-        if (!formData.name.trim()) newErrors.name = "Campaign name is required"
+        if (!formData.name.trim()) {
+            newErrors.name = "Campaign name is required"
+        } else if (errors.name) { // If there's an existing name error (from API check)
+            newErrors.name = errors.name
+        }
         if (formData.niche.length === 0) newErrors.niche = "At least one niche is required"
         if (!formData.description.trim()) newErrors.description = "Description is required"
         else if (formData.description.length < 200) newErrors.description = "Description must be at least 200 characters"
@@ -362,6 +402,17 @@ export default function LaunchCampaign() {
         }
     }
 
+    // Update the campaign name change handler
+    const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newName = e.target.value
+        setFormData(prev => ({ ...prev, name: newName }))
+        if (newName.trim()) {
+            checkName(newName)
+        } else {
+            setErrors(prev => ({ ...prev, name: "Campaign name is required" }))
+        }
+    }
+
     return (
         <div className="flex flex-col justify-center max-w-7xl mx-auto w-full items-center gap-5 py-14 px-8">
             {/* Back Button */}
@@ -394,15 +445,19 @@ export default function LaunchCampaign() {
                             <p className="text-gray-700 text-xl font-medium leading-normal">
                                 Campaign Name <span className="text-red-500">*</span>
                             </p>
-                            <input
-                                type="text"
-                                value={formData.name}
-                                onChange={(e) => {
-                                    setFormData((prev) => ({ ...prev, name: e.target.value }))
-                                    if (e.target.value.trim()) clearError("name")
-                                }}
-                                className="mt-2 w-full px-4 py-3 text-lg border border-[#696979] focus:outline-none transition-all duration-200"
-                            />
+                            <div className="relative">
+                                <input
+                                    type="text"
+                                    value={formData.name}
+                                    onChange={handleNameChange}
+                                    className="mt-2 w-full px-4 py-3 text-lg border border-[#696979] focus:outline-none transition-all duration-200"
+                                />
+                                {isCheckingName && (
+                                    <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-orange-500"></div>
+                                    </div>
+                                )}
+                            </div>
                             {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
                         </div>
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { campaignApi } from '@/lib/api/campaigns';
+import { campaignApi, checkSimilarCampaigns } from '@/lib/api/campaigns';
 import { CampaignsResponse } from '@/lib/types/campaign';
 
 interface CreateCampaignRequest {
@@ -44,8 +44,19 @@ export const useCreateCampaign = () => {
     }
   };
 
+  const checkCampaignName = async (name: string) => {
+    try {
+      const response = await checkSimilarCampaigns(name);
+      return response;
+    } catch (error) {
+      console.error('Error checking campaign name:', error);
+      return { success: false, error: 'Failed to check campaign name' };
+    }
+  };
+
   return {
     createCampaign,
+    checkCampaignName,
     isLoading,
     error,
   };
