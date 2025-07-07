@@ -23,20 +23,28 @@ export const brandApi = {
 
     // Get brand's campaigns
     getBrandCampaigns: async (filters?: CampaignFilters): Promise<CampaignsResponse> => {
+        // Start with base URL
+        const baseUrl = API_ENDPOINTS.campaigns.list;
         const queryParams = new URLSearchParams();
         
+        // Always add isBrand=true
+        queryParams.append('isBrand', 'true');
+        
+        // Add other filters
         if (filters) {
             Object.entries(filters).forEach(([key, value]) => {
                 if (value !== undefined && value !== null && value !== '') {
-                    queryParams.append(key, value.toString());
+                    // For arrays, append each value separately
+                    if (Array.isArray(value)) {
+                        value.forEach(v => queryParams.append(key, v.toString()));
+                    } else {
+                        queryParams.append(key, value.toString());
+                    }
                 }
             });
         }
 
-        const url = queryParams.toString()
-            ? `${API_ENDPOINTS.campaigns.brandCampaigns}?${queryParams.toString()}`
-            : API_ENDPOINTS.campaigns.brandCampaigns;
-
+        const url = `${baseUrl}?${queryParams.toString()}`;
         const response = await api.get(url);
         return response.data;
     },

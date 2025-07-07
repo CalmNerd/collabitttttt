@@ -6,7 +6,7 @@ import { useApplicants } from '@/hooks/useApplicants';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { CampaignFilters, Campaign } from '@/lib/types/campaign';
-import JoinCampaignsFilterModal from '@/components/shared/Campaigns/JoinCampaignsFilterModal';
+import ApplicantsFilterModal from './ApplicantsFilterModal';
 import Pagination from '@/components/shared/Marketplace/Pagination';
 import { useCampaignStore } from '@/stores/campaignStore';
 
@@ -34,7 +34,6 @@ const CampaignCardSkeleton = () => (
 const defaultFilters: CampaignFilters = {
     page: 1,
     limit: 10,
-    isBrand: 'true'
 };
 
 const ApplicantsHome = () => {
@@ -42,12 +41,7 @@ const ApplicantsHome = () => {
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
     const setSelectedCampaign = useCampaignStore(state => state.setSelectedCampaign);
     const [loadingCampaignId, setLoadingCampaignId] = useState<number | null>(null);
-    const [filters, setFilters] = useState<CampaignFilters>({
-        ...defaultFilters,
-        orderBy: 'startDate',
-        orderDirection: 'DESC',
-        status: 'ongoing'
-    });
+    const [filters, setFilters] = useState<CampaignFilters>(defaultFilters);
 
     const {
         campaigns,
@@ -70,65 +64,77 @@ const ApplicantsHome = () => {
 
     const currentRole = usePathname().split('/')[1];
 
-    // Handle search
-    const handleSearch = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newFilters = { ...filters, q: e.target.value, search: undefined };
-        setFilters(newFilters);
-        await handleFilterChange(newFilters);
-    };
-
-    // Handle filter changes
-    const handleFilterUpdate = async (newFilters: CampaignFilters) => {
-        const updatedFilters = { ...newFilters, isBrand: 'true' };
-        setFilters(updatedFilters);
-        await handleFilterChange(updatedFilters);
-    };
-
-    // Handle filter reset
-    const handleFilterReset = async () => {
-        setFilters(defaultFilters);
-        await handleFilterChange(defaultFilters);
-    };
-
     // Handle pagination
     const handlePageChange = async (page: number) => {
-        const newFilters = { ...filters, page };
+        const newFilters = { 
+            ...filters,
+            page,
+            limit: filters.limit || 10
+        };
         setFilters(newFilters);
         await handleFilterChange(newFilters);
     };
 
     const handlePreviousPage = async () => {
         if (meta && meta.page > 1) {
-            const newFilters = { ...filters, page: meta.page - 1 };
-            setFilters(newFilters);
-            await handleFilterChange(newFilters);
+            await handlePageChange(meta.page - 1);
         }
     };
 
     const handleNextPage = async () => {
         if (meta && meta.hasNextPage) {
-            const newFilters = { ...filters, page: meta.page + 1 };
-            setFilters(newFilters);
-            await handleFilterChange(newFilters);
+            await handlePageChange(meta.page + 1);
         }
     };
 
-    if (loading) {
-        return (
-            <div className='flex flex-col max-w-7xl w-full mx-auto px-8 py-5 justify-start items-start min-h-screen relative'>
-                <div className='relative flex flex-col lg:flex-row w-full'>
-                    <Link href={`/${currentRole}`} className="flex w-fit items-center gap-2 lg:absolute left-0 top-0 border border-gray-200 px-2 py-1 lg:px-4 lg:py-2">
-                        <ChevronLeft className="w-5" />
-                        Back
-                    </Link>
-                    <p className='text-center uppercase text-3xl md:text-5xl font-semibold font-big-shoulder w-full'>Your Campaigns</p>
-                </div>
-                <div className="w-full h-[80vh] flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-orange-500"></div>
-                </div>
-            </div>
-        );
-    }
+    // Handle filter reset
+    const handleFilterReset = async () => {
+        const resetFilters = {
+            ...defaultFilters,
+            page: 1
+        };
+        setFilters(resetFilters);
+        await handleFilterChange(resetFilters);
+    };
+
+    // Handle filter changes
+    const handleFilterUpdate = async (newFilters: CampaignFilters) => {
+        const updatedFilters = {
+            ...defaultFilters,
+            ...newFilters,
+            page: 1 // Reset to first page when filters change
+        };
+        setFilters(updatedFilters);
+        await handleFilterChange(updatedFilters);
+    };
+
+    // Handle search
+    const handleSearch = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newFilters = { 
+            ...filters,
+            q: e.target.value,
+            page: 1 // Reset to first page when searching
+        };
+        setFilters(newFilters);
+        await handleFilterChange(newFilters);
+    };
+
+    // if (loading) {
+    //     return (
+    //         <div className='flex flex-col max-w-7xl w-full mx-auto px-8 py-5 justify-start items-start min-h-screen relative'>
+    //             <div className='relative flex flex-col lg:flex-row w-full'>
+    //                 <Link href={`/${currentRole}`} className="flex w-fit items-center gap-2 lg:absolute left-0 top-0 border border-gray-200 px-2 py-1 lg:px-4 lg:py-2">
+    //                     <ChevronLeft className="w-5" />
+    //                     Back
+    //                 </Link>
+    //                 <p className='text-center uppercase text-3xl md:text-5xl font-semibold font-big-shoulder w-full'>Your Campaigns</p>
+    //             </div>
+    //             <div className="w-full h-[80vh] flex items-center justify-center">
+    //                 <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-orange-500"></div>
+    //             </div>
+    //         </div>
+    //     );
+    // }
 
     return (
         <div className='flex flex-col max-w-7xl w-full mx-auto px-8 py-5 justify-start items-start min-h-screen relative'>
@@ -189,6 +195,27 @@ const ApplicantsHome = () => {
                 ) : error ? (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
                         {error}
+                    </div>
+                ) : campaigns.length === 0 ? (
+                    <div className="w-full text-center py-8">
+                        <div className="mb-4">
+                            <svg 
+                                className="mx-auto h-12 w-12 text-gray-400"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="2"
+                                    d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                            </svg>
+                        </div>
+                        <h3 className="text-lg font-medium text-gray-900 mb-1">No campaigns found</h3>
+                        <p className="text-gray-500">Try adjusting your search or filter criteria</p>
                     </div>
                 ) : (
                     <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
@@ -282,7 +309,7 @@ const ApplicantsHome = () => {
             )}
 
             {/* Filter Modal */}
-            <JoinCampaignsFilterModal
+            <ApplicantsFilterModal
                 isOpen={isFilterModalOpen}
                 onClose={() => setIsFilterModalOpen(false)}
                 onApply={handleFilterUpdate}

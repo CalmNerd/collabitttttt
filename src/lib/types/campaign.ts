@@ -60,7 +60,7 @@ export interface CampaignsResponse {
 export interface CampaignFilters {
   page?: number;
   limit?: number;
-  niche?: string;
+  niche?: string[] | string;
   search?: string;
   q?: string;
   status?: string;
