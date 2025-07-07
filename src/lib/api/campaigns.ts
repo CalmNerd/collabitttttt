@@ -10,7 +10,7 @@ export const campaignApi = {
     if (filters) {
       if (filters.page) queryParams.append('page', filters.page.toString());
       if (filters.limit) queryParams.append('limit', filters.limit.toString());
-      if (filters.niche) queryParams.append('niche', filters.niche);
+      if (filters.niche) queryParams.append('niche', filters.niche.toString());
       if (filters.search) queryParams.append('q', filters.search);
       if (filters.status) queryParams.append('status', filters.status);
       if (filters.isBrand) queryParams.append('isBrand', filters.isBrand);
