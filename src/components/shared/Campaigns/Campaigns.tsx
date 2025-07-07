@@ -74,7 +74,7 @@ const FilterModal = ({
 }: {
   isOpen: boolean;
   onClose: () => void;
-  onApply: (filters: CampaignFilters) => void
+  onApply: (filters: CampaignFilters) => void;
 }) => {
   const [filters, setFilters] = useState<CampaignFilters>({
     niche: ''
@@ -124,6 +124,16 @@ const FilterModal = ({
         </div>
 
         <div className="flex justify-end gap-4 mt-6">
+          <button
+            onClick={() => {
+              setFilters({ niche: '' });
+              onApply({});
+              onClose();
+            }}
+            className="px-4 py-2 text-red-600 border border-red-300 rounded-md hover:bg-red-50"
+          >
+            Reset
+          </button>
           <button
             onClick={onClose}
             className="px-4 py-2 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50"
@@ -498,8 +508,13 @@ const Campaigns = () => {
               </div>
               <button
                 onClick={() => setIsFilterModalOpen(true)}
-                className="flex items-center gap-2 px-3 sm:px-4 py-2 text-sm sm:text-base text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-sm sm:text-base ${
+                  currentFilters.niche ? 'text-[#F37321] border-[#F37321]' : 'text-gray-700 border-gray-300'
+                } bg-white border rounded-lg hover:bg-gray-50 relative`}
               >
+                {currentFilters.niche && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#F37321] rounded-full"></span>
+                )}
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="4" y1="21" x2="4" y2="14"></line>
                   <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -580,7 +595,14 @@ const Campaigns = () => {
       <FilterModal
         isOpen={isFilterModalOpen}
         onClose={() => setIsFilterModalOpen(false)}
-        onApply={handleFilterApply}
+        onApply={(filters) => {
+          // If filters is empty (reset case), preserve only the status filter
+          const newFilters = Object.keys(filters).length === 0
+            ? { status: currentStatusFilter || undefined }
+            : { ...filters, status: currentStatusFilter || undefined };
+          setCurrentFilters(newFilters);
+          handleNewCampaignsFilterChange(newFilters);
+        }}
       />
     </div>
   );
