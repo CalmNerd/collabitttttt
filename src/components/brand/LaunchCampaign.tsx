@@ -282,6 +282,16 @@ export default function LaunchCampaign() {
             ) {
                 newErrors[`influencer_${index}_range`] = "Maximum payment must be greater than minimum payment"
             }
+
+            // Add content requirement validation
+            if (influencer.contentRequirements.length === 0) {
+                newErrors[`influencer_${index}_content`] = "At least one content type is required"
+            } else {
+                const hasValidContent = influencer.contentRequirements.some(content => content.value > 0)
+                if (!hasValidContent) {
+                    newErrors[`influencer_${index}_content`] = "At least one content type with value greater than 0 is required"
+                }
+            }
         })
 
         setErrors(newErrors)
@@ -634,7 +644,7 @@ export default function LaunchCampaign() {
                                         </div>
                                     </div>
                                 </ContentBlock>
-                                <ContentBlock title="Content Requirements">
+                                <ContentBlock title="Content Requirements*">
                                     <div className="space-y-4">
                                         {CONTENT_TYPES.map((contentType) => {
                                             const existingContent = influencer.contentRequirements.find((c) => c.name === contentType.name)
@@ -684,6 +694,9 @@ export default function LaunchCampaign() {
                                                 </div>
                                             )
                                         })}
+                                        {errors[`influencer_${index}_content`] && (
+                                            <p className="text-red-500 text-sm mt-1">{errors[`influencer_${index}_content`]}</p>
+                                        )}
                                     </div>
                                 </ContentBlock>
                             </div>
@@ -691,10 +704,10 @@ export default function LaunchCampaign() {
                             <ContentBlock title="Payment Information">
                                 <div className="flex flex-row justify-start max-w-xl gap-6">
                                     {/* Minimum Payment */}
-                                    <div className="relative flex flex-col items-start w-full">
-                                        <span className="absolute -top-3 left-4 bg-[#f3f7f8] px-4 py-1 text-lg text-gray-400" style={{zIndex:2}}>Minimum</span>
+                                    <div className="relative flex flex-col gap-2 items-start w-full">
+                                        <label className="text-sm ">Minimum <span className="text-red-500">*</span> </label>
                                         <div className=" border w-full px-4 py-4 border-[#bfc3c7] bg-white flex flex-col items-center justify-center">
-                                            <div className="flex items-start mt-4 w-full">
+                                            <div className="flex items-start w-full">
                                                 <span className="text-lg text-gray-500 font-normal mr-1">Rs:</span>
                                                 <input
                                                     type="text"
@@ -707,17 +720,17 @@ export default function LaunchCampaign() {
                                                         const val = Number.parseInt(raw) || 0;
                                                         updateInfluencer(index, "minimumPayment", val);
                                                     }}
-                                                    className="text-lg text-gray-500 text-start font-normal bg-transparent border-none outline-none w-32 text-center"
+                                                    className="text-lg text-start font-normal bg-transparent border-none outline-none w-32 text-center"
                                                     style={{boxShadow: 'none'}}
                                                 />
                                             </div>
                                         </div>
                                     </div>
                                     {/* Maximum Payment */}
-                                    <div className="relative flex flex-col items-start w-full">
-                                        <span className="absolute -top-3 left-4 bg-[#f3f7f8] px-4 py-1 text-lg text-gray-400" style={{zIndex:2}}>Maximum</span>
+                                    <div className="flex flex-col items-start gap-2 w-full">
+                                        <label className="text-sm ">Maximum <span className="text-red-500">*</span> </label>
                                         <div className="border w-full border-[#bfc3c7] bg-white flex flex-col items-center justify-center px-4 py-4 ">
-                                            <div className="flex items-start mt-4 w-full">
+                                            <div className="flex items-start w-full">
                                                 <span className="text-lg text-gray-500 font-normal mr-1">Rs:</span>
                                                 <input
                                                     type="text"
@@ -729,7 +742,7 @@ export default function LaunchCampaign() {
                                                         const val = Number.parseInt(raw) || 0;
                                                         updateInfluencer(index, "maximumPayment", val);
                                                     }}
-                                                    className="text-lg text-gray-500 text-start font-normal bg-transparent border-none outline-none w-32 text-center"
+                                                    className="text-lg text-start font-normal bg-transparent border-none outline-none w-32 text-center"
                                                     style={{boxShadow: 'none'}}
                                                 />
                                             </div>
