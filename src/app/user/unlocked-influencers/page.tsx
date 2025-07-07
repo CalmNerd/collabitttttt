@@ -47,7 +47,7 @@ const UnlockedInfluencersPage = () => {
           <ArrowLeft className='w-5 h-5' />
           <span className='text-sm sm:text-base'>Back</span>
         </button>
-        <h1 className='text-3xl sm:text-4xl md:text-5xl font-bold text-center w-full uppercase text-[#3A3A47]'>
+        <h1 className='text-3xl sm:text-4xl md:text-5xl font-bold font-big-shoulder py-4 text-center w-full uppercase text-[#3A3A47]'>
           All Unlocked Influencers
         </h1>
       </div>
