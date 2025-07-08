@@ -652,8 +652,19 @@ export default function LaunchCampaign() {
                                     <input
                                         type="date"
                                         value={formData.startDate}
+                                        min={new Date().toISOString().split('T')[0]}
                                         onChange={(e) => {
                                             const newStartDate = e.target.value;
+                                            const today = new Date().toISOString().split('T')[0];
+                                            
+                                            if (newStartDate < today) {
+                                                setErrors(prev => ({
+                                                    ...prev,
+                                                    startDate: "Start date cannot be in the past"
+                                                }));
+                                                return;
+                                            }
+                                            
                                             setFormData((prev) => ({ ...prev, startDate: newStartDate }))
 
                                             if (newStartDate) {
@@ -689,9 +700,19 @@ export default function LaunchCampaign() {
                                     <input
                                         type="date"
                                         value={formData.endDate}
-                                        min={formData.startDate || undefined}
+                                        min={formData.startDate || new Date().toISOString().split('T')[0]}
                                         onChange={(e) => {
                                             const newEndDate = e.target.value;
+                                            const today = new Date().toISOString().split('T')[0];
+                                            
+                                            if (newEndDate < today) {
+                                                setErrors(prev => ({
+                                                    ...prev,
+                                                    endDate: "End date cannot be in the past"
+                                                }));
+                                                return;
+                                            }
+                                            
                                             setFormData((prev) => ({ ...prev, endDate: newEndDate }))
 
                                             if (newEndDate) {
