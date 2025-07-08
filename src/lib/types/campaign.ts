@@ -33,6 +33,9 @@ export interface CampaignCounts {
   upcoming: number;
   past: number;
   total: number;
+  applied?: number;
+  eligible?: number;
+  myCampaigns?: number;
 }
 
 export interface PaginationMeta {

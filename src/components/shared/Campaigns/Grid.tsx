@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import React, { useMemo, useState } from "react";
-import { useInfluencerCampaigns } from "@/hooks/useInfluencerCampaigns";
+import React, { useState, useEffect } from "react";
 import { Eye } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCampaigns } from "@/hooks/useCampaigns";
@@ -16,7 +15,7 @@ interface GridItemProps {
 
 const GridItem: React.FC<GridItemProps> = ({ title, value, color, isLoading }) => (
   <div
-    className={`flex flex-col cursor-pointer justify-start items-start px-4 sm:px-6 py-4 sm:py-5 border border-black rounded-lg gap-2 w-full`}
+    className={`flex flex-col min-h-[100px] cursor-pointer justify-start items-start px-4 sm:px-6 py-4 sm:py-5 border border-black rounded-lg gap-2 w-full`}
     style={{ backgroundColor: `${color}30` }}
   >
     <p className=" font-medium text-lg sm:text-xl">{title}</p>
@@ -32,56 +31,47 @@ const Grid = () => {
   const pathname = usePathname();
   const currentRole = pathname.split('/')[1];
   const isBrand = pathname.startsWith('/brand');
+  const isInfluencer = pathname.startsWith('/influencer');
   const isUser = pathname.startsWith('/user');
   const [showUserVerificationModal, setShowUserVerificationModal] = useState(false);
 
-  const { counts: countsCampaigns, isLoading: isLoadingCampaigns } = useCampaigns();
-  const { campaigns, isLoading: isLoadingInfluencer } = useInfluencerCampaigns();
+  const { counts: countsCampaigns, isLoading: isLoadingCampaigns, fetchCampaigns } = useCampaigns();
+
+  useEffect(() => {
+    if (isBrand) {
+      fetchCampaigns({ isBrand: 'true' });
+    }
+  }, [isBrand, fetchCampaigns]);
 
   const handleChangeRole = () => {
     setShowUserVerificationModal(true);
   };
 
-  const influencerCounts = useMemo(() => {
-    if (!campaigns) return { total: 0, ongoing: 0, upcoming: 0, completed: 0 };
-
-    const now = new Date();
-    let ongoing = 0;
-    let upcoming = 0;
-    let completed = 0;
-
-    campaigns.forEach((campaign) => {
-      const startDate = new Date(campaign.startDate);
-      const endDate = new Date(campaign.endDate);
-
-      if (now < startDate) {
-        upcoming++;
-      } else if (now > endDate) {
-        completed++;
-      } else {
-        ongoing++;
-      }
-    });
-
-    return {
-      total: campaigns.length,
-      ongoing,
-      upcoming,
-      completed,
-    };
-  }, [campaigns]);
-
-  const displayCounts = isBrand ? countsCampaigns : influencerCounts;
-  const displayLoading = isBrand ? isLoadingCampaigns : isLoadingInfluencer;
-
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-        <GridItem title="Total Campaigns" value={displayCounts?.total || 0} color="#279C9C" isLoading={displayLoading} />
-        <GridItem title="Ongoing Campaigns" value={displayCounts?.ongoing || 0} color="#FFECCE" isLoading={displayLoading} />
-        <GridItem title="Upcoming Campaigns" value={displayCounts?.upcoming || 0} color="#AC71F0" isLoading={displayLoading} />
+        <GridItem title="Total Campaigns" value={countsCampaigns?.total || 0} color="#279C9C" isLoading={isLoadingCampaigns} />
+        <GridItem title={`${isInfluencer ? "Eligible" : "Ongoing"} Campaigns`} value={isInfluencer ? countsCampaigns?.eligible || 0 : countsCampaigns?.ongoing || 0} color="#FFECCE" isLoading={isLoadingCampaigns} />
+        <GridItem
+          title={
+            isBrand
+              ? "My Campaigns"
+              : isInfluencer
+                ? "Applied Campaigns"
+                : "Upcoming Campaigns"
+          }
+          value={
+            isBrand
+              ? countsCampaigns?.myCampaigns || 0
+              : isInfluencer
+                ? countsCampaigns?.applied || 0
+                : countsCampaigns?.upcoming || 0
+          }
+          color="#AC71F0"
+          isLoading={isLoadingCampaigns}
+        />
         {isBrand ? (
-          <Link href={`/${currentRole}/launch-campaign`} className="flex cursor-pointer flex-row justify-start items-center px-4 sm:px-6 py-4 sm:py-5 rounded-lg gap-3 sm:gap-5 bg-[#F37321]">
+          <Link href={`/${currentRole}/launch-campaign`} className="flex min-h-[100px] cursor-pointer flex-row justify-start items-center px-4 sm:px-6 py-4 sm:py-5 rounded-lg gap-3 sm:gap-5 bg-[#F37321]">
             <Image
               src="/Business/plus.png"
               alt="Plus Icon"
@@ -95,7 +85,7 @@ const Grid = () => {
           </Link>
         ) : isUser ? (
           <>
-            <button onClick={handleChangeRole} className="w-full cursor-pointer h-full bg-[#F37321] rounded-lg flex items-center p-4 sm:p-6 gap-3 sm:gap-4">
+            <button onClick={handleChangeRole} className="w-full cursor-pointer h-full min-h-[100px] bg-[#F37321] rounded-lg flex items-center p-4 sm:p-6 gap-3 sm:gap-4">
               <Image
                 src="/Hidden/CV.svg"
                 alt="Plus Icon"
