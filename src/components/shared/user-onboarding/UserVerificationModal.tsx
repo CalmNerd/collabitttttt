@@ -78,7 +78,7 @@ export const UserVerificationModal: React.FC<UserVerificationModalProps> = ({ is
                     </button>
                 )}
 
-                {userType === 'influencer' || userType === 'brand' && (
+                {(userType === 'influencer' || userType === 'brand') && (
                     <button
                         onClick={handleRestart}
                         className="absolute cursor-pointer flex items-center gap-1 border border-black/40 top-4 left-4 p-1 hover:bg-gray-100 transition-colors duration-200"
