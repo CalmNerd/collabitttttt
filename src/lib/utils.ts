@@ -22,3 +22,13 @@ export const randomPastelColorGenerator = (): string => {
   const lightness = Math.floor(Math.random() * 20) + 70
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`
 }
+
+// Utility function to format count display
+export const formatItemCount = (count: number): string => {
+  if (count <= 10) return count.toString();
+  if (count <= 20) return "10+";
+  if (count <= 50) return "20+";
+  if (count <= 100) return "50+";
+  if (count <= 200) return "100+";
+  return "200+";
+};

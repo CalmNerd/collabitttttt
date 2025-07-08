@@ -7,6 +7,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useCartWishlistStore } from "@/stores/cartWishlistStore";
+import { formatItemCount } from "@/lib/utils";
 
 const Navbar = () => {
   const { logout } = useAuth()
@@ -104,7 +105,7 @@ const Navbar = () => {
                       {item.text}
                       {item.count !== undefined && item.count > 0 && (
                         <span className="absolute -top-1 -right-1 bg-orange-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center min-w-[20px]">
-                          {item.count > 99 ? '99+' : item.count}
+                          {formatItemCount(item.count)}
                         </span>
                       )}
                     </Link>
@@ -173,7 +174,7 @@ const Navbar = () => {
                   {item.text}
                   {item.count !== undefined && item.count > 0 && (
                     <span className="bg-orange-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center min-w-[20px]">
-                      {item.count > 99 ? '99+' : item.count}
+                      {formatItemCount(item.count)}
                     </span>
                   )}
                 </div>
