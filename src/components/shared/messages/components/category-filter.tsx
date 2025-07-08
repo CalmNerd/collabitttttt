@@ -12,7 +12,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
   const categories = ['All', 'Nano', 'Micro', 'Mega', 'Macro'];
 
   return (
-    <div className="flex gap-2 mt-4 mb-2 px-1">
+    <div className="flex flex-wrap gap-2 mt-4 mb-2 px-1">
       {categories.map((category) => (
         <button
           key={category}
