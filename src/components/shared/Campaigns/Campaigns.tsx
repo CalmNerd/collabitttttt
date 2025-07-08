@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useCampaigns } from "@/hooks/useCampaigns";
@@ -218,7 +218,7 @@ const Campaigns = () => {
     setActiveTab(tabId);
 
     if (isBrand) {
-      // Brand logic - filter campaigns based on status
+      // Brand logic - filter campaigns based on status and sort by start date
       let statusFilter = "";
       
       switch(tabId) {
@@ -235,7 +235,18 @@ const Campaigns = () => {
       setCurrentStatusFilter(statusFilter);
       const newFilters = {
         ...currentFilters,
-        status: statusFilter || undefined
+        status: statusFilter || undefined,
+        sort: 'startDate:asc', // Add sorting by start date
+        isBrand: 'true' // Add brand filter as string
+      };
+      setCurrentFilters(newFilters);
+      handleNewCampaignsFilterChange(newFilters);
+    } else if (isInfluencer && tabId === "new") {
+      // For influencers in new campaigns tab, show only ongoing and upcoming campaigns
+      const newFilters = {
+        ...currentFilters,
+        status: 'upcoming',
+        sort: 'startDate:asc'
       };
       setCurrentFilters(newFilters);
       handleNewCampaignsFilterChange(newFilters);
@@ -257,12 +268,36 @@ const Campaigns = () => {
       const newFilters = {
         ...currentFilters,
         page: 1,
-        search: e.target.value
+        search: e.target.value,
+        sort: 'startDate:asc', // Preserve sorting by start date
+        isBrand: 'true' // Add brand filter
       };
       setCurrentFilters(newFilters);
       handleNewCampaignsFilterChange(newFilters);
     }
   };
+
+  // Initialize filters when component mounts
+  useEffect(() => {
+    if (isBrand) {
+      const initialFilters = {
+        ...currentFilters,
+        isBrand: 'true',
+        sort: 'startDate:asc'
+      };
+      setCurrentFilters(initialFilters);
+      handleNewCampaignsFilterChange(initialFilters);
+    } else if (isInfluencer && activeTab === "new") {
+      // Initialize filters for influencer's new campaigns tab
+      const initialFilters = {
+        ...currentFilters,
+        status: 'upcoming',
+        sort: 'startDate:asc'
+      };
+      setCurrentFilters(initialFilters);
+      handleNewCampaignsFilterChange(initialFilters);
+    }
+  }, []);
 
   // Determine campaign status based on dates
   const getCampaignStatus = (startDate: string, endDate: string) => {
@@ -395,8 +430,15 @@ const Campaigns = () => {
           emptyMessage: "You haven't joined any campaigns yet."
         };
       } else {
+        // For new campaigns tab, filter out past campaigns and sort by start date
+        const filteredCampaigns = newCampaigns?.filter(campaign => {
+          const now = new Date();
+          const endDate = new Date(campaign.endDate);
+          return endDate >= now;
+        }).sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+
         return {
-          campaigns: newCampaigns,
+          campaigns: filteredCampaigns || [],
           meta: newCampaignsMeta,
           isLoading: isNewCampaignsLoading,
           handlePageChange: handleNewCampaignsPageChange,
@@ -404,8 +446,13 @@ const Campaigns = () => {
         };
       }
     } else if (isBrand) {
+      // For brand, sort campaigns by start date
+      const sortedCampaigns = [...(newCampaigns || [])].sort(
+        (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+      );
+      
       return {
-        campaigns: newCampaigns,
+        campaigns: sortedCampaigns,
         meta: newCampaignsMeta,
         isLoading: isNewCampaignsLoading,
         handlePageChange: handleNewCampaignsPageChange,
