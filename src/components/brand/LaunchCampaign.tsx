@@ -73,15 +73,24 @@ const CustomDropdown = ({
     options,
     placeholder,
     className = "",
+    usedTypes = new Set<string>(),
 }: {
     value: string
     onChange: (value: InfluencerType | "") => void
     options: { value: InfluencerType | ""; label: string }[]
     placeholder: string
     className?: string
+    usedTypes?: Set<string>
 }) => {
     const [isOpen, setIsOpen] = useState(false)
     const selectedOption = options.find((option) => option.value === value)
+
+    // Filter out used types except for the currently selected one
+    const availableOptions = options.filter(option =>
+        option.value === "" || // Always keep the placeholder option
+        option.value === value || // Keep the currently selected option
+        !usedTypes.has(option.value) // Keep options that haven't been used
+    )
 
     return (
         <div className={`relative ${className}`}>
@@ -104,7 +113,7 @@ const CustomDropdown = ({
             </button>
             {isOpen && (
                 <div className="absolute z-10 w-full mt-1 bg-white border border-[#696979] max-h-60 overflow-auto">
-                    {options.map((option) => (
+                    {availableOptions.map((option) => (
                         <button
                             key={option.value}
                             type="button"
@@ -759,6 +768,11 @@ export default function LaunchCampaign() {
                                                 ]}
                                                 placeholder="Select Influencer Type"
                                                 className="border-gray-300"
+                                                usedTypes={new Set(
+                                                    formData.influencerCategories
+                                                        .filter((cat, i) => i !== index && cat.type) // Exclude current influencer
+                                                        .map(cat => cat.type)
+                                                )}
                                             />
                                             {errors[`influencer_${index}_type`] && (
                                                 <p className="text-red-500 text-sm mt-1">{errors[`influencer_${index}_type`]}</p>
