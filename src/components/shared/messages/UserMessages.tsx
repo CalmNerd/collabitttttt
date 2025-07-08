@@ -511,18 +511,18 @@ const UserMessages = () => {
         </p>
         <div className="flex mt-4">
           <button
-            className={`flex-1 cursor-pointer text-center py-2 font-bold focus:outline-none ${selectedTab === "General"
-              ? "text-[#F37321] font-bold border-b-2 border-[#F37321]"
-              : "text-[#8F8FA2]"
+            className={`flex-1 cursor-pointer text-center border-b-2 py-2 font-bold focus:outline-none ${selectedTab === "General"
+              ? "text-[#F37321] font-bold border-[#F37321]"
+              : "text-[#8F8FA2] border-transparent"
               }`}
             onClick={() => handleTabClick("General")}
           >
             Unlocked Influencers
           </button>
           <button
-            className={`flex-1 cursor-pointer text-center py-2 font-bold focus:outline-none ${selectedTab === "Inbox"
-              ? "text-[#F37321] font-bold border-b-2 border-[#F37321]"
-              : "text-[#8F8FA2]"
+            className={`flex-1 cursor-pointer text-center border-b-2 py-2 font-bold focus:outline-none ${selectedTab === "Inbox"
+              ? "text-[#F37321] font-bold border-[#F37321]"
+              : "text-[#8F8FA2] border-transparent"
               }`}
             onClick={() => handleTabClick("Inbox")}
           >
@@ -599,6 +599,7 @@ const UserMessages = () => {
                 </div>
               }
               scrollableTarget="scrollableDiv"
+              className="flex flex-col gap-3 p-0 overflow-y-auto h-[calc(100%-180px)] hide-scrollbar"
             >
               {roomsLoading && rooms.length === 0 ? (
                 <div className="flex justify-center items-center py-10">

@@ -1,6 +1,8 @@
 import React from "react";
 import Image from "next/image";
 import { ChatRoom } from "@/lib/types/chat";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 interface ChatHeaderProps {
   userData: ChatRoom | undefined;
@@ -11,27 +13,28 @@ interface ChatHeaderProps {
 
 const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: ChatHeaderProps) => {
   if (!userData || !currentUserId) return null;
+  const currentRole = usePathname().split('/')[1];
 
   // Get the other user (not the current user)
   const otherUser = userData.sender.id === currentUserId ? userData.receiver : userData.sender;
-  
+
   // Get the display name - prefer fullName over username
-  const displayName = otherUser.influencer 
+  const displayName = otherUser.influencer
     ? otherUser.influencer.fullName || otherUser.username
     : otherUser.brand?.fullName || otherUser.username || 'Unknown User';
 
   // Get profile picture based on user type with fallback
   const defaultAvatar = "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg";
-  const imageSource = otherUser.influencer 
+  const imageSource = otherUser.influencer
     ? (otherUser.influencer.profilePicture || defaultAvatar)
     : (otherUser.brand?.profilePicture || defaultAvatar);
-  
+
   return (
     <div className="w-full flex font-big-shoulder">
       <div className="flex gap-3 md:gap-5 p-3 md:p-6 w-full border-b-2 border-gray-500">
         {/* Mobile Back Button */}
         {toggleSidebar && !showSidebar && (
-          <button 
+          <button
             onClick={toggleSidebar}
             className="md:hidden flex items-center justify-center w-8 h-8 text-gray-600"
           >
@@ -40,15 +43,17 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
             </svg>
           </button>
         )}
-        
+
         {imageSource && (
-          <Image
-            src={imageSource}
-            alt={`${displayName}'s profile`}
-            className="h-12 w-12 md:h-16 md:w-16 rounded-full object-cover"
-            width={64}
-            height={64}
-          />
+          <Link href={`/${currentRole}/view/${otherUser.influencer?.influencerId || otherUser.brand?.brandId}`}>
+            <Image
+              src={imageSource}
+              alt={`${displayName}'s profile`}
+              className="h-12 w-12 md:h-16 md:w-16 rounded-full object-cover"
+              width={64}
+              height={64}
+            />
+          </Link>
         )}
         <div className="flex flex-col gap-1 justify-center">
           <p className="text-xl md:text-3xl font-semibold text-gray-800 truncate">
@@ -61,6 +66,13 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
               </p>
               <p className="hidden md:block text-xs text-gray-500">
                 {otherUser.influencer.followerCount?.toLocaleString()} followers
+              </p>
+            </>
+          )}
+          {otherUser.brand && (
+            <>
+              <p className="hidden md:block font-light text-sm text-gray-600 truncate max-w-[300px]">
+                {otherUser.brand.bio}
               </p>
             </>
           )}

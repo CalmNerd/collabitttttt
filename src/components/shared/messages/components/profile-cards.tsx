@@ -54,8 +54,8 @@ const ProfileCards = ({
         onClick={handleClick}
       >
         <div className="flex">
-          <div className="rounded-l-lg p-0.5" style={{ backgroundColor: bgColor }}>
-            <p className="text-white -rotate-90 text-sm mt-8 capitalize">{category}</p>
+          <div className="rounded-l-lg p-0.5 relative w-10" style={{ backgroundColor: bgColor }}>
+            <p className="text-white text-center -rotate-90 text-sm absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 capitalize w-full">{category}</p>
           </div>
           <div className="flex items-center gap-4 p-4 sm:p-6 lg:p-4 w-full">
             <a onClick={(e) => {e.preventDefault(); handleClick();}} className="block shrink-0">
