@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, BadgeCheck } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 import { formatDistanceToNow } from 'date-fns';
 import { chatApi } from '@/lib/api/chat';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const MessagesDropdown = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -104,7 +105,7 @@ const MessagesDropdown = () => {
     // Get the other user from the chat room based on current user ID
     const getOtherUser = (room: any) => {
         if (!currentUser) return null;
-        
+
         // Check if current user is the sender
         if (room.sender.id === currentUser.id) {
             return room.receiver;
@@ -113,14 +114,14 @@ const MessagesDropdown = () => {
         else if (room.receiver.id === currentUser.id) {
             return room.sender;
         }
-        
+
         return null;
     };
 
     // Get initials from username
-    const getInitials = (username: string) => {
-        return username.split('_')[0].substring(0, 2).toUpperCase();
-    };
+    // const getInitials = (username: string) => {
+    //     return username.split('_')[0].substring(0, 2).toUpperCase();
+    // };
 
     // Truncate username after 20 characters
     const truncateUsername = (username: string) => {
@@ -130,11 +131,11 @@ const MessagesDropdown = () => {
     // Filter rooms based on active tab
     const getFilteredRooms = () => {
         if (!rooms || !currentUser) return [];
-        
+
         return rooms.filter((room: any) => {
             const otherUser = getOtherUser(room);
             if (!otherUser) return false;
-            
+
             switch (activeTab) {
                 case 'Brands':
                     return otherUser.role === 'brand';
@@ -188,8 +189,8 @@ const MessagesDropdown = () => {
                                             key={tab}
                                             onClick={() => setActiveTab(tab)}
                                             className={`px-3 py-2 text-sm font-normal transition-colors relative cursor-pointer ${activeTab === tab
-                                                    ? 'text-orange-500'
-                                                    : 'text-gray-500 hover:text-gray-700'
+                                                ? 'text-orange-500'
+                                                : 'text-gray-500 hover:text-gray-700'
                                                 }`}
                                         >
                                             {tab}
@@ -208,16 +209,34 @@ const MessagesDropdown = () => {
                             {/* Messages List */}
                             <div className="max-h-80 overflow-y-auto hide-scrollbar font-big-shoulder">
                                 {roomsLoading ? (
-                                    <div className="p-4 text-center text-gray-500">Loading...</div>
+                                    <>
+                                        {[...Array(3)].map((_, index) => (
+                                            <div key={index} className="flex items-center p-4 border-b border-black/40">
+                                                <div className="flex-shrink-0 mr-4">
+                                                    <Skeleton className="w-14 h-14 rounded-full" />
+                                                </div>
+                                                <div className="flex-1">
+                                                    <div className="flex items-center justify-between mb-1">
+                                                        <div className="flex items-center gap-2">
+                                                            <Skeleton className="h-6 w-24" />
+                                                            <Skeleton className="h-5 w-16" />
+                                                        </div>
+                                                        <Skeleton className="h-4 w-16" />
+                                                    </div>
+                                                    <Skeleton className="h-4 w-3/4" />
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </>
                                 ) : filteredRooms.length === 0 ? (
                                     <div className="p-4 text-center text-gray-500">No messages found</div>
                                 ) : (
                                     filteredRooms.slice(0, 5).map((room: any, index: number) => {
                                         const otherUser = getOtherUser(room);
                                         if (!otherUser) return null;
-                                        
+
                                         return (
-                                            <Link 
+                                            <Link
                                                 href={`/${currentRole}/messages`}
                                                 key={room.id}
                                             >
@@ -225,14 +244,22 @@ const MessagesDropdown = () => {
                                                     initial={{ opacity: 0, x: -20 }}
                                                     animate={{ opacity: 1, x: 0 }}
                                                     transition={{ delay: index * 0.05 + 0.2 }}
-                                                    className="flex items-center p-4 border-b border-gray-200 hover:bg-gray-50 transition-colors"
+                                                    className="flex items-center p-4 border-b border-black/40 hover:bg-gray-50 transition-colors"
                                                 >
                                                     <div className="flex-shrink-0 mr-4">
                                                         <div className="relative">
                                                             <div className="w-14 h-14 bg-teal-600 rounded-full flex items-center justify-center">
-                                                                <span className="text-white text-sm font-medium">
-                                                                    {getInitials(otherUser.username)}
-                                                                </span>
+                                                                {/* {otherUser?.influencer?.profilePicture || otherUser?.brand?.profilePicture ? ( */}
+                                                                    <img
+                                                                        src={otherUser?.influencer?.profilePicture || otherUser?.brand?.profilePicture || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"}
+                                                                        alt="Profile"
+                                                                        className="w-14 h-14 rounded-full object-cover"
+                                                                    />
+                                                                {/* ) : (
+                                                                    <span className="text-white text-sm font-medium">
+                                                                        {getInitials(otherUser.username)}
+                                                                    </span> */}
+                                                                {/* )} */}
                                                             </div>
                                                             {/* Unread message indicator */}
                                                             {room.unreadMessageCount > 0 && (
@@ -246,22 +273,22 @@ const MessagesDropdown = () => {
                                                     </div>
 
                                                     <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center justify-between mb-1">
+                                                        <div className="flex items-center gap-1 justify-between mb-1">
                                                             <div className="flex items-center">
                                                                 <h4 className="text-lg font-normal text-gray-900 mr-2">
-                                                                    {truncateUsername(otherUser.username)}
+                                                                    {truncateUsername(otherUser?.influencer?.fullName ? otherUser?.influencer?.fullName : otherUser?.brand?.fullName || otherUser?.username)}
                                                                 </h4>
-                                                                {otherUser.hasCompletedOnboarding && (
-                                                                    <div className="w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center mr-2">
-                                                                        <Check className="w-3 h-3 text-white" />
+                                                                {otherUser.role && (
+                                                                    <div className="flex items-center justify-center mr-2">
+                                                                        <BadgeCheck className="w-5 h-5 fill-cyan-500 text-white rounded-full" />
                                                                     </div>
                                                                 )}
-                                                                <span className="px-2 py-1 text-xs bg-gray-100 text-gray-600 capitalize">
-                                                                    {otherUser.role}
+                                                                <span className="px-1 py-0.5 text-xs  border border-black capitalize">
+                                                                    {otherUser?.influencer?.category || otherUser?.brand?.category}
                                                                 </span>
                                                             </div>
                                                             <span className="text-sm text-gray-500">
-                                                                {room.lastMessage?.createdAt 
+                                                                {room.lastMessage?.createdAt
                                                                     ? formatDistanceToNow(new Date(room.lastMessage.createdAt), { addSuffix: true })
                                                                     : formatDistanceToNow(new Date(room.updatedAt), { addSuffix: true })
                                                                 }
