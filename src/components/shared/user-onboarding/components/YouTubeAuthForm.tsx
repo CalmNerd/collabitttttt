@@ -30,7 +30,7 @@ export const YouTubeAuthForm: React.FC<YouTubeAuthFormProps> = ({ onRestart, onC
             if (code && state && isYouTubeAuthPending) {
                 try {
                     const response = await handleCallback(code, state);
-                    
+
                     // Always complete onboarding regardless of YouTube eligibility
                     await completeOnboarding();
 
@@ -81,23 +81,14 @@ export const YouTubeAuthForm: React.FC<YouTubeAuthFormProps> = ({ onRestart, onC
 
     return (
         <div className="text-center">
-            <div className="flex items-center mb-8 flex-col">
-                <button
-                    onClick={onRestart}
-                    className="flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors"
-                >
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path d="M19 12H5M12 19l-7-7 7-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <span>Back</span>
-                </button>
+            <div className="flex items-center mb-8 mt-4 flex-col">
                 <h2 className="text-4xl font-medium font-big-shoulder text-[#515162] w-full">Connect Your Social Media</h2>
             </div>
             <p className="text-gray-600 mb-12 max-w-lg mx-auto">Choose your preferred platform to continue</p>
 
             <div className="flex flex-col sm:flex-row gap-6 justify-center items-center max-w-lg mx-auto">
                 <button
-                    onClick={() => {}}
+                    onClick={() => { }}
                     disabled
                     className="w-full font-big-shoulder sm:w-52 px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg opacity-50 cursor-not-allowed flex items-center justify-center gap-2"
                 >
@@ -124,7 +115,7 @@ export const YouTubeAuthForm: React.FC<YouTubeAuthFormProps> = ({ onRestart, onC
                     {error}
                     <button
                         onClick={onRestart}
-                        className="ml-4 text-[#2C3E42] font-big-shoulder underline hover:text-[#1a2528]"
+                        className="ml-4 text-[#2C3E42] font-big-shoulder underline hover:text-[#1a2528] cursor-pointer"
                     >
                         Try Again
                     </button>

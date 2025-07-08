@@ -4,6 +4,7 @@ import { BrandVerificationForm } from './components/BrandVerificationForm';
 import { YouTubeAuthForm } from './components/YouTubeAuthForm';
 import { UserOnboarding } from './components/UserOnboarding';
 import { useSearchParams } from 'next/navigation';
+import { ArrowLeft, X } from 'lucide-react';
 
 interface UserVerificationModalProps {
     isOpen: boolean;
@@ -53,9 +54,40 @@ export const UserVerificationModal: React.FC<UserVerificationModalProps> = ({ is
         }
     };
 
+    const handleClose = () => {
+        if (!userType) {
+            // If no user type selected, just show UserOnboarding
+            setUserType('user');
+        } else {
+            // If already in a specific flow, close the modal
+            onClose();
+        }
+    };
+
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-lg bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-8 rounded-lg w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto hide-scrollbar">
+            <div className="bg-white p-8 rounded-lg w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto hide-scrollbar relative">
+                {/* Close button - only show on user selection screen */}
+                {!userType && (
+                    <button
+                        onClick={handleClose}
+                        className="absolute cursor-pointer top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors duration-200"
+                        aria-label="Close modal"
+                    >
+                        <X className="w-6 h-6" />
+                    </button>
+                )}
+
+                {userType === 'influencer' || userType === 'brand' && (
+                    <button
+                        onClick={handleRestart}
+                        className="absolute cursor-pointer flex items-center gap-1 border border-black/40 top-4 left-4 p-1 hover:bg-gray-100 transition-colors duration-200"
+                        aria-label="Close modal"
+                    >
+                        <ArrowLeft className="w-6 h-6" /> Back
+                    </button>
+                )}
+
                 {!userType ? (
                     // User type selection screen
                     <div className="text-center">

@@ -9,10 +9,10 @@ import { UploadIcon } from 'lucide-react';
 
 interface BrandVerificationFormProps {
     onClose: () => void;
-    onRestart: () => void;
+    onRestart?: () => void;
 }
 
-export const BrandVerificationForm: React.FC<BrandVerificationFormProps> = ({ onClose, onRestart }) => {
+export const BrandVerificationForm: React.FC<BrandVerificationFormProps> = ({ onClose }) => {
     const [brandName, setBrandName] = useState('');
     const [webURL, setWebURL] = useState('');
     const [description, setDescription] = useState('');
@@ -134,7 +134,7 @@ export const BrandVerificationForm: React.FC<BrandVerificationFormProps> = ({ on
 
     return (
         <div>
-            <h2 className="text-4xl font-medium text-[#515162] font-big-shoulder mb-8">VERIFY YOUR BRAND</h2>
+            <h2 className="text-4xl font-medium text-[#515162] font-big-shoulder mb-8 mt-4 w-full text-center">VERIFY YOUR BRAND</h2>
 
             <div className="flex flex-col lg:flex-row gap-8">
                 <div className="flex-1 h-[50vh] overflow-y-auto">
@@ -321,7 +321,7 @@ export const BrandVerificationForm: React.FC<BrandVerificationFormProps> = ({ on
                                     type="button"
                                     onClick={()=>{
                                         resetForm();
-                                        onRestart();
+                                        // onRestart();
                                     }}
                                     className="flex-1 border border-[#2C3E42] text-[#2C3E42] py-3 mt-4 hover:bg-[#2C3E42] hover:text-white transition-colors"
                                 >
