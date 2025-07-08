@@ -85,11 +85,11 @@ const CustomDropdown = ({
 
     return (
         <div className={`relative ${className}`}>
-                                        <button
-                                type="button"
-                                onClick={() => setIsOpen(!isOpen)}
-                                className="w-full bg-white border border-[#696979] px-4 py-3 text-left flex items-center justify-between hover:border-orange-400 focus:outline-none  transition-all duration-200"
-                            >
+            <button
+                type="button"
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full bg-white border border-[#696979] px-4 py-3 text-left flex items-center justify-between hover:border-orange-400 focus:outline-none  transition-all duration-200"
+            >
                 <span className={`text-base ${selectedOption ? "text-gray-900" : "text-gray-500"}`}>
                     {selectedOption ? selectedOption.label : placeholder}
                 </span>
@@ -247,7 +247,7 @@ export default function LaunchCampaign() {
         else if (formData.description.length < 200) newErrors.description = "Description must be at least 200 characters"
         if (!formData.startDate) newErrors.startDate = "Start date is required"
         if (!formData.endDate) newErrors.endDate = "End date is required"
-        
+
         // Date validation - check if end date is before start date
         if (formData.startDate && formData.endDate) {
             const startDate = new Date(formData.startDate)
@@ -336,7 +336,7 @@ export default function LaunchCampaign() {
             // Check content requirements validation
             const currentInfluencer = updatedCategories[influencerIndex]
             const hasValidContent = currentInfluencer.contentRequirements.some(content => content.value > 0)
-            
+
             if (hasValidContent) {
                 clearInfluencerError(influencerIndex, "content")
             } else {
@@ -358,7 +358,7 @@ export default function LaunchCampaign() {
             const updatedCategories = prev.influencerCategories.map((inf, i) => {
                 if (i === index) {
                     const updatedInf = { ...inf, [field]: value }
-                    
+
                     // Live validation for payment range
                     if (field === "minimumPayment" || field === "maximumPayment") {
                         if (!updatedInf.minimumPayment || updatedInf.minimumPayment <= 0) {
@@ -419,7 +419,7 @@ export default function LaunchCampaign() {
                             clearInfluencerError(index, "count")
                         }
                     }
-                    
+
                     return updatedInf
                 }
                 return inf
@@ -596,7 +596,7 @@ export default function LaunchCampaign() {
                                     } else {
                                         setErrors(prev => ({
                                             ...prev,
-                                            description: descriptionValue.trim() 
+                                            description: descriptionValue.trim()
                                                 ? "Description must be at least 200 characters"
                                                 : "Description is required"
                                         }))
@@ -646,7 +646,7 @@ export default function LaunchCampaign() {
                                         onChange={(e) => {
                                             const newStartDate = e.target.value;
                                             setFormData((prev) => ({ ...prev, startDate: newStartDate }))
-                                            
+
                                             if (newStartDate) {
                                                 clearError("startDate")
                                                 // Check end date validation when start date changes
@@ -684,7 +684,7 @@ export default function LaunchCampaign() {
                                         onChange={(e) => {
                                             const newEndDate = e.target.value;
                                             setFormData((prev) => ({ ...prev, endDate: newEndDate }))
-                                            
+
                                             if (newEndDate) {
                                                 if (formData.startDate) {
                                                     const startDate = new Date(formData.startDate)
@@ -727,11 +727,11 @@ export default function LaunchCampaign() {
                         >
                             <h2 className="text-2xl font-bold text-gray-800">Influencer {index + 1}</h2>
                             {formData.influencerCategories.length > 1 && (
-                                                            <button
-                                type="button"
-                                onClick={() => removeInfluencer(index)}
-                                className="p-2 hover:bg-black/10 transition-colors duration-200"
-                            >
+                                <button
+                                    type="button"
+                                    onClick={() => removeInfluencer(index)}
+                                    className="p-2 hover:bg-black/10 transition-colors duration-200"
+                                >
                                     <X className="w-6 h-6 text-gray-700" />
                                 </button>
                             )}
@@ -768,16 +768,16 @@ export default function LaunchCampaign() {
                                             <label className="block text-sm font-medium text-gray-700 mb-2">
                                                 Number of Influencers <span className="text-red-500">*</span>
                                             </label>
-                                                                        <input
-                                type="number"
-                                min="0"
-                                value={influencer.noOfInfluencers || ""}
-                                onChange={(e) =>
-                                    updateInfluencer(index, "noOfInfluencers", Number.parseInt(e.target.value) || 0)
-                                }
-                                className="w-full px-4 py-3 border border-[#696979] focus:outline-none transition-all duration-200 text-lg"
-                                placeholder="Enter count"
-                            />
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                value={influencer.noOfInfluencers || ""}
+                                                onChange={(e) =>
+                                                    updateInfluencer(index, "noOfInfluencers", Number.parseInt(e.target.value) || 0)
+                                                }
+                                                className="w-full px-4 py-3 border border-[#696979] focus:outline-none transition-all duration-200 text-lg"
+                                                placeholder="Enter count"
+                                            />
                                             {errors[`influencer_${index}_count`] && (
                                                 <p className="text-red-500 text-sm mt-1">{errors[`influencer_${index}_count`]}</p>
                                             )}
@@ -861,7 +861,7 @@ export default function LaunchCampaign() {
                                                         updateInfluencer(index, "minimumPayment", val);
                                                     }}
                                                     className="text-lg text-start font-normal bg-transparent border-none outline-none w-32 text-center"
-                                                    style={{boxShadow: 'none'}}
+                                                    style={{ boxShadow: 'none' }}
                                                 />
                                             </div>
                                         </div>
@@ -883,9 +883,25 @@ export default function LaunchCampaign() {
                                                         updateInfluencer(index, "maximumPayment", val);
                                                     }}
                                                     className="text-lg text-start font-normal bg-transparent border-none outline-none w-32 text-center"
-                                                    style={{boxShadow: 'none'}}
+                                                    style={{ boxShadow: 'none' }}
                                                 />
                                             </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-col items-start justify-center w-full gap-2">
+                                        <label className="text-sm ">Negotiation </label>
+                                        <div className="flex items-center py-5 w-full">
+                                            <input
+                                                id={`negotiate-${index}`}
+                                                type="checkbox"
+                                                checked={influencer.negotiablePayment || false}
+                                                onChange={(e) => updateInfluencer(index, "negotiablePayment", e.target.checked)}
+                                                className="h-5 w-5 cursor-pointer text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                            />
+                                            <label htmlFor={`negotiate-${index}`} className="ml-3 text-sm font-medium text-gray-700 whitespace-nowrap">
+                                                Open to Negotiation
+                                            </label>
                                         </div>
                                     </div>
                                 </div>
@@ -920,11 +936,10 @@ export default function LaunchCampaign() {
                             </button>
                             <button
                                 type="submit"
-                                className={`px-6 py-2 cursor-pointer border border-transparent text-xl font-medium leading-normal transition duration-150 ease-in-out ${
-                                    isLoading
-                                        ? "bg-gray-400 text-gray-200 cursor-not-allowed"
-                                        : "text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:border-orange-800 focus:ring-orange active:bg-orange-800"
-                                }`}
+                                className={`px-6 py-2 cursor-pointer border border-transparent text-xl font-medium leading-normal transition duration-150 ease-in-out ${isLoading
+                                    ? "bg-gray-400 text-gray-200 cursor-not-allowed"
+                                    : "text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:border-orange-800 focus:ring-orange active:bg-orange-800"
+                                    }`}
                                 disabled={isLoading}
                             >
                                 {isLoading ? "Launching..." : "Launch Campaign"}
