@@ -49,7 +49,8 @@ export const API_ENDPOINTS = {
         },
         meta: {
             auth: '/social/meta/auth',
-            callback: '/social/meta/callback'
+            callback: '/social/meta/callback',
+            metrics: '/social/instagram/metrics'
         }
     },
     upload: '/upload/',

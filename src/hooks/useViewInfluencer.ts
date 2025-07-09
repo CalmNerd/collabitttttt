@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useViewInfluencerStore } from '@/stores/viewInfluencer';
 import { useSocial } from './useSocial';
-import { toast } from 'react-hot-toast';
+// import { toast } from 'react-hot-toast';
 
 export const useViewInfluencer = (id: number) => {
   const { influencer, loading, error, fetchInfluencer } = useViewInfluencerStore();
@@ -22,10 +22,12 @@ export const useViewInfluencer = (id: number) => {
   // Handle errors
   useEffect(() => {
     if (error) {
-      toast.error(error);
+      // toast.error(error);
+      console.error(error);
     }
     if (socialError) {
-      toast.error(socialError);
+      // toast.error(socialError);
+      console.error(socialError);
     }
   }, [error, socialError]);
 

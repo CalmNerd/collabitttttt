@@ -5,9 +5,11 @@ import { useSocialStore } from '@/stores/socialStore';
 export const useSocial = () => {
     const {
         youtubeChannel,
+        instagramMetrics,
         isLoading,
         error,
         setYouTubeChannel,
+        setInstagramMetrics,
         setLoading,
         setError,
         reset
@@ -33,11 +35,33 @@ export const useSocial = () => {
         }
     }, [setLoading, setError, setYouTubeChannel]);
 
+    const fetchInstagramMetrics = useCallback(async () => {
+        try {
+            setLoading(true);
+            setError(null);
+
+            const response = await socialApi.getInstagramMetrics();
+            
+            if (response.success) {
+                setInstagramMetrics(response.data);
+            } else {
+                throw new Error(response.error || 'Failed to fetch Instagram metrics data');
+            }
+        } catch (err: any) {
+            setError(err.message || 'An error occurred while fetching Instagram metrics data');
+            console.error('Error fetching Instagram metrics:', err);
+        } finally {
+            setLoading(false);
+        }
+    }, [setLoading, setError, setInstagramMetrics]);
+
     return {
         youtubeChannel,
+        instagramMetrics,
         isLoading,
         error,
         fetchYouTubeChannel,
+        fetchInstagramMetrics,
         reset
     };
 }; 

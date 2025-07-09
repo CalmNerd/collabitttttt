@@ -1,5 +1,6 @@
 "use client";
 import AnalyticsDashboard from "./AnalyticsDashboard";
+import MetaAnalyticsDashboard from "./MetaAnalyticsDashboard";
 import React, { useEffect, useState } from "react";
 import { useUser } from "@/hooks/useUser";
 import { useSocial } from "@/hooks/useSocial";
@@ -42,6 +43,7 @@ interface ProfileCardProps {
     influencerData: Influencer | null;
     userData: UserMeResponse['data'] | User | null;
     youtubeConnected: boolean;
+    metaConnected: boolean;
     bannerUrl: string | null;
     isLoading: boolean;
     isInfluencerView?: boolean;
@@ -161,6 +163,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
     influencerData,
     userData,
     youtubeConnected,
+    metaConnected,
     bannerUrl,
     isLoading,
     isInfluencerView,
@@ -390,6 +393,14 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                                                     YouTube Connected
                                                 </div>
                                             )}
+                                            {metaConnected && isPurchased && (
+                                                <div className="flex items-center gap-1 px-2 py-1 md:px-3 md:py-1 bg-gradient-to-r from-purple-50 to-pink-50 text-purple-600 rounded-md border border-purple-200 text-xs md:text-sm font-medium">
+                                                    <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 text-purple-500 fill-current" viewBox="0 0 24 24">
+                                                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                                                    </svg>
+                                                    Instagram Connected
+                                                </div>
+                                            )}
                                         </div>
                                     </>
                                 )}
@@ -448,33 +459,51 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
 
 interface StatsGridProps {
     channelAnalytics: YouTubeChannelResponse['data'] | null;
+    instagramMetrics: any | null;
     influencerData: Influencer | null;
+    hasYouTube: boolean;
+    hasMeta: boolean;
 }
 
-const StatsGrid: React.FC<StatsGridProps> = ({ channelAnalytics, influencerData }) => (
-    <div className="relative grid grid-cols-2 lg:grid-cols-3 items-center w-full max-w-[90rem] mx-auto lg:border-[0.5px] border-[#6B6B6B]">
-        <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
-            <p className="text-gray-600  text-xs sm:text-sm md:text-base">Followers</p>
-            <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
-                {formatNumber(channelAnalytics?.channel?.statistics?.subscriberCount || influencerData?.followerCount || 0)}
-            </p>
-        </div>
+const StatsGrid: React.FC<StatsGridProps> = ({ channelAnalytics, instagramMetrics, influencerData, hasYouTube, hasMeta }) => {
+    // Priority: YouTube over Instagram for follower count and engagement
+    const followerCount = hasYouTube && channelAnalytics?.channel?.statistics?.subscriberCount 
+        ? channelAnalytics.channel.statistics.subscriberCount 
+        : hasMeta && instagramMetrics?.accountMetrics?.followersCount 
+        ? instagramMetrics.accountMetrics.followersCount 
+        : influencerData?.followerCount || 0;
 
-        <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
-            <p className="text-gray-600  text-xs sm:text-sm md:text-base">Base Fare</p>
-            <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
-                ₹{formatNumber(influencerData?.baseFare || 0)}
-            </p>
-        </div>
+    const engagementRate = hasYouTube && channelAnalytics?.engagementRate 
+        ? `${channelAnalytics.engagementRate}%` 
+        : hasMeta && instagramMetrics?.engagementMetrics?.averageEngagementRate 
+        ? `${instagramMetrics.engagementMetrics.averageEngagementRate}%` 
+        : 'N/A';
 
-        <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
-            <p className="text-gray-600  text-xs sm:text-sm md:text-base">Engagement Rate</p>
-            <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
-                {channelAnalytics?.engagementRate ? `${channelAnalytics.engagementRate}%` : 'N/A'}
-            </p>
+    return (
+        <div className="relative grid grid-cols-2 lg:grid-cols-3 items-center w-full max-w-[90rem] mx-auto lg:border-[0.5px] border-[#6B6B6B]">
+            <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
+                <p className="text-gray-600  text-xs sm:text-sm md:text-base">Followers</p>
+                <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
+                    {formatNumber(followerCount)}
+                </p>
+            </div>
+
+            <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
+                <p className="text-gray-600  text-xs sm:text-sm md:text-base">Base Fare</p>
+                <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
+                    ₹{formatNumber(influencerData?.baseFare || 0)}
+                </p>
+            </div>
+
+            <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
+                <p className="text-gray-600  text-xs sm:text-sm md:text-base">Engagement Rate</p>
+                <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
+                    {engagementRate}
+                </p>
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 const CollaboratedBrands = ({ collaborations }: { collaborations: Influencer['collaborations'] }) => {
     if (!collaborations || collaborations.length === 0) return null;
@@ -518,7 +547,7 @@ const CollaboratedBrands = ({ collaborations }: { collaborations: Influencer['co
 
 const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtubeChannel: propYoutubeChannel, isInfluencerView, influencerId }) => {
     const { userData: hookUserData, isLoading: userLoading, fetchUserData } = useUser();
-    const { youtubeChannel: hookYoutubeChannel, isLoading: socialLoading, fetchYouTubeChannel } = useSocial();
+    const { youtubeChannel: hookYoutubeChannel, instagramMetrics, isLoading: socialLoading, fetchYouTubeChannel, fetchInstagramMetrics, reset } = useSocial();
     const {
         influencer,
         youtubeChannel: influencerYoutubeChannel,
@@ -537,16 +566,43 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
         ? influencerLoading
         : (userLoading || socialLoading);
 
+    // Reset social store when switching to influencer view to prevent showing current user's data
+    useEffect(() => {
+        if (isInfluencerView) {
+            reset();
+        }
+    }, [isInfluencerView, influencerId, reset]);
+
     useEffect(() => {
         if (!isInfluencerView) {
             fetchUserData();
-            fetchYouTubeChannel();
         }
-    }, [isInfluencerView, fetchUserData, fetchYouTubeChannel]);
+    }, [isInfluencerView, fetchUserData]);
+
+    // Smart fetching based on connected platforms
+    useEffect(() => {
+        if (!isInfluencerView && userData) {
+            const hasYouTube = !!userData.youtubeAccessToken;
+            const hasMeta = !!userData.metaAccessToken;
+            
+            if (hasYouTube) {
+                // If YouTube is connected, fetch YouTube data (priority)
+                fetchYouTubeChannel();
+            } else if (hasMeta) {
+                // If only Meta is connected, fetch Instagram data
+                fetchInstagramMetrics();
+            }
+        }
+    }, [isInfluencerView, userData, fetchYouTubeChannel, fetchInstagramMetrics]);
 
     const getYoutubeAccessToken = () => {
         if (!userData) return null;
         return userData.youtubeAccessToken || null;
+    };
+
+    const getMetaAccessToken = () => {
+        if (!userData) return null;
+        return userData.metaAccessToken || null;
     };
 
     const getInfluencerData = () => {
@@ -567,6 +623,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
                         influencerData={influencerData}
                         userData={userData}
                         youtubeConnected={!!getYoutubeAccessToken()}
+                        metaConnected={!!getMetaAccessToken()}
                         bannerUrl={isInfluencerPurchased ? influencerData?.profilePicture || null : null}
                         isLoading={isLoading}
                         isInfluencerView={isInfluencerView}
@@ -576,10 +633,13 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
 
                 <StatsGrid
                     channelAnalytics={youtubeChannel}
+                    instagramMetrics={instagramMetrics}
                     influencerData={influencerData}
+                    hasYouTube={!!youtubeChannel}
+                    hasMeta={!!instagramMetrics}
                 />
 
-                {isInfluencerView && influencerData?.collaborations && (
+                {influencerData?.collaborations && (
                     <CollaboratedBrands collaborations={influencerData.collaborations} />
                 )}
 
@@ -588,7 +648,16 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
                         <div className="w-8 h-8 sm:w-12 sm:h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
                     </div>
                 ) : (
-                    <AnalyticsDashboard />
+                    <>
+                        {/* Show analytics based on what we actually fetched */}
+                        {youtubeChannel ? (
+                            <AnalyticsDashboard />
+                        ) : instagramMetrics ? (
+                            <MetaAnalyticsDashboard />
+                        ) : (
+                            <AnalyticsDashboard />
+                        )}
+                    </>
                 )}
 
                 {isInfluencerView && (

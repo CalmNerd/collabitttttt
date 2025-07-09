@@ -159,6 +159,44 @@ export interface Brand {
     document2: string | null;
     status: string;
 }
+export interface InstagramAccountMetrics {
+    followersCount: number;
+    mediaCount: number;
+    username: string;
+    profilePictureUrl: string;
+}
+
+export interface InstagramEngagementMetrics {
+    averageEngagementRate: string;
+    totalEngagement: number;
+    totalPosts: number;
+}
+
+export interface InstagramMediaItem {
+    id: string;
+    caption: string;
+    media_type: string;
+    media_url: string;
+    permalink: string;
+    thumbnail_url?: string;
+    timestamp: string;
+    like_count: number;
+    comments_count: number;
+}
+
+export interface InstagramMetricsData {
+    accountMetrics: InstagramAccountMetrics;
+    engagementMetrics: InstagramEngagementMetrics;
+    recentMedia: InstagramMediaItem[];
+}
+
+export interface InstagramMetricsResponse {
+    message: string;
+    error: string;
+    success: boolean;
+    data: InstagramMetricsData;
+}
+
 export interface UserMeResponse {
     message: string;
     error: string;
