@@ -6,7 +6,7 @@ import { ChevronLeft } from 'lucide-react';
 import Pagination from '@/components/shared/Marketplace/Pagination';
 import api from '@/lib/api/axios';
 import { API_ENDPOINTS } from '@/constants/endpoints';
-import { Campaign, CampaignApplicant, InfluencerCategory, PaginationMeta } from '@/lib/types/campaign';
+import { Campaign, CampaignApplicant, InfluencerCategory } from '@/lib/types/campaign';
 
 const LoadingSpinner = () => (
     <div className="min-h-screen bg-white flex items-center justify-center">
@@ -47,7 +47,6 @@ const CampaignApplicantsPage = () => {
     const [limit, setLimit] = useState(defaultLimit);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedEntries, setSelectedEntries] = useState<number[]>([]);
-    const [meta, setMeta] = useState<PaginationMeta | null>(null);
     
     // Add mounted state to prevent hydration mismatch
     const [mounted, setMounted] = useState(false);
@@ -93,7 +92,6 @@ const CampaignApplicantsPage = () => {
             const res = await api.get(url);
             if (res.data.success) {
                 setApplicants(res.data.data.data);
-                setMeta(res.data.data.meta);
                 setTotalPages(res.data.data.meta.totalPages);
             } else {
                 setModalError(res.data.error || 'Failed to fetch applicants');
