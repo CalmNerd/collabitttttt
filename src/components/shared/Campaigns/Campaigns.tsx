@@ -388,11 +388,15 @@ const Campaigns = () => {
                 (e.target as HTMLImageElement).onerror = null;
               }}
             />
-            <p className="mb-3 text-sm font-normal tracking-wide capitalize translate-y-6">
-              {campaign.name}
+            <p className="mb-3 text-xs sm:text-base lg:text-lg font-normal tracking-wide capitalize translate-y-6">
+              {campaign.name.length > 16 ? campaign.name.slice(0, 16) + '…' : campaign.name}
+            </p>
+            <p className="absolute translate-y-14 translate-x-20 text-gray-500 text-xs sm:text-base lg:text-lg font-normal tracking-wide capitalize translate-y-8">
+              @Brand
             </p>
           </div>
         </div>
+        
         <div className="">
           <div className="flex justify-center font-medium text-[#2C3E42] max-w-sm py-2 w-full">
           </div>
