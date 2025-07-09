@@ -4,11 +4,16 @@ import { useAuthStore } from '@/stores/authStore';
 import { authApi } from '@/lib/api/auth';
 import { toast } from 'react-hot-toast';
 import { SignInFormData, SignUpFormData } from '@/lib/utils/validators';
+import { useUserStore } from '@/stores/userStore';
+import { useUser } from './useUser';
+import { UserMeResponse } from '@/lib/types/social';
 
 export const useAuth = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { setAuth, logout: logoutStore, user, token, isAuthenticated } = useAuthStore();
+  const { setUserData } = useUserStore();
+  const { fetchUserData, userData } = useUser();
   const router = useRouter();
 
   const login = async (formData: SignInFormData) => {
@@ -24,6 +29,9 @@ export const useAuth = () => {
       if (loginResult.success && loginResult.data?.token && loginResult.data?.user) {
         // Successful login
         setAuth(loginResult.data.user, loginResult.data.token);
+
+        await fetchUserData();
+        setUserData(userData as UserMeResponse['data']);
         
         const role = loginResult.data.user.role || 'user';
         

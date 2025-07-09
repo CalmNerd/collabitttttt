@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import { UserMeResponse } from '@/lib/types/social';
 
 interface UserState {
@@ -20,11 +21,18 @@ const initialState: UserState = {
     error: null,
 };
 
-export const useUserStore = create<UserStore>((set) => ({
-    ...initialState,
-
-    setUserData: (data) => set({ userData: data }),
-    setLoading: (loading) => set({ isLoading: loading }),
-    setError: (error) => set({ error }),
-    reset: () => set(initialState),
-})); 
+export const useUserStore = create<UserStore>()(
+    persist(
+        (set) => ({
+            ...initialState,
+            setUserData: (data) => set({ userData: data }),
+            setLoading: (loading) => set({ isLoading: loading }),
+            setError: (error) => set({ error }),
+            reset: () => set(initialState),
+        }),
+        {
+            name: 'user-storage',
+            partialize: (state) => ({ userData: state.userData }), // only persist userData
+        }
+    )
+); 

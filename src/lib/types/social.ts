@@ -146,6 +146,19 @@ export interface YouTubeChannelResponse {
     };
 }
 
+export interface Brand {
+    createdAt: string;
+    updatedAt: string;
+    brandId: number;
+    name: string;
+    description: string;
+    website: string;
+    brandLogo: string | null;
+    brandBanner: string | null;
+    document1: string | null;
+    document2: string | null;
+    status: string;
+}
 export interface UserMeResponse {
     message: string;
     error: string;
@@ -163,6 +176,6 @@ export interface UserMeResponse {
         youtubeRefreshToken: string | null;
         metaRefreshToken: string | null;
         influencer: Influencer| null;
-        brand: any | null;
+        brand: Brand | null;
     };
 } 

@@ -8,9 +8,11 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useCartWishlistStore } from "@/stores/cartWishlistStore";
 import { formatItemCount } from "@/lib/utils";
+import { useUserStore } from "@/stores/userStore";
 
 const Navbar = () => {
   const { logout } = useAuth()
+  const { reset } = useUserStore();
   const pathname = usePathname();
   const currentRole = pathname.split('/')[1]; // first segment of the path
   const { cartCount, wishlistCount } = useCartWishlistStore();
@@ -37,6 +39,7 @@ const Navbar = () => {
   // Add function to confirm logout
   const confirmLogout = () => {
     logout();
+    reset();
     setShowLogoutModal(false);
     router.push('/login');
     window.location.reload();
