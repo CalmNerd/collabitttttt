@@ -3,7 +3,7 @@ export interface BrandVerificationData {
     description: string;
     website: string;
     document1: string;
-    document2: string;
+    document2: string | null;
     brandLogo: string;
     brandBanner: string;
 }
