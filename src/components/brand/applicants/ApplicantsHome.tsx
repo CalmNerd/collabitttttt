@@ -8,7 +8,7 @@ import { ChevronLeft } from 'lucide-react';
 import { CampaignFilters, Campaign } from '@/lib/types/campaign';
 import ApplicantsFilterModal from './ApplicantsFilterModal';
 import Pagination from '@/components/shared/Marketplace/Pagination';
-import { useCampaignStore } from '@/stores/campaignStore';
+// import { useCampaignStore } from '@/stores/campaignStore';
 
 const CampaignCardSkeleton = () => (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden animate-pulse">
@@ -39,7 +39,7 @@ const defaultFilters: CampaignFilters = {
 const ApplicantsHome = () => {
     const router = useRouter();
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
-    const setSelectedCampaign = useCampaignStore(state => state.setSelectedCampaign);
+    // const setSelectedCampaign = useCampaignStore(state => state.setSelectedCampaign);
     const [loadingCampaignId, setLoadingCampaignId] = useState<number | null>(null);
     const [filters, setFilters] = useState<CampaignFilters>(defaultFilters);
 
@@ -54,8 +54,8 @@ const ApplicantsHome = () => {
     const handleCampaignClick = async (campaign: Campaign) => {
         try {
             setLoadingCampaignId(campaign.id);
-            setSelectedCampaign(campaign);
-            await router.push(`/brand/applicants/${campaign.id}`);
+            // setSelectedCampaign(campaign);
+            router.push(`/brand/applicants/${campaign.id}`);
         } catch (error) {
             console.error('Navigation error:', error);
             setLoadingCampaignId(null);
