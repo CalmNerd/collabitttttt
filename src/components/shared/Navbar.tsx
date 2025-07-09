@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCartWishlistStore } from "@/stores/cartWishlistStore";
 import { formatItemCount } from "@/lib/utils";
 import { useUserStore } from "@/stores/userStore";
+import { useCampaignStore } from "@/stores/campaignStore";
 
 const Navbar = () => {
   const { logout } = useAuth()
@@ -16,6 +17,7 @@ const Navbar = () => {
   const pathname = usePathname();
   const currentRole = pathname.split('/')[1]; // first segment of the path
   const { cartCount, wishlistCount } = useCartWishlistStore();
+  const { reset: resetCampaigns } = useCampaignStore();
 
   // Check if we're on a role-based route
   const isRoleBasedRoute = ['influencer', 'user', 'brand'].includes(currentRole);
@@ -40,6 +42,7 @@ const Navbar = () => {
   const confirmLogout = () => {
     logout();
     reset();
+    resetCampaigns();
     setShowLogoutModal(false);
     router.push('/login');
     window.location.reload();
