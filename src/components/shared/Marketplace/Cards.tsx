@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Influencer } from "@/types/influencer";
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
-import { Check } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatFollowerCount } from "@/lib/utils";
 
@@ -177,10 +177,16 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove }) => {
       {/* Profile Section */}
       <div className="relative font-big-shoulder">
         {!influencer.isPurchased ? (
-          <div className="relative h-16 w-full cursor-pointer">
-            <a href={`/${currentRole}/view/${influencer.influencerId}`}>
-              <Image src="/Cards/hiddenBox.png" alt="hidden box" fill className="object-cover" />
-            </a>
+          <div className="relative flex items-center gap-4 cursor-pointer">
+            <Link href={`/${currentRole}/view/${influencer.influencerId}`} className="absolute inset-0 backdrop-blur-xs flex justify-center items-center">
+              <Lock className="w-8 h-8" />
+            </Link>
+            <Image src={"/Profile/Profileshow.png"} alt={'Influencer'} className="w-16 h-16 rounded-full object-cover" width={64} height={64} />
+
+            <div>
+              <h3 className="font-semibold text-lg">Anonymous</h3>
+              <p className="text-sm text-gray-600 line-clamp-2">Lorem ipsum dolor adipisicing elit. Quisquam, quos.</p>
+            </div>
           </div>
         ) : (
           <div className="flex items-center gap-4">
