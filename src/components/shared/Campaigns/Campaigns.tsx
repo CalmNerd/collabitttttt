@@ -513,7 +513,7 @@ const Campaigns = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
+    <div className="w-full max-w-[90rem] mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:gap-6">
         <div>
           {/* Header */}

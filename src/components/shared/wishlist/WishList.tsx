@@ -79,7 +79,7 @@ const WishList = () => {
     }
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="py-8 sm:py-12 w-full">
                 <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8">
                     <a href={`/${currentRole}/marketplace`} className="flex items-center hover:opacity-80 transition-opacity">

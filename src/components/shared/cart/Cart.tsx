@@ -161,7 +161,7 @@ const Cart = () => {
     // console.log("influencers.length", influencers.length);
 
     return (
-        <div className="relative max-w-7xl mx-auto p-4 max-h-screen">
+        <div className="relative max-w-[90rem] mx-auto p-4 max-h-screen">
             <h1 className="text-3xl font-bold font-big-shoulder text-center mb-3 flex items-center justify-center gap-2">
                 Shopping Cart
             </h1>
@@ -267,7 +267,7 @@ const Cart = () => {
                             ))
                         )}
                     </div>
-                    <div className="flex flex-col lg:flex-row gap-2 mt-4 bg-white p-4 lg:fixed lg:bottom-4 lg:left-0 lg:w-[calc(100%-24rem)] lg:max-w-[calc(100%-24rem)] lg:z-20 w-full">
+                    <div className="flex flex-col lg:flex-row gap-2 mt-20 bg-white p-4 lg:fixed lg:bottom-4 lg:left-0 lg:w-[calc(100%-24rem)] lg:max-w-[calc(100%-24rem)] lg:z-20 w-full">
                         <button
                             onClick={handleAddSelectedToWishlist}
                             className="px-6 py-2  border border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
