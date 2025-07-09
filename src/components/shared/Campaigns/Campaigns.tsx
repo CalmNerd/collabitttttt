@@ -8,6 +8,7 @@ import { Campaign, CampaignFilters } from "@/lib/types/campaign";
 import MessagesDropdown from "../MessagesDropdown";
 import Link from "next/link";
 import MultipleSelector, { Option } from "@/components/ui/multiselect";
+import { useUser } from "@/hooks/useUser";
 
 // Format date function
 const formatDate = (dateString: string) => {
@@ -171,6 +172,7 @@ const Campaigns = () => {
   const isInfluencer = pathname.startsWith('/influencer');
   const isBrand = pathname.startsWith('/brand');
   const isUser = pathname.startsWith('/user');
+  const { userData } = useUser();
 
   // Compute initial filters before calling the hook
   const initialTab = isInfluencer ? "your" : isBrand ? "all" : "all";
@@ -184,8 +186,8 @@ const Campaigns = () => {
 
     if (isBrand) {
       baseFilters.isBrand = 'true';
-      
-      switch(tabId) {
+
+      switch (tabId) {
         case 'ongoing':
           baseFilters.status = 'ongoing';
           break;
@@ -252,20 +254,20 @@ const Campaigns = () => {
 
   const handleTabClick = (tabId: string) => {
     setActiveTab(tabId);
-    
+
     // Reset search and get base filters for this tab
     setSearchQuery("");
     const baseFilters = getBaseFilters(tabId);
-    
+
     // Preserve modal filters (like niche) but reset tab-specific filters
     const newFilters = {
       ...baseFilters,
       niche: currentFilters.niche || undefined,
       search: undefined
     };
-    
+
     setCurrentFilters(newFilters);
-    
+
     // Apply filters to appropriate hook
     if (isInfluencer && tabId === "your") {
       handleInfluencerCampaignsFilterChange(newFilters);
@@ -284,9 +286,9 @@ const Campaigns = () => {
       search: searchValue || undefined,
       page: 1 // Reset to first page when searching
     };
-    
+
     setCurrentFilters(newFilters);
-    
+
     // Apply to appropriate hook based on active tab
     if (isInfluencer && activeTab === "your") {
       handleInfluencerCampaignsFilterChange(newFilters);
@@ -302,9 +304,9 @@ const Campaigns = () => {
       ...modalFilters,
       page: 1 // Reset to first page when applying filters
     };
-    
+
     setCurrentFilters(newFilters);
-    
+
     // Apply to appropriate hook based on active tab
     if (isInfluencer && activeTab === "your") {
       handleInfluencerCampaignsFilterChange(newFilters);
@@ -317,7 +319,7 @@ const Campaigns = () => {
   useEffect(() => {
     const initialFilters = getBaseFilters(activeTab);
     setCurrentFilters(initialFilters);
-    
+
     // Apply initial filters to appropriate hook
     if (isInfluencer && activeTab === "your") {
       handleInfluencerCampaignsFilterChange(initialFilters);
@@ -338,9 +340,9 @@ const Campaigns = () => {
   };
 
   const handleCampaignClick = (campaign: Campaign) => {
-    const baseUrl = isInfluencer ? '/influencer/campaigns' : 
-                   isBrand ? '/brand/campaigns' : 
-                   '/user/campaigns';
+    const baseUrl = isInfluencer ? '/influencer/campaigns' :
+      isBrand ? '/brand/campaigns' :
+        '/user/campaigns';
     // Store campaign data in sessionStorage and pass ID in query
     sessionStorage.setItem('selectedCampaign', JSON.stringify(campaign));
     router.push(`${baseUrl}?selected=${campaign.id}`);
@@ -351,18 +353,36 @@ const Campaigns = () => {
 
     const cardContent = (
       <div
-        className="bg-white rounded-lg flex box-shadow border flex-col w-full h-auto aspect-[390/280] justify-between cursor-pointer hover:shadow-lg transition-shadow"
+        className="bg-white rounded-lg flex box-shadow border flex-col w-full h-auto aspect-[224/107] justify-between cursor-pointer hover:shadow-lg transition-shadow"
         key={campaign.id}
         onClick={() => handleCampaignClick(campaign)}
       >
         <div className="bg-[#2C3E42] rounded-t-lg text-white font-medium text-2xl">
-          <div className="py-0 px-7 gap-5 flex justify-start items-center relative">
+          <div className="relative py-0 px-7 gap-5 flex justify-start items-center">
             <Image
               src={typeof campaign.banner === 'string' && campaign.banner.startsWith('http') ? campaign.banner : DEFAULT_CAMPAIGN_IMAGE}
-              className="rounded-full border-2 border-white translate-y-5 size-24 object-cover"
+              className="rounded-full border-2 border-white translate-y-5 size-16 object-cover"
               alt={campaign.name}
-              width={100}
-              height={100}
+              width={80}
+              height={80}
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = DEFAULT_CAMPAIGN_IMAGE;
+                (e.target as HTMLImageElement).onerror = null;
+              }}
+            />
+
+            <Image
+              src={
+                userData?.influencer?.profilePicture
+                  ? userData.influencer.profilePicture
+                  : (userData?.brand?.status === "approved" && userData?.brand?.brandLogo)
+                    ? userData.brand.brandLogo
+                    : "/Profile/Profileshow.png"
+              }
+              className="absolute rounded-full border translate-y-10 translate-x-10 size-9 object-cover"
+              alt={campaign.name}
+              width={36}
+              height={36}
               onError={(e) => {
                 (e.target as HTMLImageElement).src = DEFAULT_CAMPAIGN_IMAGE;
                 (e.target as HTMLImageElement).onerror = null;
@@ -377,7 +397,7 @@ const Campaigns = () => {
           <div className="flex justify-center font-medium text-[#2C3E42] max-w-sm py-2 w-full">
           </div>
 
-          <div className="flex flex-wrap gap-2 px-8 py-2">
+          {/* <div className="flex flex-wrap gap-2 px-8 py-2">
             {campaign.niche && (
               <>
                 {campaign.niche.slice(0, 2).map((tag: string, index: number) => (
@@ -401,7 +421,7 @@ const Campaigns = () => {
                 )}
               </>
             )}
-          </div>
+          </div> */}
 
           <div className="flex mx-auto justify-between w-full items-center px-8 border-t border-[#F0F0F5] gap-3 py-4">
             <div className="flex justify-start items-start w-full gap-2">
@@ -429,7 +449,7 @@ const Campaigns = () => {
 
             <div>
               <button
-                className={`text-white px-4 py-2 rounded-md ${status === "Ongoing" ? 'bg-[#279C9C]' :
+                className={`text-white px-4 py-1 ${status === "Ongoing" ? 'bg-[#279C9C]' :
                   status === "Upcoming" ? 'bg-[#AC71F0]' :
                     'bg-gray-500'
                   }`}
@@ -462,8 +482,8 @@ const Campaigns = () => {
         isLoading: isNewCampaignsLoading,
         handlePageChange: handleNewCampaignsPageChange,
         emptyMessage: isInfluencer ? "There are no new campaigns available at the moment." :
-                     isBrand ? "Try adjusting your filters or search criteria" :
-                     "No campaigns found"
+          isBrand ? "Try adjusting your filters or search criteria" :
+            "No campaigns found"
       };
     }
   };
@@ -552,9 +572,8 @@ const Campaigns = () => {
               </div>
               <button
                 onClick={() => setIsFilterModalOpen(true)}
-                className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-sm sm:text-base ${
-                  currentFilters.niche ? 'text-[#F37321] border-[#F37321]' : 'text-gray-700 border-gray-300'
-                } bg-white border rounded-lg hover:bg-gray-50 relative`}
+                className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-sm sm:text-base ${currentFilters.niche ? 'text-[#F37321] border-[#F37321]' : 'text-gray-700 border-gray-300'
+                  } bg-white border rounded-lg hover:bg-gray-50 relative`}
               >
                 {currentFilters.niche && (
                   <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#F37321] rounded-full"></span>
@@ -581,21 +600,24 @@ const Campaigns = () => {
           {isLoading ? (
             <>
               {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white rounded-lg flex box-shadow border flex-col w-full h-auto aspect-[390/280] justify-between">
-                  <div className="bg-gray-200 animate-pulse rounded-t-lg h-24 relative">
-                    <div className="absolute -bottom-12 left-7">
-                      <div className="rounded-full border-2 border-white bg-gray-200 animate-pulse size-24"></div>
+                <div key={i} className="bg-white rounded-lg flex box-shadow border flex-col w-full h-auto aspect-[224/107] justify-between">
+                  <div className="relative bg-gray-200 animate-pulse rounded-t-lg h-16">
+                    <div className="absolute -bottom-8 left-7">
+                      <div className="rounded-full border-2 border-white bg-gray-200 animate-pulse size-16"></div>
+                    </div>
+                    <div className="absolute rounded-full border translate-y-16 translate-x-16 size-9">
+                      <div className="rounded-full border-2 border-white bg-gray-200 animate-pulse size-9"></div>
                     </div>
                   </div>
                   <div className="mt-16">
-                    <div className="flex justify-center font-medium max-w-sm py-2 w-full">
+                    {/* <div className="flex justify-center font-medium max-w-sm py-2 w-full">
                       <div className="h-4 bg-gray-200 animate-pulse rounded w-1/2"></div>
-                    </div>
-                    <div className="flex flex-wrap gap-2 px-8 py-2">
+                    </div> */}
+                    {/* <div className="flex flex-wrap gap-2 px-8 py-2">
                       {[1, 2].map((tag) => (
                         <div key={tag} className="h-6 bg-gray-200 animate-pulse rounded w-20"></div>
                       ))}
-                    </div>
+                    </div> */}
                     <div className="flex mx-auto justify-between w-full items-center px-8 border-t border-[#F0F0F5] gap-3 py-4">
                       <div className="flex justify-start items-start w-full gap-2">
                         <div className="h-5 bg-gray-200 animate-pulse rounded w-32"></div>
@@ -633,7 +655,7 @@ const Campaigns = () => {
             onPageChange={(page) => {
               const newFilters = { ...currentFilters, page };
               setCurrentFilters(newFilters);
-              
+
               if (isInfluencer && activeTab === "your") {
                 handleInfluencerCampaignsPageChange(page);
               } else {
