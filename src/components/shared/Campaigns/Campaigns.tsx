@@ -70,14 +70,16 @@ const CampaignPagination = ({
 const FilterModal = ({
   isOpen,
   onClose,
-  onApply
+  onApply,
+  currentFilters
 }: {
   isOpen: boolean;
   onClose: () => void;
   onApply: (filters: CampaignFilters) => void;
+  currentFilters: CampaignFilters;
 }) => {
   const [filters, setFilters] = useState<CampaignFilters>({
-    niche: ''
+    niche: currentFilters.niche || ''
   });
 
   const nicheOptions: Option[] = [
@@ -94,6 +96,14 @@ const FilterModal = ({
     { value: 'gaming', label: 'Gaming' },
     { value: 'other', label: 'Other' }
   ];
+
+  useEffect(() => {
+    if (isOpen) {
+      setFilters({
+        niche: currentFilters.niche || ''
+      });
+    }
+  }, [isOpen, currentFilters]);
 
   if (!isOpen) return null;
 
@@ -127,7 +137,7 @@ const FilterModal = ({
           <button
             onClick={() => {
               setFilters({ niche: '' });
-              onApply({});
+              onApply({ niche: '' });
               onClose();
             }}
             className="px-4 py-2 text-red-600 border border-red-300 rounded-md hover:bg-red-50"
@@ -162,16 +172,45 @@ const Campaigns = () => {
   const isBrand = pathname.startsWith('/brand');
   const isUser = pathname.startsWith('/user');
 
+  // Compute initial filters before calling the hook
+  const initialTab = isInfluencer ? "your" : isBrand ? "all" : "all";
+  const getBaseFilters = (tabId: string) => {
+    const baseFilters: CampaignFilters = {
+      orderBy: 'startDate',
+      orderDirection: 'DESC',
+      limit: 12,
+      page: 1
+    };
+
+    if (isBrand) {
+      baseFilters.isBrand = 'true';
+      
+      switch(tabId) {
+        case 'ongoing':
+          baseFilters.status = 'ongoing';
+          break;
+        case 'closed':
+          baseFilters.status = 'past';
+          break;
+        // 'all' case - no status filter
+      }
+    } else if (isInfluencer && tabId === "new") {
+      baseFilters.status = 'upcoming';
+    } else if (isUser) {
+      // For users, just show all campaigns with basic sorting
+    }
+
+    return baseFilters;
+  };
+  const initialFilters = getBaseFilters(initialTab);
+
   // State management
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
-  const [currentStatusFilter, setCurrentStatusFilter] = useState<string>("");
   const [currentFilters, setCurrentFilters] = useState<CampaignFilters>({});
 
   // Dynamic tab state based on user role
-  const [activeTab, setActiveTab] = useState<string>(
-    isInfluencer ? "your" : "all"
-  );
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
 
   // Hook calls - always call hooks at the top level
   const {
@@ -180,7 +219,7 @@ const Campaigns = () => {
     isLoading: isNewCampaignsLoading,
     handlePageChange: handleNewCampaignsPageChange,
     handleFilterChange: handleNewCampaignsFilterChange
-  } = useCampaigns();
+  } = useCampaigns(initialFilters);
 
   const {
     campaigns: influencerCampaigns,
@@ -189,13 +228,6 @@ const Campaigns = () => {
     handlePageChange: handleInfluencerCampaignsPageChange,
     handleFilterChange: handleInfluencerCampaignsFilterChange
   } = useInfluencerCampaigns();
-
-  // Conditionally use the results instead of conditionally calling the hook
-  const yourCampaigns = isInfluencer ? influencerCampaigns : [];
-  const yourCampaignsMeta = isInfluencer ? influencerCampaignsMeta : null;
-  const isYourCampaignsLoading = isInfluencer ? isInfluencerCampaignsLoading : false;
-  const handleYourCampaignsPageChange = isInfluencer ? handleInfluencerCampaignsPageChange : () => { };
-  const handleYourCampaignsFilterChange = isInfluencer ? handleInfluencerCampaignsFilterChange : () => { };
 
   // Dynamic tab configuration
   const getTabConfig = () => {
@@ -208,7 +240,11 @@ const Campaigns = () => {
       return [
         { id: "all", label: "All Campaigns" },
         { id: "ongoing", label: "Ongoing Campaigns" },
-        { id: "past", label: "Closed Campaigns" }
+        { id: "closed", label: "Closed Campaigns" }
+      ];
+    } else if (isUser) {
+      return [
+        { id: "all", label: "All Campaigns" }
       ];
     }
     return [];
@@ -216,85 +252,76 @@ const Campaigns = () => {
 
   const handleTabClick = (tabId: string) => {
     setActiveTab(tabId);
-
-    if (isBrand) {
-      // Brand logic - filter campaigns based on status and sort by start date
-      let statusFilter = "";
-      
-      switch(tabId) {
-        case 'ongoing':
-          statusFilter = 'ongoing';
-          break;
-        case 'past':
-          statusFilter = 'past';
-          break;
-        default: // 'all' case
-          statusFilter = '';
-      }
-
-      setCurrentStatusFilter(statusFilter);
-      const newFilters = {
-        ...currentFilters,
-        status: statusFilter || undefined,
-        sort: 'startDate:asc', // Add sorting by start date
-        isBrand: 'true' // Add brand filter as string
-      };
-      setCurrentFilters(newFilters);
-      handleNewCampaignsFilterChange(newFilters);
-    } else if (isInfluencer && tabId === "new") {
-      // For influencers in new campaigns tab, show only ongoing and upcoming campaigns
-      const newFilters = {
-        ...currentFilters,
-        status: 'upcoming',
-        sort: 'startDate:asc'
-      };
-      setCurrentFilters(newFilters);
+    
+    // Reset search and get base filters for this tab
+    setSearchQuery("");
+    const baseFilters = getBaseFilters(tabId);
+    
+    // Preserve modal filters (like niche) but reset tab-specific filters
+    const newFilters = {
+      ...baseFilters,
+      niche: currentFilters.niche || undefined,
+      search: undefined
+    };
+    
+    setCurrentFilters(newFilters);
+    
+    // Apply filters to appropriate hook
+    if (isInfluencer && tabId === "your") {
+      handleInfluencerCampaignsFilterChange(newFilters);
+    } else {
       handleNewCampaignsFilterChange(newFilters);
     }
   };
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+    const searchValue = e.target.value;
+    setSearchQuery(searchValue);
 
-    if (isInfluencer) {
-      // Influencer logic - different hooks for different tabs
-      if (activeTab === "your") {
-        handleYourCampaignsFilterChange({ ...yourCampaignsMeta, search: e.target.value });
-      } else {
-        handleNewCampaignsFilterChange({ ...newCampaignsMeta, search: e.target.value });
-      }
-    } else if (isBrand) {
-      // Brand logic - single hook with preserved filters
-      const newFilters = {
-        ...currentFilters,
-        page: 1,
-        search: e.target.value,
-        sort: 'startDate:asc', // Preserve sorting by start date
-        isBrand: 'true' // Add brand filter
-      };
-      setCurrentFilters(newFilters);
+    // Apply search with current filters
+    const newFilters = {
+      ...currentFilters,
+      search: searchValue || undefined,
+      page: 1 // Reset to first page when searching
+    };
+    
+    setCurrentFilters(newFilters);
+    
+    // Apply to appropriate hook based on active tab
+    if (isInfluencer && activeTab === "your") {
+      handleInfluencerCampaignsFilterChange(newFilters);
+    } else {
       handleNewCampaignsFilterChange(newFilters);
     }
   };
 
-  // Initialize filters when component mounts
+  const handleModalFilterApply = (modalFilters: CampaignFilters) => {
+    // Combine modal filters with current tab filters
+    const newFilters = {
+      ...currentFilters,
+      ...modalFilters,
+      page: 1 // Reset to first page when applying filters
+    };
+    
+    setCurrentFilters(newFilters);
+    
+    // Apply to appropriate hook based on active tab
+    if (isInfluencer && activeTab === "your") {
+      handleInfluencerCampaignsFilterChange(newFilters);
+    } else {
+      handleNewCampaignsFilterChange(newFilters);
+    }
+  };
+
+  // Initialize filters when component mounts or role changes
   useEffect(() => {
-    if (isBrand) {
-      const initialFilters = {
-        ...currentFilters,
-        isBrand: 'true',
-        sort: 'startDate:asc'
-      };
-      setCurrentFilters(initialFilters);
-      handleNewCampaignsFilterChange(initialFilters);
-    } else if (isInfluencer && activeTab === "new") {
-      // Initialize filters for influencer's new campaigns tab
-      const initialFilters = {
-        ...currentFilters,
-        status: 'upcoming',
-        sort: 'startDate:asc'
-      };
-      setCurrentFilters(initialFilters);
+    const initialFilters = getBaseFilters(activeTab);
+    setCurrentFilters(initialFilters);
+    
+    // Apply initial filters to appropriate hook
+    if (isInfluencer && activeTab === "your") {
+      handleInfluencerCampaignsFilterChange(initialFilters);
+    } else {
       handleNewCampaignsFilterChange(initialFilters);
     }
   }, []);
@@ -420,57 +447,50 @@ const Campaigns = () => {
 
   // Get current campaigns and loading state based on active tab and user role
   const getCurrentCampaignsData = () => {
-    if (isInfluencer) {
-      if (activeTab === "your") {
-        return {
-          campaigns: yourCampaigns,
-          meta: yourCampaignsMeta,
-          isLoading: isYourCampaignsLoading,
-          handlePageChange: handleYourCampaignsPageChange,
-          emptyMessage: "You haven't joined any campaigns yet."
-        };
-      } else {
-        // For new campaigns tab, filter out past campaigns and sort by start date
-        const filteredCampaigns = newCampaigns?.filter(campaign => {
-          const now = new Date();
-          const endDate = new Date(campaign.endDate);
-          return endDate >= now;
-        }).sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
-
-        return {
-          campaigns: filteredCampaigns || [],
-          meta: newCampaignsMeta,
-          isLoading: isNewCampaignsLoading,
-          handlePageChange: handleNewCampaignsPageChange,
-          emptyMessage: "There are no new campaigns available at the moment."
-        };
-      }
-    } else if (isBrand) {
-      // For brand, sort campaigns by start date
-      const sortedCampaigns = [...(newCampaigns || [])].sort(
-        (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-      );
-      
+    if (isInfluencer && activeTab === "your") {
       return {
-        campaigns: sortedCampaigns,
+        campaigns: influencerCampaigns,
+        meta: influencerCampaignsMeta,
+        isLoading: isInfluencerCampaignsLoading,
+        handlePageChange: handleInfluencerCampaignsPageChange,
+        emptyMessage: "You haven't joined any campaigns yet."
+      };
+    } else {
+      return {
+        campaigns: newCampaigns || [],
         meta: newCampaignsMeta,
         isLoading: isNewCampaignsLoading,
         handlePageChange: handleNewCampaignsPageChange,
-        emptyMessage: "Try adjusting your filters or search criteria"
+        emptyMessage: isInfluencer ? "There are no new campaigns available at the moment." :
+                     isBrand ? "Try adjusting your filters or search criteria" :
+                     "No campaigns found"
       };
     }
-
-    return {
-      campaigns: [],
-      meta: null,
-      isLoading: false,
-      handlePageChange: () => { },
-      emptyMessage: "No campaigns found"
-    };
   };
 
-  const { campaigns, meta, isLoading, handlePageChange, emptyMessage } = getCurrentCampaignsData();
+  const { campaigns, meta, isLoading, emptyMessage } = getCurrentCampaignsData();
   const tabConfig = getTabConfig();
+
+  // Mobile tab selector component
+  const MobileTabSelector = () => {
+    if (isUser) return null; // Users only have one tab, no need for selector
+
+    return (
+      <div className="sm:hidden mb-4">
+        <select
+          value={activeTab}
+          onChange={(e) => handleTabClick(e.target.value)}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F37321]"
+        >
+          {tabConfig.map((tab) => (
+            <option key={tab.id} value={tab.id}>
+              {tab.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  };
 
   return (
     <div className="w-full max-w-7xl mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
@@ -489,10 +509,13 @@ const Campaigns = () => {
             {!isUser && <MessagesDropdown />}
           </div>
 
+          {/* Mobile Tab Selector */}
+          <MobileTabSelector />
+
           {/* Search and Filter */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            {/* tabs */}
-            <div className="w-full">
+            {/* Desktop tabs */}
+            <div className="w-full hidden sm:block">
               <nav className="-mb-px flex gap-4 sm:gap-6">
                 {tabConfig.map((tab) => (
                   <button
@@ -607,7 +630,16 @@ const Campaigns = () => {
           <CampaignPagination
             currentPage={meta.page}
             totalPages={meta.totalPages}
-            onPageChange={handlePageChange}
+            onPageChange={(page) => {
+              const newFilters = { ...currentFilters, page };
+              setCurrentFilters(newFilters);
+              
+              if (isInfluencer && activeTab === "your") {
+                handleInfluencerCampaignsPageChange(page);
+              } else {
+                handleNewCampaignsPageChange(page);
+              }
+            }}
           />
         )}
       </div>
@@ -616,14 +648,8 @@ const Campaigns = () => {
       <FilterModal
         isOpen={isFilterModalOpen}
         onClose={() => setIsFilterModalOpen(false)}
-        onApply={(filters) => {
-          // If filters is empty (reset case), preserve only the status filter
-          const newFilters = Object.keys(filters).length === 0
-            ? { status: currentStatusFilter || undefined }
-            : { ...filters, status: currentStatusFilter || undefined };
-          setCurrentFilters(newFilters);
-          handleNewCampaignsFilterChange(newFilters);
-        }}
+        onApply={handleModalFilterApply}
+        currentFilters={currentFilters}
       />
     </div>
   );

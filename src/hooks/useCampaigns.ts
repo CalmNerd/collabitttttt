@@ -1,9 +1,9 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { campaignApi } from '@/lib/api/campaigns';
 import { useCampaignStore } from '@/stores/campaignStore';
 import { CampaignFilters } from '@/lib/types/campaign';
 
-export const useCampaigns = () => {
+export const useCampaigns = (initialFilters?: CampaignFilters) => {
   const {
     campaigns,
     counts,
@@ -95,10 +95,15 @@ export const useCampaigns = () => {
     fetchCampaigns({ ...newFilters, page: 1 });
   }, [fetchCampaigns]);
 
-  // Initial fetch
+  // Only run the initial fetch once, with the correct filters
+  const didInitialFetch = useRef(false);
+
   useEffect(() => {
-    fetchCampaigns();
-  }, [fetchCampaigns]);
+    if (!didInitialFetch.current) {
+      fetchCampaigns(initialFilters || { page: 1, limit: 12, orderBy: 'startDate', orderDirection: 'DESC' });
+      didInitialFetch.current = true;
+    }
+  }, [fetchCampaigns, initialFilters]);
 
   return {
     campaigns,

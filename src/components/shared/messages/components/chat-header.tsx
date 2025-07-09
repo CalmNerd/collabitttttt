@@ -12,8 +12,8 @@ interface ChatHeaderProps {
 }
 
 const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: ChatHeaderProps) => {
-  if (!userData || !currentUserId) return null;
   const currentRole = usePathname().split('/')[1];
+  if (!userData || !currentUserId) return null;
 
   // Get the other user (not the current user)
   const otherUser = userData.sender.id === currentUserId ? userData.receiver : userData.sender;

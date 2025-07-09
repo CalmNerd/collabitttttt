@@ -60,7 +60,7 @@ export const useInfluencerCampaigns = () => {
 
   // Initial fetch
   useEffect(() => {
-    fetchCampaigns();
+    fetchCampaigns({ page: 1, limit: 12});
   }, [fetchCampaigns]);
 
   return {
