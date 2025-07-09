@@ -48,7 +48,7 @@ const MarketPlace = () => {
   }));
 
   return (
-    <div className="w-full max-w-7xl relative mx-auto px-3 lg:px-0 pb-10">
+    <div className="w-full max-w-[90rem] relative mx-auto px-3 lg:px-0 pb-10">
       {/* Success Modal */}
       {showSuccessModal && (
         <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/50 bg-opacity-50">
@@ -88,7 +88,7 @@ const MarketPlace = () => {
       )}
 
       {/* Filter Section */}
-      <div className="mt-6 pb-6 sm:px-20 px-4 max-w-7xl w-full mx-auto">
+      <div className="mt-6 pb-6 sm:px-20 px-4 max-w-[90rem] w-full mx-auto">
         <div className="flex justify-between items-center">
           <h3 className="text-lg uppercase font-medium ">
             Showing {influencers.length} Influencers

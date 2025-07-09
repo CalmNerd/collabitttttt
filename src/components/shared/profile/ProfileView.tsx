@@ -32,7 +32,7 @@ interface ProfileViewProps {
 
 const ProfileHeader = () => (
     <div className="absolute top-0 left-0 -z-10 bg-gradient-to-l from-[#F37321] via-[#2B3D41] via-57% to-[#263235] to-80% h-48 sm:h-64 md:h-96 flex justify-start items-start w-full">
-        <div className="max-w-7xl w-full flex justify-center lg:justify-between items-center mx-auto px-4 md:px-0 py-6 sm:py-10">
+        <div className="max-w-[90rem] w-full flex justify-center lg:justify-between items-center mx-auto px-4 md:px-0 py-6 sm:py-10">
             {/* <p className="capitalize font-medium text-black text-3xl md:text-4xl lg:text-5xl">User Profile</p> */}
         </div>
     </div>
@@ -316,7 +316,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
     };
 
     return (
-        <div className="w-full z-10 max-w-7xl h-full mx-auto gap-5 border-[#696979] border bg-white px-4 sm:px-5 mt-24 sm:mt-36 lg:px-10 py-6 sm:py-10 flex flex-col lg:flex-row justify-center lg:justify-start items-center lg:items-start relative">
+        <div className="w-full z-10 max-w-[90rem] h-full mx-auto gap-5 border-[#696979] border bg-white px-4 sm:px-5 mt-24 sm:mt-36 lg:px-10 py-6 sm:py-10 flex flex-col lg:flex-row justify-center lg:justify-start items-center lg:items-start relative">
             {!isInfluencerView && user?.role === 'influencer' && (
                 <EditProfileDialog influencerData={influencerData} onSave={handleProfileUpdate} />
             )}
@@ -452,7 +452,7 @@ interface StatsGridProps {
 }
 
 const StatsGrid: React.FC<StatsGridProps> = ({ channelAnalytics, influencerData }) => (
-    <div className="relative grid grid-cols-2 lg:grid-cols-3 items-center w-full max-w-7xl mx-auto lg:border-[0.5px] border-[#6B6B6B]">
+    <div className="relative grid grid-cols-2 lg:grid-cols-3 items-center w-full max-w-[90rem] mx-auto lg:border-[0.5px] border-[#6B6B6B]">
         <div className="flex flex-col justify-start items-start border border-r-black px-3 sm:px-4 py-2 sm:py-3 md:py-5">
             <p className="text-gray-600  text-xs sm:text-sm md:text-base">Followers</p>
             <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold font-big-shoulder">
@@ -480,7 +480,7 @@ const CollaboratedBrands = ({ collaborations }: { collaborations: Influencer['co
     if (!collaborations || collaborations.length === 0) return null;
 
     return (
-        <div className="w-full max-w-7xl mx-auto mt-8">
+        <div className="w-full max-w-[90rem] mx-auto mt-8">
             <h2 className="text-2xl font-semibold mb-6 font-big-shoulder">Collaborated Brands</h2>
             <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
                 {collaborations.map((brand, index) => (

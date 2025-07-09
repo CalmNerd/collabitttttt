@@ -211,7 +211,7 @@ const CampaignApplicantsPage = () => {
 
     return (
         <div className="min-h-screen bg-white">
-            <div className="bg-white w-full max-w-7xl px-4 border mx-auto flex flex-col">
+            <div className="bg-white w-full max-w-[90rem] px-4 border mx-auto flex flex-col">
                 {/* Header - Card Style */}
                 <div className="flex flex-col items-center border-b border-gray-200 relative flex-shrink-0">
                     <div className="bg-gray-100 min-h-28 w-full p-8 flex flex-col items-center border-b border-gray-200 relative">

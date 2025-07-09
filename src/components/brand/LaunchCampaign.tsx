@@ -512,7 +512,7 @@ export default function LaunchCampaign() {
     }
 
     return (
-        <div className="flex flex-col justify-center max-w-7xl mx-auto w-full items-center gap-5 py-14 px-8">
+        <div className="flex flex-col justify-center max-w-[90rem] mx-auto w-full items-center gap-5 py-14 px-8">
             {/* Back Button */}
             <div className="flex justify-start items-start w-full">
                 <button className="border items-center border-[#2C3E42] px-4 py-2 hover:scale-105 transition-all duration-100 delay-100 ease-linear flex gap-2">
@@ -748,7 +748,7 @@ export default function LaunchCampaign() {
 
                 {/* Influencer Cards */}
                 {formData.influencerCategories.map((influencer, index) => (
-                    <div key={index} className="relative w-full max-w-7xl mx-auto bg-white border border-gray-600">
+                    <div key={index} className="relative w-full max-w-[90rem] mx-auto bg-white border border-gray-600">
                         <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600" />
                         {/* Header */}
                         <div

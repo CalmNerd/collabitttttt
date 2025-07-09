@@ -143,7 +143,7 @@ const AnalyticsDashboard = () => {
     );
 
     return (
-        <div className="bg-white max-w-7xl mx-auto space-y-8">
+        <div className="bg-white max-w-[90rem] mx-auto space-y-8">
             {/* Top Section - Gender and Age */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Audience Gender */}

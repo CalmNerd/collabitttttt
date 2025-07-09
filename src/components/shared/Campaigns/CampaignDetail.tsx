@@ -38,7 +38,7 @@
 //     return (
 //         <div className="fixed top-0 left-0 w-full z-30 h-[calc(100vh-64px)] mt-16 overflow-hidden bg-white">
 //             <div className="h-full overflow-y-auto hide-scrollbar bg-white">
-//                 <div className="bg-white w-full max-w-7xl px-4 border mx-auto flex flex-col">
+//                 <div className="bg-white w-full max-w-[90rem] px-4 border mx-auto flex flex-col">
 //                     {/* Header - Card Style */}
 //                     <div className="flex flex-col items-center border-b border-gray-200 relative flex-shrink-0">
 //                         <div className="bg-gray-100 min-h-28 w-full p-8 flex flex-col items-center border-b border-gray-200 relative">

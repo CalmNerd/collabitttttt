@@ -140,7 +140,7 @@ const Unlocked = () => {
   const isLoading = loading || authLoading;
 
   return (
-    <div className='flex flex-col justify-start w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+    <div className='flex flex-col justify-start w-full max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8'>
       <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-8 mb-6 sm:mb-8'>
         <h1 className='text-3xl sm:text-4xl md:text-5xl font-bold font-big-shoulder uppercase text-[#3A3A47]'>
           Recently Unlocked Influencers

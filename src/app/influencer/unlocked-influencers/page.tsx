@@ -38,7 +38,7 @@ const UnlockedInfluencersPage = () => {
     };
 
     return (
-        <div className='flex flex-col justify-start w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+        <div className='flex flex-col justify-start w-full max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8'>
             <div className='flex items-center gap-4 mb-6 mt-4 sm:mb-8'>
                 <button
                     onClick={handleBack}

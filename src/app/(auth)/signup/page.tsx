@@ -68,7 +68,7 @@ const SignUp = () => {
   // Show loading state until client-side hydration is complete
   if (!isClient) {
     return (
-      <div className="flex max-w-7xl py-10 h-full lg:flex-row flex-col overflow-hidden justify-center mx-auto px-2 items-center w-full">
+      <div className="flex max-w-[90rem] py-10 h-full lg:flex-row flex-col overflow-hidden justify-center mx-auto px-2 items-center w-full">
         <div className="relative">
           <Image 
             src="/signInBackground.webp" 
@@ -109,7 +109,7 @@ const SignUp = () => {
   );
 
   return (
-    <div className="flex max-w-7xl py-10 h-full lg:flex-row flex-col overflow-hidden justify-center mx-auto px-2 items-center w-full">
+    <div className="flex max-w-[90rem] py-10 h-full lg:flex-row flex-col overflow-hidden justify-center mx-auto px-2 items-center w-full">
       <div className="relative">
         <Image 
           src="/signInBackground.webp" 

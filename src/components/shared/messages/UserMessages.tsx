@@ -503,7 +503,7 @@ const UserMessages = () => {
   }
 
   return (
-    <div className="flex flex-col md:flex-row max-h-[calc(100vh-80px)] lg:h-screen h-full max-w-7xl mx-auto w-full">
+    <div className="flex flex-col md:flex-row max-h-[calc(100vh-80px)] lg:h-screen h-full max-w-[90rem] mx-auto w-full">
       {/* Sidebar */}
       <div className={`${showSidebar ? 'flex' : 'hidden'} flex-col h-full md:h-auto md:w-[40%] lg:w-1/3 border-r-4 border-black p-4 md:p-6`}>
         <p className="uppercase text-xl md:text-3xl lg:text-4xl font-bold text-[#2B3D41] font-big-shoulder">

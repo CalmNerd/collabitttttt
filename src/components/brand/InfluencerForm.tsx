@@ -129,7 +129,7 @@
 //     };
 
 //     return (
-//         <div className="relative w-full max-w-7xl mx-auto bg-white rounded-md border-2 border-gray-600">
+//         <div className="relative w-full max-w-[90rem] mx-auto bg-white rounded-md border-2 border-gray-600">
 //             <div className="-z-10 absolute top-2 -left-2 w-full h-full bg-gray-600 rounded-md" />
 
 //             {/* Header */}
