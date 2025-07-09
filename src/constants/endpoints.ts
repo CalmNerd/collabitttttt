@@ -46,6 +46,10 @@ export const API_ENDPOINTS = {
             channel: '/social/youtube/channel',
             auth: '/social/youtube/auth',
             callback: '/social/youtube/callback'
+        },
+        meta: {
+            auth: '/social/meta/auth',
+            callback: '/social/meta/callback'
         }
     },
     upload: '/upload/',

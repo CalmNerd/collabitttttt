@@ -41,16 +41,12 @@ export const useYouTubeAuth = () => {
                 `${API_ENDPOINTS.social.youtube.callback}?code=${code}&state=${state}`
             );
 
-            localStorage.removeItem('youtube_auth_pending');
-
             return {
                 success: response.data.success,
                 message: response.data.message || response.data.error,
                 data: response.data.data
             };
         } catch (error: any) {
-            localStorage.removeItem('youtube_auth_pending');
-            
             if (error.response?.data) {
                 const errorMessage = error.response.data.message || error.response.data.error;
                 
