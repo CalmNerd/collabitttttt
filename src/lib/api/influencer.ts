@@ -6,6 +6,8 @@ export interface UpdateInfluencerDto {
   fullName?: string;
   bio?: string;
   niche?: string[];
+  profilePicture?: string;
+  coverImage?: string;
 }
 
 export const influencerApi = {
