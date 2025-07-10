@@ -353,7 +353,7 @@ const Campaigns = () => {
 
     const cardContent = (
       <div
-        className="bg-white rounded-lg flex box-shadow border flex-col w-full h-auto aspect-[224/107] justify-between cursor-pointer hover:shadow-lg transition-shadow"
+        className="bg-white rounded-lg flex box-shadow border flex-col w-full max-h-[191px] min-h-[191px] h-auto aspect-[224/107] justify-between cursor-pointer hover:shadow-lg transition-shadow"
         key={campaign.id}
         onClick={() => handleCampaignClick(campaign)}
       >
@@ -361,7 +361,7 @@ const Campaigns = () => {
           <div className="relative py-0 px-7 gap-5 flex justify-start items-center">
             <Image
               src={typeof campaign.banner === 'string' && campaign.banner.startsWith('http') ? campaign.banner : DEFAULT_CAMPAIGN_IMAGE}
-              className="rounded-full border-2 border-white translate-y-5 size-16 object-cover"
+              className="rounded-full border-2 border-white translate-y-5 size-20 object-cover"
               alt={campaign.name}
               width={80}
               height={80}
@@ -379,27 +379,27 @@ const Campaigns = () => {
                     ? userData.brand.brandLogo
                     : "/Profile/Profileshow.png"
               }
-              className="absolute rounded-full border translate-y-10 translate-x-10 size-9 object-cover"
+              className="absolute rounded-full border translate-y-10 translate-x-12 size-10 object-cover"
               alt={campaign.name}
-              width={36}
-              height={36}
+              width={40}
+              height={40}
               onError={(e) => {
                 (e.target as HTMLImageElement).src = DEFAULT_CAMPAIGN_IMAGE;
                 (e.target as HTMLImageElement).onerror = null;
               }}
             />
-            <p className="mb-3 text-xs sm:text-base lg:text-lg font-normal tracking-wide capitalize translate-y-6">
-              {campaign.name.length > 16 ? campaign.name.slice(0, 16) + '…' : campaign.name}
+            <p className="mb-3 text-xl font-normal tracking-wide capitalize translate-y-6 line-clamp-1">
+              {campaign.name}
             </p>
-            <p className="absolute translate-y-14 translate-x-20 text-gray-500 text-xs sm:text-base lg:text-lg font-normal tracking-wide capitalize translate-y-8">
-              @Brand
+            <p className="absolute translate-y-[60px] translate-x-[100px] text-gray-500 text-sm sm:text-lg capitalize translate-y-8 max-w-[130px] truncate">
+              @{campaign.user.username}
             </p>
           </div>
         </div>
         
         <div className="">
-          <div className="flex justify-center font-medium text-[#2C3E42] max-w-sm py-2 w-full">
-          </div>
+          {/* <div className="flex justify-center font-medium text-[#2C3E42] max-w-sm py-2 w-full">
+          </div> */}
 
           {/* <div className="flex flex-wrap gap-2 px-8 py-2">
             {campaign.niche && (
@@ -427,8 +427,8 @@ const Campaigns = () => {
             )}
           </div> */}
 
-          <div className="flex mx-auto justify-between w-full items-center px-8 border-t border-[#F0F0F5] gap-3 py-4">
-            <div className="flex justify-start items-start w-full gap-2">
+          <div className="flex mx-auto justify-between w-full items-center px-8 border-t border-[#F0F0F5] gap-1 py-4">
+            <div className="flex justify-start items-start flex-1 min-w-0 gap-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"
@@ -439,14 +439,14 @@ const Campaigns = () => {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="text-gray-600"
+                className="text-gray-600 flex-shrink-0"
               >
                 <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
                 <line x1="16" y1="2" x2="16" y2="6"></line>
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              <p className="text-[#2C3E42]">
+              <p className="text-[#2C3E42] text-base whitespace-nowrap overflow-hidden text-ellipsis min-w-0">
                 {formatDate(campaign.startDate)} - {formatDate(campaign.endDate)}
               </p>
             </div>
@@ -600,7 +600,7 @@ const Campaigns = () => {
         </div>
 
         {/* Campaign Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
           {isLoading ? (
             <>
               {[1, 2, 3].map((i) => (
