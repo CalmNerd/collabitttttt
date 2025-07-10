@@ -52,13 +52,13 @@ export const InfluencerCard = ({ influencer, isLoading }: { influencer: Influenc
     <div className='flex flex-col gap-3 sm:gap-4 justify-center p-3 sm:p-4 items-center border border-black bg-white rounded-lg'>
       <div className='flex justify-between items-center w-full'>
         <div className='flex flex-col justify-start items-start '>
-          <p 
+          <p
             className='font-medium text-base sm:text-lg'
             title={influencer.fullName && influencer.fullName.length > 15 ? influencer.fullName : undefined}
           >
             {influencer.fullName && influencer.fullName.length > 15 ? `${influencer.fullName.slice(0, 15)}...` : influencer.fullName || ''}
           </p>
-          <p 
+          <p
             className='text-sm sm:text-base text-gray-600'
             title={influencer?.user?.username && influencer.user.username.length > 15 ? `@${influencer.user.username}` : undefined}
           >
@@ -75,28 +75,45 @@ export const InfluencerCard = ({ influencer, isLoading }: { influencer: Influenc
         </div>
       </div>
 
-      <Image
-        src={influencer.profilePicture || '/Business/Profile2.png'}
-        alt={influencer?.fullName || 'Influencer'}
-        className='w-24 sm:w-32 h-24 sm:h-32 rounded-full object-cover'
-        width={128}
-        height={128}
-      />
-
+      <Link href={`/${currentRole}/view/${influencer.influencerId}`} target="_self" rel="noopener noreferrer">
+        <Image
+          src={influencer.profilePicture || '/Business/Profile2.png'}
+          alt={influencer?.fullName || 'Influencer'}
+          className='w-24 sm:w-32 h-24 sm:h-32 rounded-full object-cover'
+          width={128}
+          height={128}
+        />
+      </Link>
       <div className='flex flex-wrap justify-center items-center gap-2'>
-        {tags.map((tag, index) => (
-          <button key={index} className=' border border-black px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm font-medium rounded hover:bg-gray-100'>
+        {tags.slice(0, 2).map((tag, index) => (
+          <button key={index} className='border border-black px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm font-medium rounded hover:bg-gray-100'>
             {tag}
           </button>
         ))}
+        {tags.length > 2 && (
+          <div className="relative group">
+            <button
+              className='border border-black px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm font-medium rounded hover:bg-gray-100'
+            >
+              +{tags.length - 2} more
+            </button>
+            <div className="absolute z-10 invisible group-hover:visible bg-white border border-gray-200 rounded-md shadow-lg p-2 mt-1">
+              {tags.slice(2).map((tag, index) => (
+                <div key={index} className="px-2 py-1 text-xs sm:text-sm whitespace-nowrap">
+                  {tag}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className='flex justify-start w-full items-start gap-4 sm:gap-8'>
         <div className='flex flex-col'>
           <p className=' text-sm sm:text-base text-gray-600'>Followers</p>
           <p className='font-semibold text-lg sm:text-xl'>
-            {influencer.followerCount >= 1000 
-              ? `${(influencer.followerCount / 1000).toFixed(1).replace(/\.0$/, '')} K` 
+            {influencer.followerCount >= 1000
+              ? `${(influencer.followerCount / 1000).toFixed(1).replace(/\.0$/, '')} K`
               : influencer.followerCount.toLocaleString()}
           </p>
         </div>
