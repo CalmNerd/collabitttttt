@@ -641,10 +641,10 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                 {isLoading ? (
                     <div className="h-48 sm:h-64 md:h-[380px] aspect-square w-auto bg-gray-200 animate-pulse rounded"></div>
                 ) : (
-                    <div className="relative h-48 sm:h-64 md:h-[380px] aspect-square w-auto">
+                    <div className="relative h-48 sm:h-64 md:h-[380px] aspect-square mx-auto">
                         <Image
                             src={bannerUrl || "/Profile/Profileshow.png"}
-                            className="object-cover h-48 sm:h-64 md:h-[380px] aspect-square w-auto"
+                            className="object-cover h-48 sm:h-64 md:h-[380px] aspect-square w-full"
                             alt="Profile Picture"
                             width={380}
                             height={380}
@@ -654,7 +654,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                         />
                         {!isPurchased && (
                             <div className="absolute inset-0 bg-white bg-opacity-70 backdrop-blur-sm flex flex-col items-center justify-center">
-                                <Image src="/Hidden/hiddenProfile.png" alt="Profile" width={200} height={200} />
+                                <Image src="/Hidden/hiddenProfile.png" alt="Profile" width={200} height={200}  className="h-48 sm:h-64 md:h-[380px] aspect-square w-full"/>
                             </div>
                         )}
                     </div>
@@ -732,6 +732,19 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
                                     <p className="text-gray-700  text-xs sm:text-sm md:text-base">
                                         {!isPurchased ? <Image src="/Hidden/hiddenName.png" alt="Profile" width={224} height={48} /> : (influencerData?.bio || "No bio available")}
                                     </p>
+                                    // <div className="w-full h-full bg-slate-50 rounded-lg flex items-center p-4 sm:p-6 gap-3 sm:gap-4">
+                                    //     <div className="w-10 h-10 bg-yellow-300 rounded-full flex items-center justify-center flex-shrink-0">
+                                    //         <Eye className="w-5 h-5 sm:w-6 sm:h-6" />
+                                    //     </div>
+                                    //     <div className="flex-1 flex gap-2 items-center">
+                                    //         <div className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-700 leading-none mb-1 font-big-shoulder">
+                                    //             {142}
+                                    //         </div>
+                                    //         <div className="text-sm sm:text-base text-gray-500 leading-tight">
+                                    //             People viewed your profile in the last {"1 week"}
+                                    //         </div>
+                                    //     </div>
+                                    // </div>
                                 )}
                             </div>
 
