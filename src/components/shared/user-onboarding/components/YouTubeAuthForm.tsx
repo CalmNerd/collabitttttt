@@ -9,9 +9,10 @@ import { useAuthStore } from '@/stores/authStore';
 interface YouTubeAuthFormProps {
     onRestart: () => void;
     onClose: () => void;
+    onShowDialog?: (isShowing: boolean) => void;
 }
 
-export const YouTubeAuthForm: React.FC<YouTubeAuthFormProps> = ({ onRestart, onClose }) => {
+export const YouTubeAuthForm: React.FC<YouTubeAuthFormProps> = ({ onRestart, onClose, onShowDialog }) => {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [showConfetti, setShowConfetti] = useState(false);
@@ -28,6 +29,11 @@ export const YouTubeAuthForm: React.FC<YouTubeAuthFormProps> = ({ onRestart, onC
     const { completeOnboarding } = useOnboarding();
     const { user } = useAuthStore();
     const role = user?.role;
+
+    // Notify parent about dialog state changes
+    useEffect(() => {
+        onShowDialog?.(showDialog);
+    }, [showDialog, onShowDialog]);
 
     useEffect(() => {
         const processOAuthCallback = async () => {

@@ -5,6 +5,7 @@ import { YouTubeAuthForm } from './components/YouTubeAuthForm';
 import { UserOnboarding } from './components/UserOnboarding';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, X } from 'lucide-react';
+import { useAuthStore } from '@/stores/authStore';
 
 interface UserVerificationModalProps {
     isOpen: boolean;
@@ -15,6 +16,8 @@ type UserType = 'brand' | 'user' | 'influencer' | null;
 
 export const UserVerificationModal: React.FC<UserVerificationModalProps> = ({ isOpen, onClose }) => {
     const searchParams = useSearchParams();
+    const { user } = useAuthStore();
+    const hasCompletedOnboarding = user?.hasCompletedOnboarding;
     const [userType, setUserType] = useState<UserType>(() => {
         // Set initial user type based on URL parameters and localStorage
         if (typeof window !== 'undefined') {
@@ -28,6 +31,7 @@ export const UserVerificationModal: React.FC<UserVerificationModalProps> = ({ is
         return null;
     });
     const [hoverState, setHoverState] = useState<UserType>(null);
+    const [isDialogShowing, setIsDialogShowing] = useState(false);
 
     useEffect(() => {
         // Update user type if we detect YouTube auth parameters
@@ -39,6 +43,12 @@ export const UserVerificationModal: React.FC<UserVerificationModalProps> = ({ is
             setUserType('influencer');
         }
     }, [searchParams]);
+
+    useEffect(() => {
+        if (hasCompletedOnboarding && userType === 'user') {
+            onClose();
+        }
+    }, [hasCompletedOnboarding, userType, onClose]);
 
     if (!isOpen) return null;
 
@@ -68,7 +78,7 @@ export const UserVerificationModal: React.FC<UserVerificationModalProps> = ({ is
         <div className="fixed inset-0 bg-black/50 backdrop-blur-lg bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white p-8 rounded-lg w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto hide-scrollbar relative">
                 {/* Close button - only show on user selection screen */}
-                {!userType && (
+                {(hasCompletedOnboarding && !userType) && (
                     <button
                         onClick={handleClose}
                         className="absolute cursor-pointer top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors duration-200"
@@ -78,7 +88,7 @@ export const UserVerificationModal: React.FC<UserVerificationModalProps> = ({ is
                     </button>
                 )}
 
-                {(userType === 'influencer' || userType === 'brand') && (
+                {(userType === 'influencer' || userType === 'brand') && !isDialogShowing && (
                     <button
                         onClick={handleRestart}
                         className="absolute cursor-pointer flex items-center gap-1 border border-black/40 top-4 left-4 p-1 hover:bg-gray-100 transition-colors duration-200"
@@ -191,7 +201,7 @@ export const UserVerificationModal: React.FC<UserVerificationModalProps> = ({ is
                 ) : userType === 'brand' ? (
                     <BrandVerificationForm onClose={onClose} onRestart={handleRestart} />
                 ) : userType === 'influencer' ? (
-                    <YouTubeAuthForm onClose={onClose} onRestart={handleRestart} />
+                    <YouTubeAuthForm onClose={onClose} onRestart={handleRestart} onShowDialog={setIsDialogShowing} />
                 ) : (
                     <UserOnboarding onClose={onClose} />
                 )}
