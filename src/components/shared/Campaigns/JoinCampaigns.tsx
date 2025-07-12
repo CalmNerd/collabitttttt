@@ -112,8 +112,8 @@ const JoinCampaigns = () => {
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
   const [filters, setFilters] = useState<CampaignFilters>({
-    orderBy: 'startDate',
-    orderDirection: 'DESC',
+    orderBy: 'endDate',
+    orderDirection: 'ASC',
     status: 'ongoing'
   });
 
@@ -392,8 +392,8 @@ const JoinCampaigns = () => {
       filters.isNegotiable !== undefined ||
       filters.niche !== undefined ||
       filters.status !== 'ongoing' ||
-      filters.orderBy !== 'startDate' ||
-      filters.orderDirection !== 'DESC'
+      filters.orderBy !== 'endDate' ||
+      filters.orderDirection !== 'ASC'
     );
   };
 

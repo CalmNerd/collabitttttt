@@ -13,8 +13,8 @@ interface FilterModalProps {
 const defaultFilters: CampaignFilters = {
   page: 1,
   limit: 10,
-  orderBy: 'startDate',
-  orderDirection: 'DESC',
+  orderBy: 'endDate',
+  orderDirection: 'ASC',
   status: 'ongoing'
 };
 

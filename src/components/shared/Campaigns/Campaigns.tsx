@@ -178,8 +178,8 @@ const Campaigns = () => {
   const initialTab = isInfluencer ? "your" : isBrand ? "all" : "all";
   const getBaseFilters = (tabId: string) => {
     const baseFilters: CampaignFilters = {
-      orderBy: 'startDate',
-      orderDirection: 'DESC',
+      orderBy: 'endDate',
+      orderDirection: 'ASC',
       limit: 12,
       page: 1
     };
@@ -604,7 +604,7 @@ const Campaigns = () => {
           {isLoading ? (
             <>
               {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white rounded-lg flex box-shadow border flex-col w-full h-auto aspect-[224/107] justify-between">
+                <div key={i} className="bg-white rounded-lg flex box-shadow border flex-col w-full max-h-[191px] min-h-[191px] h-auto aspect-[224/107] justify-between">
                   <div className="relative bg-gray-200 animate-pulse rounded-t-lg h-16">
                     <div className="absolute -bottom-8 left-7">
                       <div className="rounded-full border-2 border-white bg-gray-200 animate-pulse size-16"></div>
