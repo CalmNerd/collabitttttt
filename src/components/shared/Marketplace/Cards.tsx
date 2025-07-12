@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Influencer } from "@/types/influencer";
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
-import { Check, Lock } from "lucide-react";
+import { Check, Heart, Lock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatFollowerCount } from "@/lib/utils";
 
@@ -154,20 +154,23 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove }) => {
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
           ) : (
-            <svg
-              width="20"
-              height="18"
-              viewBox="0 0 20 18"
-              fill={isInWishlist ? "#F37321" : "none"}
-              xmlns="http://www.w3.org/2000/svg"
-              className="transition-all duration-300"
-            >
-              <path
-                d="M17 11C18.49 9.54 20 7.79 20 5.5C20 4.04131 19.4205 2.64236 18.3891 1.61091C17.3576 0.579463 15.9587 0 14.5 0C12.74 0 11.5 0.5 10 2C8.5 0.5 7.26 0 5.5 0C4.04131 0 2.64236 0.579463 1.61091 1.61091C0.579463 2.64236 0 4.04131 0 5.5C0 7.8 1.5 9.55 3 11L10 18L17 11Z"
-                fill={isInWishlist ? "#F37321" : "none"}
-                stroke={isInWishlist ? "none" : "#F37321"}
-              />
-            </svg>
+            // <svg
+            //   width="20"
+            //   height="18"
+            //   viewBox="0 0 20 18"
+            //   fill={isInWishlist ? "#F37321" : "none"}
+            //   xmlns="http://www.w3.org/2000/svg"
+            //   className="transition-all duration-300"
+            // >
+            //   <path
+            //     d="M17 11C18.49 9.54 20 7.79 20 5.5C20 4.04131 19.4205 2.64236 18.3891 1.61091C17.3576 0.579463 15.9587 0 14.5 0C12.74 0 11.5 0.5 10 2C8.5 0.5 7.26 0 5.5 0C4.04131 0 2.64236 0.579463 1.61091 1.61091C0.579463 2.64236 0 4.04131 0 5.5C0 7.8 1.5 9.55 3 11L10 18L17 11Z"
+            //     fill={isInWishlist ? "#F37321" : "none"}
+            //     stroke={isInWishlist ? "none" : "#F37321"}
+            //   />
+            // </svg>
+            <Heart
+              className={`w-5 h-5 text-[#F37321] ${isInWishlist ? "fill-[#F37321]" : "fill-none"}`}
+            />
           )}
         </motion.button>
       </div>
