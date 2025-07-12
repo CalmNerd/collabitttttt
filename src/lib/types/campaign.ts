@@ -76,6 +76,7 @@ export interface CampaignFilters {
   maxPrice?: number;
   collaborationType?: 'paid' | 'barter' | 'both';
   id?: string;
+  hasApplied?: boolean;
 }
 
 export interface CampaignRequirements {

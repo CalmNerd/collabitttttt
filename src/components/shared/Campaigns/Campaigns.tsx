@@ -175,7 +175,7 @@ const Campaigns = () => {
   const { userData } = useUser();
 
   // Compute initial filters before calling the hook
-  const initialTab = isInfluencer ? "your" : isBrand ? "all" : "all";
+  const initialTab = isInfluencer ? "applied" : isBrand ? "all" : "all";
   const getBaseFilters = (tabId: string) => {
     const baseFilters: CampaignFilters = {
       orderBy: 'endDate',
@@ -196,8 +196,16 @@ const Campaigns = () => {
           break;
         // 'all' case - no status filter
       }
-    } else if (isInfluencer && tabId === "new") {
-      baseFilters.status = 'upcoming';
+    } else if (isInfluencer) {
+      switch (tabId) {
+        case 'applied':
+          baseFilters.hasApplied = true;
+          break;
+        case 'new':
+          baseFilters.status = 'upcoming';
+          break;
+        // 'your' case - handled by influencer campaigns hook
+      }
     } else if (isUser) {
       // For users, just show all campaigns with basic sorting
     }
@@ -235,6 +243,7 @@ const Campaigns = () => {
   const getTabConfig = () => {
     if (isInfluencer) {
       return [
+        { id: "applied", label: "Applied Campaigns" },
         { id: "your", label: "Your Campaigns" },
         { id: "new", label: "New Campaigns" }
       ];
@@ -485,7 +494,8 @@ const Campaigns = () => {
         meta: newCampaignsMeta,
         isLoading: isNewCampaignsLoading,
         handlePageChange: handleNewCampaignsPageChange,
-        emptyMessage: isInfluencer ? "There are no new campaigns available at the moment." :
+        emptyMessage: isInfluencer && activeTab === "applied" ? "You haven't applied to any campaigns yet." :
+          isInfluencer ? "There are no new campaigns available at the moment." :
           isBrand ? "Try adjusting your filters or search criteria" :
             "No campaigns found"
       };

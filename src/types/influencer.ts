@@ -67,6 +67,7 @@ export interface InfluencerFilters {
   limit?: number;
   search?: string;
   collaborationType?: string;
+  isAddedToCart?: boolean;
 }
 
 export interface Cart {

@@ -41,7 +41,7 @@ const Carousel = () => {
     const loadInfluencers = async () => {
       // If user has niches, use them as filters
       if (userNiche && userNiche.length > 0) {
-        await fetchInfluencers({ niche: userNiche.join(',') }); // Convert array to comma-separated string
+        await fetchInfluencers({ niche: userNiche.join(','), isAddedToCart: true }); // Convert array to comma-separated string
       } else {
         // If no niches, fetch without filters
         await fetchInfluencers();

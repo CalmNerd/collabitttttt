@@ -20,6 +20,7 @@ export const campaignApi = {
       if (filters.minPrice !== undefined) queryParams.append('minPrice', filters.minPrice.toString());
       if (filters.maxPrice !== undefined) queryParams.append('maxPrice', filters.maxPrice.toString());
       if (filters.collaborationType) queryParams.append('collaborationType', filters.collaborationType);
+      if (filters.hasApplied !== undefined) queryParams.append('hasApplied', filters.hasApplied.toString());
     }
 
     const url = `${API_ENDPOINTS.campaigns.list}?${queryParams.toString()}`;
