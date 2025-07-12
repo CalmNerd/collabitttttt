@@ -2,11 +2,12 @@ import React from 'react';
 import Image from 'next/image';
 import { useAuthStore } from '@/stores/authStore';
 import { usePathname } from 'next/navigation';
+import { useUserStore } from '@/stores/userStore';
 
 const Hero = () => {
   const { user } = useAuthStore()
-  const pathname = usePathname();
-  const currentRole = pathname.split('/')[1];
+  const {userData} = useUserStore()
+  const currentRole = usePathname().split('/')[1];
 
   const isNewUser = () => {
     if (!user?.createdAt) return false;
@@ -26,14 +27,11 @@ const Hero = () => {
       ) : (
         <>
           <Image
-            src={'/Business/Profile.png'}
+            src={userData?.influencer?.profilePicture || userData?.brand?.brandLogo || '/Business/Profile.png'}
             alt="Profile"
             className="rounded-full w-16 h-16"
             width={64}
             height={64}
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = '/Business/Profile.png';
-            }}
           />
           <p className='uppercase sm:text-2xl text-3xl font-big-shoulder lg:text-7xl font-bold text-[#2B3D41]'>
             {isNewUser() ? 'Welcome' : 'Welcome Back'}, {user.username?.length > 15 ? `${user.username.slice(0, 15)}...` : user.username}
