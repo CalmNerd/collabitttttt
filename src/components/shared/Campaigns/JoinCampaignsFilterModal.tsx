@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import MultipleSelector, { Option } from '@/components/ui/multiselect';
 import { CampaignFilters } from '@/lib/types/campaign';
+import { usePathname } from 'next/navigation';
 
 interface FilterModalProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ const defaultFilters: CampaignFilters = {
 const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFilters }: FilterModalProps) => {
   const [localFilters, setLocalFilters] = useState<CampaignFilters>(currentFilters);
   const [priceError, setPriceError] = useState<string>('');
+  const isBrand = usePathname().startsWith('/brand');
 
   // Update local filters when currentFilters change
   useEffect(() => {
@@ -138,6 +140,21 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
         </div>
 
         <div className="space-y-6">
+          {/* Brand Filter Switch - Only visible for brand users */}
+          {isBrand && (
+            <div className="flex items-center justify-between py-2 border-b">
+              <label className="text-sm font-medium text-gray-700">Show Only My Campaigns</label>
+              <button
+                onClick={() => setLocalFilters(prev => ({ ...prev, isBrand: prev.isBrand === 'true' ? undefined : 'true' }))}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${localFilters.isBrand === 'true' ? 'bg-[#279C9C]' : 'bg-gray-200'}`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${localFilters.isBrand === 'true' ? 'translate-x-6' : 'translate-x-1'}`}
+                />
+              </button>
+            </div>
+          )}
+
           {/* Collaboration Type */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Collaboration Type</label>
@@ -259,7 +276,16 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
 
         <div className="flex justify-between mt-8">
           <button
-            onClick={handleReset}
+            onClick={() => {
+              const resetFilters = { ...defaultFilters };
+              // Preserve isBrand filter for brand users when resetting
+              if (isBrand && localFilters.isBrand === 'true') {
+                resetFilters.isBrand = 'true';
+              }
+              setLocalFilters(resetFilters);
+              onReset();
+              onClose();
+            }}
             className="px-4 py-2 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50"
           >
             Reset Filters

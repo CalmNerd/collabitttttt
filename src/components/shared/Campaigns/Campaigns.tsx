@@ -79,8 +79,11 @@ const FilterModal = ({
   onApply: (filters: CampaignFilters) => void;
   currentFilters: CampaignFilters;
 }) => {
+  const isBrand = usePathname().startsWith('/brand');
+
   const [filters, setFilters] = useState<CampaignFilters>({
-    niche: currentFilters.niche || ''
+    niche: currentFilters.niche || '',
+    isBrand: currentFilters.isBrand
   });
 
   const nicheOptions: Option[] = [
@@ -101,7 +104,8 @@ const FilterModal = ({
   useEffect(() => {
     if (isOpen) {
       setFilters({
-        niche: currentFilters.niche || ''
+        niche: currentFilters.niche || '',
+        isBrand: currentFilters.isBrand
       });
     }
   }, [isOpen, currentFilters]);
@@ -122,6 +126,22 @@ const FilterModal = ({
         </div>
 
         <div className="space-y-4">
+          {isBrand && (
+            <div className="flex items-center justify-between py-2 border-b">
+              <label className="text-sm font-medium text-gray-700">Show Only My Campaigns</label>
+              <button
+                onClick={() => setFilters(prev => ({ ...prev, isBrand: prev.isBrand === 'true' ? undefined : 'true' }))}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${filters.isBrand === 'true' ? 'bg-[#F37321]' : 'bg-gray-200'
+                  }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${filters.isBrand === 'true' ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                />
+              </button>
+            </div>
+          )}
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Niche</label>
             <MultipleSelector
@@ -137,8 +157,9 @@ const FilterModal = ({
         <div className="flex justify-end gap-4 mt-6">
           <button
             onClick={() => {
-              setFilters({ niche: '' });
-              onApply({ niche: '' });
+              const resetFilters = { niche: '', isBrand: isBrand ? undefined : filters.isBrand };
+              setFilters(resetFilters);
+              onApply(resetFilters);
               onClose();
             }}
             className="px-4 py-2 text-red-600 border border-red-300 rounded-md hover:bg-red-50"
@@ -176,7 +197,7 @@ const Campaigns = () => {
 
   // Compute initial filters before calling the hook
   const initialTab = isInfluencer ? "applied" : isBrand ? "all" : "all";
-  const getBaseFilters = (tabId: string) => {
+  const getBaseFilters = (tabId: string, filters?: CampaignFilters) => {
     const baseFilters: CampaignFilters = {
       orderBy: 'endDate',
       orderDirection: 'ASC',
@@ -184,9 +205,11 @@ const Campaigns = () => {
       page: 1
     };
 
-    if (isBrand) {
+    if (isBrand && filters?.isBrand === 'true') {
       baseFilters.isBrand = 'true';
+    }
 
+    if (isBrand) {
       switch (tabId) {
         case 'ongoing':
           baseFilters.status = 'ongoing';
@@ -266,7 +289,7 @@ const Campaigns = () => {
 
     // Reset search and get base filters for this tab
     setSearchQuery("");
-    const baseFilters = getBaseFilters(tabId);
+    const baseFilters = getBaseFilters(tabId, currentFilters);
 
     // Preserve modal filters (like niche) but reset tab-specific filters
     const newFilters = {
@@ -326,7 +349,7 @@ const Campaigns = () => {
 
   // Initialize filters when component mounts or role changes
   useEffect(() => {
-    const initialFilters = getBaseFilters(activeTab);
+    const initialFilters = getBaseFilters(activeTab, currentFilters);
     setCurrentFilters(initialFilters);
 
     // Apply initial filters to appropriate hook
@@ -405,7 +428,7 @@ const Campaigns = () => {
             </p>
           </div>
         </div>
-        
+
         <div className="">
           {/* <div className="flex justify-center font-medium text-[#2C3E42] max-w-sm py-2 w-full">
           </div> */}
@@ -496,8 +519,8 @@ const Campaigns = () => {
         handlePageChange: handleNewCampaignsPageChange,
         emptyMessage: isInfluencer && activeTab === "applied" ? "You haven't applied to any campaigns yet." :
           isInfluencer ? "There are no new campaigns available at the moment." :
-          isBrand ? "Try adjusting your filters or search criteria" :
-            "No campaigns found"
+            isBrand ? "Try adjusting your filters or search criteria" :
+              "No campaigns found"
       };
     }
   };
@@ -586,10 +609,10 @@ const Campaigns = () => {
               </div>
               <button
                 onClick={() => setIsFilterModalOpen(true)}
-                className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-sm sm:text-base ${currentFilters.niche ? 'text-[#F37321] border-[#F37321]' : 'text-gray-700 border-gray-300'
+                className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-sm sm:text-base ${currentFilters.niche || currentFilters.isBrand === 'true' ? 'text-[#F37321] border-[#F37321]' : 'text-gray-700 border-gray-300'
                   } bg-white border rounded-lg hover:bg-gray-50 relative`}
               >
-                {currentFilters.niche && (
+                {(currentFilters.niche || currentFilters.isBrand === 'true') && (
                   <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#F37321] rounded-full"></span>
                 )}
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
