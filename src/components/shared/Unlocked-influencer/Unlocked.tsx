@@ -56,7 +56,7 @@ export const InfluencerCard = ({ influencer, isLoading }: { influencer: Influenc
             className='font-medium text-base sm:text-lg'
             title={influencer.fullName && influencer.fullName.length > 15 ? influencer.fullName : undefined}
           >
-            {influencer.fullName && influencer.fullName.length > 15 ? `${influencer.fullName.slice(0, 15)}...` : influencer.fullName || ''}
+            {influencer.fullName && influencer.fullName.length > 15 ? `${influencer.fullName.slice(0, 15)}...` : influencer.fullName || 'Unknown'}
           </p>
           <p
             className='text-sm sm:text-base text-gray-600'

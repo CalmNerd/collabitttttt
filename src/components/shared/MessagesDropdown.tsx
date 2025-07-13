@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { formatDistanceToNow } from 'date-fns';
 import { chatApi } from '@/lib/api/chat';
 import { Skeleton } from '@/components/ui/skeleton';
+import Image from 'next/image';
 
 const MessagesDropdown = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -231,7 +232,7 @@ const MessagesDropdown = () => {
                                 ) : filteredRooms.length === 0 ? (
                                     <div className="p-4 text-center text-gray-500">No messages found</div>
                                 ) : (
-                                    filteredRooms.slice(0, 5).map((room: any, index: number) => {
+                                    filteredRooms.slice(0, 4).map((room: any, index: number) => {
                                         const otherUser = getOtherUser(room);
                                         if (!otherUser) return null;
 
@@ -307,7 +308,29 @@ const MessagesDropdown = () => {
                             </div>
 
                             {/* Footer */}
-                            <div className="bg-white flex items-center justify-between">
+                            <div className="bg-white flex items-center justify-between gap-2">
+                                <div className='w-full relative flex items-center justify-start px-2'>
+                                    <div className='relative flex items-center'>
+                                        {filteredRooms.slice(4, 7).map((room: any, index: number) => {
+                                            const otherUser = getOtherUser(room);
+                                            return (
+                                                <Image 
+                                                    key={room.id}
+                                                    src={otherUser?.influencer?.profilePicture || otherUser?.brand?.profilePicture || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"} 
+                                                    alt="Profile" 
+                                                    width={40} 
+                                                    height={40} 
+                                                    className={`h-10 w-10 rounded-full ${index > 0 ? `absolute -right-${index * 7}` : ''}`}
+                                                />
+                                            );
+                                        })}
+                                        {filteredRooms.length > 7 && (
+                                            <div className='text-sm h-10 w-10 rounded-full shrink-0 bg-orange-500 text-white flex items-center justify-center absolute -right-21'>
+                                                +{filteredRooms.length - 7}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
                                 <Link href={`/${currentRole}/messages`} className="w-full p-4 text-center cursor-pointer text-orange-500 text-sm font-normal hover:text-orange-600 transition-colors">
                                     View All
                                 </Link>
