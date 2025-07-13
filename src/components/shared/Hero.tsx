@@ -18,7 +18,7 @@ const Hero = () => {
   };
 
   return (
-    <div className={`flex w-full ${currentRole !== "brand" ? "justify-start" : "justify-center"} items-center gap-4`}>
+    <div className={`flex w-full ${currentRole !== "brand" ? "justify-start" : "justify-center"} items-center px-4 sm:px-6 lg:px-8 gap-4`}>
       {!user ? (
         <div className="animate-pulse flex items-center gap-4">
           <div className="rounded-full bg-gray-200 h-16 w-16"></div>
@@ -29,7 +29,7 @@ const Hero = () => {
           <Image
             src={userData?.influencer?.profilePicture || userData?.brand?.brandLogo || '/Business/Profile.png'}
             alt="Profile"
-            className="rounded-full w-16 h-16"
+            className="rounded-full w-16 h-16 shrink-0"
             width={64}
             height={64}
           />
