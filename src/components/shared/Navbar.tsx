@@ -2,30 +2,24 @@
 import { CircleUser, LogOut } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/useAuth";
+import { useLogout } from "@/hooks/useLogout";
 import { useCartWishlistStore } from "@/stores/cartWishlistStore";
 import { formatItemCount } from "@/lib/utils";
-import { useUserStore } from "@/stores/userStore";
-import { useCampaignStore } from "@/stores/campaignStore";
 
 const Navbar = () => {
-  const { logout } = useAuth()
-  const { reset } = useUserStore();
+  const { logout } = useLogout();
   const pathname = usePathname();
+  const router = useRouter();
   const currentRole = pathname.split('/')[1]; // first segment of the path
   const { cartCount, wishlistCount } = useCartWishlistStore();
-  const { reset: resetCampaigns } = useCampaignStore();
 
   // Check if we're on a role-based route
   const isRoleBasedRoute = ['influencer', 'user', 'brand'].includes(currentRole);
 
   // State to manage the navbar's visibility
   const [nav, setNav] = useState(false);
-
-  const router = useRouter();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   // Toggle function to handle the navbar's display
@@ -41,11 +35,7 @@ const Navbar = () => {
   // Add function to confirm logout
   const confirmLogout = () => {
     logout();
-    reset();
-    resetCampaigns();
     setShowLogoutModal(false);
-    router.push('/login');
-    window.location.reload();
   };
 
   const navItems = [
@@ -143,7 +133,7 @@ const Navbar = () => {
               </div>
 
               {/* Mobile menu button */}
-              <div className="md:hidden">
+              <div className="lg:hidden">
                 <button
                   onClick={handleNav}
                   aria-expanded={nav}

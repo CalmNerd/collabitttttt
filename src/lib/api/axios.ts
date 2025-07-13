@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useAuthStore } from '@/stores/authStore';
+import { performLogout } from '@/lib/utils/logout';
 
 const api = axios.create({
     baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api',
@@ -28,10 +29,7 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            useAuthStore.getState().logout();
-            if (typeof window !== 'undefined') {
-                window.location.href = '/login';
-            }
+            performLogout();
         }
         return Promise.reject(error);
     }
