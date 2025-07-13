@@ -44,6 +44,8 @@ export const useCart = () => {
       const errorMessage = err instanceof Error ? err.message : 'Failed to add to cart';
       setError(errorMessage);
       toast.error(errorMessage);
+      // Re-throw the error so calling components can handle it
+      throw err;
     } finally {
       setLoading(prev => ({ ...prev, [influencerId]: false }));
     }
@@ -60,6 +62,8 @@ export const useCart = () => {
       const errorMessage = err instanceof Error ? err.message : 'Failed to remove from cart';
       setError(errorMessage);
       toast.error(errorMessage);
+      // Re-throw the error so calling components can handle it
+      throw err;
     } finally {
       setLoading(prev => ({ ...prev, [influencerId]: false }));
     }

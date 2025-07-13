@@ -69,9 +69,10 @@ const CardSkeleton: FC = () => {
 interface Props {
   influencer: Influencer & { matchScore?: number };
   onWishlistRemove?: () => void; // Callback for wishlist page to remove item from list
+  onCartSuccess?: () => void; // Callback when item is successfully added to cart
 }
 
-const Cards: FC<Props> = ({ influencer, onWishlistRemove }) => {
+const Cards: FC<Props> = ({ influencer, onWishlistRemove, onCartSuccess }) => {
   const pathname = usePathname();
   const currentRole = pathname.split('/')[1];
   const isWishlistPage = pathname.includes('/wishlist');
@@ -91,14 +92,34 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove }) => {
     try {
       setCartLoading(true);
       if (isInCart) {
+        console.log('Attempting to remove from cart:', influencer.influencerId);
         await removeFromCart(influencer.influencerId);
+        console.log('Successfully removed from cart:', influencer.influencerId);
         setIsInCart(false);
       } else {
+        console.log('Attempting to add to cart:', influencer.influencerId);
+        // Attempt to add to cart
         await addToCart(influencer.influencerId);
+        console.log('Successfully added to cart:', influencer.influencerId);
+        
+        // Only update state and trigger animation if the API call was successful
         setIsInCart(true);
+        
+        // Call the success callback only after confirmed successful addition
+        if (onCartSuccess) {
+          console.log('Triggering success callback for:', influencer.influencerId);
+          onCartSuccess();
+        }
       }
     } catch (error) {
-      console.error('Error updating cart:', error);
+      // If there's an error, don't trigger the animation
+      console.error('Cart operation failed for influencer:', influencer.influencerId, error);
+      
+      // Reset state on error
+      setIsInCart(influencer.isAddedToCart);
+      
+      // Don't call onCartSuccess - no animation will trigger
+      console.log('Cart operation failed - NO animation will be triggered');
     } finally {
       setCartLoading(false);
     }

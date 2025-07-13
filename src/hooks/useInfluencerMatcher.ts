@@ -1,6 +1,6 @@
 import { useUserStore } from '@/stores/userStore';
 import { useUser } from '@/hooks/useUser';
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 
 const calculateMatchPercentage = (userNiche: string[] | undefined, campaignNiche: string[]): number => {
   // Early return if either niche is invalid
@@ -51,9 +51,9 @@ export const useInfluencerMatcher = () => {
     }
   }, [userData, fetchUserData]);
 
-  const calculateProfileMatch = (campaignNiche: string[]) => {
+  const calculateProfileMatch = useCallback((campaignNiche: string[]) => {
     return calculateMatchPercentage(userData?.influencer?.niche, campaignNiche);
-  };
+  }, [userData?.influencer?.niche]);
 
   return {
     calculateProfileMatch,
