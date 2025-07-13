@@ -108,13 +108,6 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
     setLocalFilters({ ...localFilters, isNegotiable: value });
   };
 
-  const handleReset = () => {
-    setLocalFilters(defaultFilters);
-    setPriceError('');
-    onReset();
-    onClose();
-  };
-
   const handleApply = () => {
     // Don't apply if there are validation errors
     if (priceError) {
@@ -285,6 +278,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
               setLocalFilters(resetFilters);
               onReset();
               onClose();
+              setPriceError('');
             }}
             className="px-4 py-2 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50"
           >

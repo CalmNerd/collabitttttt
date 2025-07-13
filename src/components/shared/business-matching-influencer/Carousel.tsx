@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useInfluencerStore } from "@/stores/influencer";
 import { useInfluencerMatcher } from "@/hooks/useInfluencerMatcher";
 import { Influencer } from "@/types/influencer";
