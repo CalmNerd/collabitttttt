@@ -16,6 +16,7 @@ interface CampaignState {
   setError: (error: string | null) => void;
   setFilters: (filters: CampaignFilters) => void;
   setSelectedCampaign: (campaign: Campaign | null) => void;
+  updateCampaignApplication: (campaignId: number, hasApplied: boolean) => void;
   reset: () => void;
 }
 
@@ -42,5 +43,13 @@ export const useCampaignStore = create<CampaignState>((set) => ({
   setError: (error) => set({ error }),
   setFilters: (filters) => set({ filters }),
   setSelectedCampaign: (campaign) => set({ selectedCampaign: campaign }),
+  updateCampaignApplication: (campaignId, hasApplied) => set((state) => ({
+    campaigns: state.campaigns.map(campaign =>
+      campaign.id === campaignId ? { ...campaign, hasApplied } : campaign
+    ),
+    selectedCampaign: state.selectedCampaign?.id === campaignId 
+      ? { ...state.selectedCampaign, hasApplied }
+      : state.selectedCampaign,
+  })),
   reset: () => set(initialState),
 })); 

@@ -17,6 +17,7 @@ export const useCampaigns = (initialFilters?: CampaignFilters) => {
     setLoading,
     setError,
     setFilters,
+    updateCampaignApplication,
     reset
   } = useCampaignStore();
 
@@ -116,6 +117,7 @@ export const useCampaigns = (initialFilters?: CampaignFilters) => {
     loadMoreCampaigns,
     handlePageChange,
     handleFilterChange,
+    updateCampaignApplication,
     reset
   };
 };

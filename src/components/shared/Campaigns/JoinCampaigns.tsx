@@ -123,7 +123,8 @@ const JoinCampaigns = () => {
     isLoading: campaignsLoading,
     error: campaignsError,
     loadMoreCampaigns,
-    handleFilterChange
+    handleFilterChange,
+    updateCampaignApplication
   } = useCampaigns();
   const { calculateProfileMatch, userData } = useInfluencerMatcher();
   const pathname = usePathname();
@@ -262,6 +263,10 @@ const JoinCampaigns = () => {
 
   const handleApplicationSuccess = () => {
     if (selectedCampaign) {
+      // Update apply status in the global store
+      updateCampaignApplication(selectedCampaign.id, true);
+      
+      // Also update the local selectedCampaign
       const updatedSelectedCampaign = { ...selectedCampaign, hasApplied: true };
       setSelectedCampaign(updatedSelectedCampaign);
     }
