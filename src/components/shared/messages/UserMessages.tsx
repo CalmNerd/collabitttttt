@@ -17,6 +17,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { useChat } from '@/hooks/useChat';
 import CategoryFilter from "./components/category-filter";
 import SearchInput from "./components/search-input";
+import { User } from "@/lib/types/auth";
 
 interface Profile {
   id: number;
@@ -25,6 +26,7 @@ interface Profile {
   time: number;
   imageSource: string;
   influencerId?: number;
+  user?: User;
   bio?: string | null;
   followerCount?: number;
   category?: string;
@@ -72,7 +74,7 @@ function createMockChatRoomFromProfile(profile: Profile, currentUser: any): any 
     },
     receiver: {
       id: profile.id,
-      username: profile.name,
+      username: profile.user?.username,
       email: '',
       role: 'influencer',
       createdAt: '',
@@ -234,6 +236,7 @@ const UserMessages = () => {
             bio: influencer.bio || undefined,
             followerCount: influencer.followerCount ?? 0,
             category: influencer.category || undefined,
+            user: influencer.user,
           }));
           setUnlockedInfluencers(transformedProfiles);
         }

@@ -374,8 +374,8 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
                   <div
                     className={`${
                       isSentByMe
-                        ? "bg-[#FFECCE] text-right rounded-tl-lg rounded-tr-none rounded-bl-lg rounded-br-none"
-                        : "bg-[#B9F5F5] text-left rounded-tl-none rounded-tr-lg rounded-bl-none rounded-br-lg"
+                        ? "bg-[#FFECCE] text-right border-black border-l-2 border-b-2"
+                        : "bg-[#B9F5F5] text-left border-black border-l-2 border-b-2"
                     } px-4 py-3 text-gray-800 max-w-[80%] md:max-w-[70%] break-words shadow-sm`}
                   >
                     {msg.content}

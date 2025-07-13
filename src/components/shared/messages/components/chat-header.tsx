@@ -31,7 +31,7 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
 
   return (
     <div className="w-full flex font-big-shoulder">
-      <div className="flex gap-3 md:gap-5 p-3 md:p-6 w-full border-b-2 border-gray-500">
+      <div className="flex mx-2 gap-3 md:gap-5 p-3 md:p-6 w-full border-b border-gray-300">
         {/* Mobile Back Button */}
         {toggleSidebar && !showSidebar && (
           <button
@@ -62,17 +62,17 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
           {otherUser.influencer && (
             <>
               <p className="hidden md:block font-light text-sm text-gray-600 truncate max-w-[300px]">
-                {otherUser.influencer.bio}
+                {/* {otherUser.influencer.bio} */} {otherUser.username}
               </p>
-              <p className="hidden md:block text-xs text-gray-500">
+              {/* <p className="hidden md:block text-xs text-gray-500">
                 {otherUser.influencer.followerCount?.toLocaleString()} followers
-              </p>
+              </p> */}
             </>
           )}
           {otherUser.brand && (
             <>
               <p className="hidden md:block font-light text-sm text-gray-600 truncate max-w-[300px]">
-                {otherUser.brand.bio}
+                {/* {otherUser.brand.bio} */} {otherUser.username}
               </p>
             </>
           )}
