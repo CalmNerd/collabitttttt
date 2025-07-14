@@ -117,3 +117,25 @@ export interface CampaignApplicantsResponse {
     meta: PaginationMeta;
   };
 }
+
+export interface AppliedCampaign {
+  id: number;
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+  resumeLink: string | null;
+  portfolioLink: string | null;
+  createdAt: string;
+  updatedAt: string;
+  campaign: Campaign;
+  category: InfluencerCategory;
+  influencer: User;
+}
+
+export interface AppliedCampaignsResponse {
+  message: string;
+  error: string;
+  success: boolean;
+  data: {
+    data: AppliedCampaign[];
+    meta: PaginationMeta;
+  };
+}

@@ -17,6 +17,7 @@ export const API_ENDPOINTS = {
         detail: (id: string) => `/campaigns/${id}`,
         apply: (id: string) => `/campaigns/${id}/apply`,
         applications: (id: string) => `/campaigns/${id}/applications`,
+        applied: '/campaigns/applied',
         join: (campaignId: string, categoryId: string) => `/campaigns/${campaignId}/categories/${categoryId}/join`,
         brandCampaigns: '/campaigns?isBrand=true',
         applicants: (campaignId: string) => `/campaigns/${campaignId}/users`,

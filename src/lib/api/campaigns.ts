@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from '@/constants/endpoints';
-import { CampaignsResponse, CampaignFilters, Campaign } from '@/lib/types/campaign';
+import { CampaignsResponse, CampaignFilters, Campaign, AppliedCampaignsResponse } from '@/lib/types/campaign';
 import api from './axios';
 
 export const campaignApi = {
@@ -54,6 +54,30 @@ export const campaignApi = {
   // Get campaign applications
   getCampaignApplications: async (id: number): Promise<CampaignsResponse> => {
     const response = await api.get(API_ENDPOINTS.campaigns.applications(id.toString()));
+    return response.data;
+  },
+
+  // Get applied campaigns for influencer
+  getAppliedCampaigns: async (filters?: CampaignFilters): Promise<AppliedCampaignsResponse> => {
+    const queryParams = new URLSearchParams();
+    
+    // Set default limit to 12 as requested
+    const defaultLimit = 12;
+    
+    if (filters) {
+      if (filters.page) queryParams.append('page', filters.page.toString());
+      if (filters.limit) queryParams.append('limit', filters.limit.toString());
+      else queryParams.append('limit', defaultLimit.toString());
+      if (filters.niche) queryParams.append('niche', filters.niche.toString());
+      if (filters.search) queryParams.append('q', filters.search);
+      if (filters.orderBy) queryParams.append('orderBy', filters.orderBy);
+      if (filters.orderDirection) queryParams.append('orderDirection', filters.orderDirection);
+    } else {
+      queryParams.append('limit', defaultLimit.toString());
+    }
+
+    const url = `${API_ENDPOINTS.campaigns.applied}?${queryParams.toString()}`;
+    const response = await api.get<AppliedCampaignsResponse>(url);
     return response.data;
   }
 };
