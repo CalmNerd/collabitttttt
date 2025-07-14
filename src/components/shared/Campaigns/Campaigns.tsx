@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useCampaigns } from "@/hooks/useCampaigns";
 import { useInfluencerCampaigns } from "@/hooks/useInfluencerCampaigns";
+import { useAppliedCampaigns } from "@/hooks/useAppliedCampaigns";
 import { Campaign, CampaignFilters } from "@/lib/types/campaign";
 import MessagesDropdown from "../MessagesDropdown";
 import Link from "next/link";
@@ -221,12 +222,10 @@ const Campaigns = () => {
       }
     } else if (isInfluencer) {
       switch (tabId) {
-        case 'applied':
-          baseFilters.hasApplied = true;
-          break;
         case 'new':
           baseFilters.status = 'upcoming';
           break;
+        // 'applied' case - handled by applied campaigns hook
         // 'your' case - handled by influencer campaigns hook
       }
     } else if (isUser) {
@@ -261,6 +260,14 @@ const Campaigns = () => {
     handlePageChange: handleInfluencerCampaignsPageChange,
     handleFilterChange: handleInfluencerCampaignsFilterChange
   } = useInfluencerCampaigns();
+
+  const {
+    appliedCampaigns,
+    meta: appliedCampaignsMeta,
+    isLoading: isAppliedCampaignsLoading,
+    handlePageChange: handleAppliedCampaignsPageChange,
+    handleFilterChange: handleAppliedCampaignsFilterChange
+  } = useAppliedCampaigns();
 
   // Dynamic tab configuration
   const getTabConfig = () => {
@@ -303,6 +310,8 @@ const Campaigns = () => {
     // Apply filters to appropriate hook
     if (isInfluencer && tabId === "your") {
       handleInfluencerCampaignsFilterChange(newFilters);
+    } else if (isInfluencer && tabId === "applied") {
+      handleAppliedCampaignsFilterChange(newFilters);
     } else {
       handleNewCampaignsFilterChange(newFilters);
     }
@@ -324,6 +333,8 @@ const Campaigns = () => {
     // Apply to appropriate hook based on active tab
     if (isInfluencer && activeTab === "your") {
       handleInfluencerCampaignsFilterChange(newFilters);
+    } else if (isInfluencer && activeTab === "applied") {
+      handleAppliedCampaignsFilterChange(newFilters);
     } else {
       handleNewCampaignsFilterChange(newFilters);
     }
@@ -342,6 +353,8 @@ const Campaigns = () => {
     // Apply to appropriate hook based on active tab
     if (isInfluencer && activeTab === "your") {
       handleInfluencerCampaignsFilterChange(newFilters);
+    } else if (isInfluencer && activeTab === "applied") {
+      handleAppliedCampaignsFilterChange(newFilters);
     } else {
       handleNewCampaignsFilterChange(newFilters);
     }
@@ -355,6 +368,8 @@ const Campaigns = () => {
     // Apply initial filters to appropriate hook
     if (isInfluencer && activeTab === "your") {
       handleInfluencerCampaignsFilterChange(initialFilters);
+    } else if (isInfluencer && activeTab === "applied") {
+      handleAppliedCampaignsFilterChange(initialFilters);
     } else {
       handleNewCampaignsFilterChange(initialFilters);
     }
@@ -381,11 +396,13 @@ const Campaigns = () => {
   };
 
   const renderCampaignCard = (campaign: Campaign) => {
+    // console.log("campaign data", new Date(campaign.startDate), new Date(campaign.endDate));
     const status = getCampaignStatus(campaign.startDate, campaign.endDate);
+    // console.log("status", status);
 
     const cardContent = (
       <div
-        className="bg-white rounded-lg flex box-shadow border flex-col w-full max-h-[191px] min-h-[191px] h-auto aspect-[224/107] justify-between cursor-pointer hover:shadow-lg transition-shadow"
+        className="bg-white rounded-lg flex box-shadow border border-black flex-col w-full max-h-[191px] min-h-[191px] h-auto aspect-[224/107] justify-between cursor-pointer hover:shadow-lg transition-shadow"
         key={campaign.id}
         onClick={() => handleCampaignClick(campaign)}
       >
@@ -424,7 +441,7 @@ const Campaigns = () => {
               {campaign.name}
             </p>
             <p className="absolute translate-y-[60px] translate-x-[100px] text-gray-500 text-sm sm:text-lg capitalize translate-y-8 max-w-[130px] truncate">
-              @{campaign.user.username}
+              @{campaign?.user?.username || 'Brand'}
             </p>
           </div>
         </div>
@@ -461,7 +478,7 @@ const Campaigns = () => {
 
           <div className="flex mx-auto justify-between w-full items-center px-8 border-t border-[#F0F0F5] gap-1 py-4">
             <div className="flex justify-start items-start flex-1 min-w-0 gap-2">
-              <svg
+              {/* <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"
                 height="20"
@@ -477,7 +494,18 @@ const Campaigns = () => {
                 <line x1="16" y1="2" x2="16" y2="6"></line>
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg> */}
+
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 2V6" stroke="#3A3A47" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M16 2V6" stroke="#3A3A47" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M21 17V6C21 5.46957 20.7893 4.96086 20.4142 4.58579C20.0391 4.21071 19.5304 4 19 4H5C4.46957 4 3.96086 4.21071 3.58579 4.58579C3.21071 4.96086 3 5.46957 3 6V20C3 20.5304 3.21071 21.0391 3.58579 21.4142C3.96086 21.7893 4.46957 22 5 22H16L21 17Z" stroke="#3A3A47" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M3 10H21" stroke="#3A3A47" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M15 22V18C15 17.4696 15.2107 16.9609 15.5858 16.5858C15.9609 16.2107 16.4696 16 17 16H21" stroke="#3A3A47" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
+
+
+
               <p className="text-[#2C3E42] text-base whitespace-nowrap overflow-hidden text-ellipsis min-w-0">
                 {formatDate(campaign.startDate)} - {formatDate(campaign.endDate)}
               </p>
@@ -511,16 +539,23 @@ const Campaigns = () => {
         handlePageChange: handleInfluencerCampaignsPageChange,
         emptyMessage: "You haven't joined any campaigns yet."
       };
+    } else if (isInfluencer && activeTab === "applied") {
+      return {
+        campaigns: appliedCampaigns ? appliedCampaigns.map(app => app.campaign) : [],
+        meta: appliedCampaignsMeta,
+        isLoading: isAppliedCampaignsLoading,
+        handlePageChange: handleAppliedCampaignsPageChange,
+        emptyMessage: "You haven't applied to any campaigns yet."
+      };
     } else {
       return {
         campaigns: newCampaigns || [],
         meta: newCampaignsMeta,
         isLoading: isNewCampaignsLoading,
         handlePageChange: handleNewCampaignsPageChange,
-        emptyMessage: isInfluencer && activeTab === "applied" ? "You haven't applied to any campaigns yet." :
-          isInfluencer ? "There are no new campaigns available at the moment." :
-            isBrand ? "Try adjusting your filters or search criteria" :
-              "No campaigns found"
+        emptyMessage: isInfluencer ? "There are no new campaigns available at the moment." :
+          isBrand ? "Try adjusting your filters or search criteria" :
+            "No campaigns found"
       };
     }
   };
@@ -695,6 +730,8 @@ const Campaigns = () => {
 
               if (isInfluencer && activeTab === "your") {
                 handleInfluencerCampaignsPageChange(page);
+              } else if (isInfluencer && activeTab === "applied") {
+                handleAppliedCampaignsPageChange(page);
               } else {
                 handleNewCampaignsPageChange(page);
               }

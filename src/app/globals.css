@@ -126,9 +126,9 @@
 
 
 .box-shadow {
-  box-shadow: -10px 12px 0px 0px rgba(80, 101, 105, 0.75);
-  -webkit-box-shadow: -10px 12px 0px 0px rgba(80, 101, 105, 0.75);
-  -moz-box-shadow: -10px 12px 0px 0px rgba(80, 101, 105, 0.75);
+  box-shadow: -10px 12px 0px 0px rgb(80 101 105);
+  -webkit-box-shadow: -10px 12px 0px 0px rgb(80 101 105);
+  -moz-box-shadow: -10px 12px 0px 0px rgb(80 101 105);
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
