@@ -184,12 +184,12 @@ const MessagesDropdown = () => {
                         <motion.div variants={contentVariants} initial="hidden" animate="visible">
                             {/* Tabs Section */}
                             <div className="p-4 border-b border-gray-200 bg-gray-50">
-                                <div className="flex space-x-1">
+                                <div className="flex space-x-1 w-full">
                                     {tabs.map((tab) => (
                                         <button
                                             key={tab}
                                             onClick={() => setActiveTab(tab)}
-                                            className={`px-3 py-2 text-sm font-normal transition-colors relative cursor-pointer ${activeTab === tab
+                                            className={`px-3 py-2 w-full text-sm font-normal transition-colors relative cursor-pointer ${activeTab === tab
                                                 ? 'text-orange-500'
                                                 : 'text-gray-500 hover:text-gray-700'
                                                 }`}
