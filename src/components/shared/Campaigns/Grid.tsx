@@ -5,6 +5,7 @@ import { Eye } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCampaigns } from "@/hooks/useCampaigns";
 import { UserVerificationModal } from "../user-onboarding/UserVerificationModal";
+import { useUser } from "@/hooks/useUser";
 
 interface GridItemProps {
   title: string;
@@ -34,7 +35,7 @@ const Grid = () => {
   const isInfluencer = pathname.startsWith('/influencer');
   const isUser = pathname.startsWith('/user');
   const [showUserVerificationModal, setShowUserVerificationModal] = useState(false);
-
+  const { userData } = useUser();
   const { counts: countsCampaigns, isLoading: isLoadingCampaigns, fetchCampaigns } = useCampaigns();
 
   useEffect(() => {
@@ -105,7 +106,7 @@ const Grid = () => {
             </div>
             <div className="flex-1 flex gap-2 items-center">
               <div className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-700 leading-none mb-1 font-big-shoulder">
-                {142}
+                {userData?.profileView || 142}
               </div>
               <div className="text-sm sm:text-base text-gray-500 leading-tight">
                 People viewed your profile in the last {"1 week"}

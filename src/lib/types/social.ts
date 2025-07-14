@@ -215,5 +215,6 @@ export interface UserMeResponse {
         metaRefreshToken: string | null;
         influencer: Influencer| null;
         brand: Brand | null;
+        profileView: number;
     };
 } 
