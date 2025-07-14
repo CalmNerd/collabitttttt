@@ -161,7 +161,7 @@ const Cart = () => {
     // console.log("influencers.length", influencers.length);
     if (cartError) {
         toast.error(cartError);
-        window.location.reload();
+        // window.location.reload();
     }
 
     return (
@@ -235,6 +235,19 @@ const Cart = () => {
                                         <X className="w-5 h-5" />
                                     </button>
 
+                                    {/* <div className="flex gap-6 items-start h-full">
+                                        <div className='flex h-full items-center justify-start w-1/3'>
+
+                                            <div className="w-full bg-gray-200 flex items-center justify-between h-full gap-1">
+                                                <Image src="/Profile/Profileshow.png" alt="Locked" width={20} height={20} className='rounded-full h-24 w-24 object-cover' />
+                                                <div className='flex flex-col gap-2 h-full'>
+                                                    <p className='text-sm text-gray-600'>Anonymous</p>
+                                                    <p className=''>Lorem ipsum dolor  adipisicing elit. Quisquam, quos.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div> */}
+
                                     <div className="flex gap-6 items-start">
                                         <div className="w-1/3 bg-gray-200 rounded-full flex-shrink-0">
                                             <Image
@@ -248,7 +261,7 @@ const Cart = () => {
 
                                         <div className="flex-1">
                                             <div className="flex flex-wrap gap-2 mb-4">
-                                                {item.niche?.map((category: string, idx: number) => (
+                                                {item.niche?.toString().split(',').map((category: string, idx: number) => (
                                                     <span key={idx} className="px-3 py-1  border border-black text-sm">
                                                         {category}
                                                     </span>
