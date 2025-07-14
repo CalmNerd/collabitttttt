@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { BadgeCheck } from "lucide-react";
 
 interface ProfileCardsProps {
   id: number;
@@ -18,6 +19,8 @@ const getCategoryColor = (category: string): string => {
   switch (category?.toLowerCase()) {
     case "mega":
       return "#D9A514";
+    case "macro":
+      return "#BF4D18";
     case "micro":
       return "#AC71F0";
     case "nano":
@@ -55,10 +58,10 @@ const ProfileCards = ({
       >
         <div className="flex">
           <div className="rounded-l-lg p-0.5 relative w-10" style={{ backgroundColor: bgColor }}>
-            <p className="text-white text-center -rotate-90 text-sm absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 capitalize w-full">{category}</p>
+            <p className="text-white text-center -rotate-90 text-xs font-semibold absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 capitalize w-full">{category}</p>
           </div>
           <div className="flex items-center gap-4 p-4 sm:p-6 lg:p-4 w-full">
-            <a onClick={(e) => {e.preventDefault(); handleClick();}} className="block shrink-0">
+            <a onClick={(e) => {e.preventDefault(); handleClick();}} className="block shrink-0 relative">
               <Image 
                 alt={`${name}'s profile`} 
                 src={image || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"}
@@ -66,6 +69,7 @@ const ProfileCards = ({
                 width={64}
                 height={64}
               />
+              <BadgeCheck className="absolute bottom-0 right-0 w-6 h-6 fill-cyan-500 text-white rounded-full" />
             </a>
 
             <div className="flex justify-between items-center w-full">

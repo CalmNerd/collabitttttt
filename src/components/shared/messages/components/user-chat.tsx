@@ -36,6 +36,48 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     messageCounterRef.current += 1;
     return `${msg.id}-${msg.senderId}-${msg.receiverId}-${messageCounterRef.current}-${msg.content.substring(0, 10)}`;
   };
+
+  // Function to group consecutive messages by sender
+  const groupMessagesBySender = (messages: Message[]) => {
+    const groups: { messages: Message[], senderId: number, isFirstInGroup: boolean[], isLastInGroup: boolean[] }[] = [];
+    
+    messages.forEach((msg, index) => {
+      const prevMsg = messages[index - 1];
+      const nextMsg = messages[index + 1];
+      
+      if (!prevMsg || prevMsg.senderId !== msg.senderId) {
+        // Start new group
+        groups.push({
+          messages: [msg],
+          senderId: msg.senderId,
+          isFirstInGroup: [true],
+          isLastInGroup: [!nextMsg || nextMsg.senderId !== msg.senderId]
+        });
+      } else {
+        // Add to existing group
+        const currentGroup = groups[groups.length - 1];
+        currentGroup.messages.push(msg);
+        currentGroup.isFirstInGroup.push(false);
+        currentGroup.isLastInGroup.push(!nextMsg || nextMsg.senderId !== msg.senderId);
+        
+        // Update previous message's isLastInGroup to false
+        if (currentGroup.isLastInGroup.length > 1) {
+          currentGroup.isLastInGroup[currentGroup.isLastInGroup.length - 2] = false;
+        }
+      }
+    });
+    
+    return groups;
+  };
+
+  // Mock profile picture component
+  const ProfilePicture = ({ isSentByMe }: { isSentByMe: boolean }) => (
+    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium ${
+      isSentByMe ? 'bg-orange-500' : 'bg-blue-500'
+    }`}>
+      {isSentByMe ? 'Me' : 'U'}
+    </div>
+  );
   
   const scrollToBottom = () => {
     if (shouldAutoScroll) {
@@ -345,12 +387,15 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     }
   };
 
+  // Group messages for rendering
+  const messageGroups = groupMessagesBySender(messages);
+
   return (
     <div className="flex flex-col h-full">
       <div className="flex flex-col h-full overflow-hidden">
         <div 
           ref={scrollContainerRef}
-          className="h-[calc(100vh-210px)] overflow-y-auto p-3  mb-4 bg-white" 
+          className="h-[calc(100vh-210px)] overflow-y-auto p-3 mb-4 bg-white" 
           id="scrollableChat"
           onScroll={handleCustomScroll}
         >
@@ -361,40 +406,92 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
             </div>
           )}
           
-          <div className="flex flex-col space-y-4">
-            {messages.map((msg) => {
-              const isSentByMe = msg.senderId === currentUserId;
-              const messageKey = generateMessageKey(msg);
+          <div className="flex flex-col space-y-1">
+            {messageGroups.map((group, groupIndex) => {
+              const isSentByMe = group.senderId === currentUserId;
               
               return (
-                <div
-                  key={messageKey}
-                  className={`flex ${isSentByMe ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`${
-                      isSentByMe
-                        ? "bg-[#FFECCE] text-right border-black border-l-2 border-b-2"
-                        : "bg-[#B9F5F5] text-left border-black border-l-2 border-b-2"
-                    } px-4 py-3 text-gray-800 max-w-[80%] md:max-w-[70%] break-words shadow-sm`}
-                  >
-                    {msg.content}
-                    {msg.createdAt && (
-                      <div className="text-xs text-gray-500 mt-1">
-                        {new Intl.DateTimeFormat('en-US', { 
-                          hour: '2-digit', 
-                          minute: '2-digit'
-                        }).format(new Date(msg.createdAt))}
+                <div key={`group-${groupIndex}`} className="flex flex-col space-y-1">
+                  {group.messages.map((msg, msgIndex) => {
+                    const messageKey = generateMessageKey(msg);
+                    const isFirstInGroup = group.isFirstInGroup[msgIndex];
+                    const isLastInGroup = group.isLastInGroup[msgIndex];
+                    
+                    return (
+                      <div
+                        key={messageKey}
+                        className={`flex items-start gap-2 ${isSentByMe ? "justify-end" : "justify-start"}`}
+                      >
+                        {/* Profile picture - only show for first message in group and only for other user */}
+                        {!isSentByMe && isFirstInGroup && (
+                          <div className="flex-shrink-0 mb-1">
+                            <ProfilePicture isSentByMe={isSentByMe} />
+                          </div>
+                        )}
+                        
+                        {/* Spacer for other user's subsequent messages */}
+                        {!isSentByMe && !isFirstInGroup && (
+                          <div className="w-8 flex-shrink-0" />
+                        )}
+                        
+                        <div className="flex flex-col max-w-[80%] md:max-w-[70%]">
+                          <div
+                            className={`${
+                              isSentByMe
+                                ? "bg-[#FFECCE] text-right border-black border-l-2 border-b-2"
+                                : "bg-[#B9F5F5] text-left border-black border-l-2 border-b-2"
+                            } px-4 py-3 text-gray-800 break-words shadow-sm ${
+                              isFirstInGroup 
+                                ? isSentByMe 
+                                  ? "" 
+                                  : ""
+                                : isLastInGroup
+                                  ? isSentByMe
+                                    ? ""
+                                    : ""
+                                  : isSentByMe
+                                    ? ""
+                                    : ""
+                            }`}
+                          >
+                            {msg.content}
+                          </div>
+                          
+                          {/* Timestamp - only show for last message in group */}
+                          {isLastInGroup && msg.createdAt && (
+                            <div className={`text-xs text-gray-500 mt-1 ${isSentByMe ? "text-right" : "text-left"}`}>
+                              {new Intl.DateTimeFormat('en-US', { 
+                                hour: '2-digit', 
+                                minute: '2-digit'
+                              }).format(new Date(msg.createdAt))}
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Profile picture for sent messages - only show for first message in group */}
+                        {isSentByMe && isFirstInGroup && (
+                          <div className="flex-shrink-0 mb-1">
+                            <ProfilePicture isSentByMe={isSentByMe} />
+                          </div>
+                        )}
+                        
+                        {/* Spacer for current user's subsequent messages */}
+                        {isSentByMe && !isFirstInGroup && (
+                          <div className="w-8 flex-shrink-0" />
+                        )}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })}
                 </div>
               );
             })}
             
             {partnerIsTyping && (
-              <div className="flex justify-start">
-                <div className="bg-gray-200 px-3 py-2 text-gray-500 text-sm rounded-lg">
+              <div className="flex justify-start items-end gap-2">
+                <div className="flex-shrink-0 mb-1">
+                  <ProfilePicture isSentByMe={false} />
+                </div>
+                <div className="bg-gray-200 px-3 py-2 text-gray-500 text-sm rounded-r-lg rounded-tl-lg rounded-bl-sm">
                   Typing...
                 </div>
               </div>
@@ -403,7 +500,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
           </div>
         </div>
 
-        <form className="flex flex-row items-center mx-4 border-2 border-gray-500  bg-white rounded-md" onSubmit={sendMessage}>
+        <form className="flex flex-row items-center mx-4 border-2 border-gray-500 bg-white rounded-md" onSubmit={sendMessage}>
           <input
             type="text"
             value={input}
