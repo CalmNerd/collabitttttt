@@ -27,7 +27,7 @@ const Hero = () => {
       ) : (
         <>
           <Image
-            src={userData?.influencer?.profilePicture || userData?.brand?.brandLogo || '/Business/Profile.png'}
+            src={userData?.influencer?.profilePicture || userData?.brand?.brandLogo || '/Profile/Profileshow.png'}
             alt="Profile"
             className="rounded-full w-16 h-16 shrink-0"
             width={64}
