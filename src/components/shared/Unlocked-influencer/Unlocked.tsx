@@ -164,7 +164,7 @@ const Unlocked = () => {
         </h1>
         {recentInfluencers.length > 0 && (
           <Link href={`/${currentRole}/unlocked-influencers`}>
-            <button className='cursor-pointer bg-[#F37321] text-white px-4 sm:px-6 py-2 rounded-md hover:bg-[#d65d0f] transition-colors text-sm sm:text-base'>
+            <button className='cursor-pointer bg-[#F37321] text-white px-4 sm:px-6 py-2 hover:bg-[#d65d0f] transition-colors text-sm sm:text-base'>
               View All
             </button>
           </Link>
