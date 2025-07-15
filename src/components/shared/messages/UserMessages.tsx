@@ -658,7 +658,7 @@ const UserMessages = () => {
                                     : otherUser.brand?.fullName || otherUser.username || 'Unknown User'
                                 }
                                 messages={0}
-                                time={formatTimeAgo(room.updatedAt)}
+                                time={formatTimeAgo(room.lastMessage?.createdAt || room.updatedAt || "1d")}
                                 image={otherUser.influencer?.profilePicture || otherUser.brand?.profilePicture || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"}
                                 selectedId={selectedId}
                                 setSelectedId={handleCardSelection}
