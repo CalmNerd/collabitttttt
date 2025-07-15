@@ -51,7 +51,7 @@ const ProfileCards = ({
   return (
     <div className="w-full">
       <div
-        className={`border-b border-gray-200  ${
+        className={`border-b rounded-l-lg border-gray-200  ${
           id === selectedId ? "bg-[#F0F0F5]" : "bg-white"
         } cursor-pointer hover:bg-[#F0F0F5] transition-colors duration-150 w-full`}
         onClick={handleClick}

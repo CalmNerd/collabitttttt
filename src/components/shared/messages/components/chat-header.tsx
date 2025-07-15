@@ -36,7 +36,7 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
         {toggleSidebar && !showSidebar && (
           <button
             onClick={toggleSidebar}
-            className="md:hidden flex items-center justify-center w-8 h-8 text-gray-600"
+            className="md:hidden flex items-center justify-center h-full w-auto aspect-square text-gray-600"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -61,17 +61,17 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
           </p>
           {otherUser.influencer && (
             <>
-              <p className="hidden md:block font-light text-sm text-gray-600 truncate max-w-[300px]">
+              <p className="font-light text-sm text-gray-600 truncate max-w-[300px]">
                 {/* {otherUser.influencer.bio} */} @ {otherUser.username}
               </p>
-              {/* <p className="hidden md:block text-xs text-gray-500">
+              {/* <p className="text-xs text-gray-500">
                 {otherUser.influencer.followerCount?.toLocaleString()} followers
               </p> */}
             </>
           )}
           {otherUser.brand && (
             <>
-              <p className="hidden md:block font-light text-sm text-gray-600 truncate max-w-[300px]">
+              <p className="font-light text-sm text-gray-600 truncate max-w-[300px]">
                 {/* {otherUser.brand.bio} */} @ {otherUser.username}
               </p>
             </>
