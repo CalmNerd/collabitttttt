@@ -163,7 +163,7 @@ const UserMessages = () => {
     findRoomByUserId,
     initiateDirectChat,
     //  setCurrentRoom,
-  } = useChat();
+  } = useChat(selectedCategory);
 
   // Loading state
   // const [isLoading, setIsLoading] = useState(false);
@@ -320,18 +320,18 @@ const UserMessages = () => {
     }
   }, [isAuthChecked, authToken, isConnected, currentUserId, isFromProfile, selectedId, influencerIdFromUrl, initiateDirectChat, isMobile]);
 
-  // Request chat history when switching to Inbox tab
+  // Request chat history when switching to Inbox tab or when category changes
   useEffect(() => {
     if (selectedTab === "Inbox" && isConnected && socket) {
-      console.log('Requesting chat history for Inbox tab');
-      fetchChatRooms("PRIVATE", 1);
+      console.log('Requesting chat history for Inbox tab with category:', selectedCategory);
+      fetchChatRooms("PRIVATE", 1, selectedCategory);
     }
-  }, [selectedTab, isConnected, socket, fetchChatRooms]);
+  }, [selectedTab, isConnected, socket, fetchChatRooms, selectedCategory]);
 
   const loadMoreChats = () => {
     if (hasMoreMessages && !roomsLoading && socket && isConnected) {
-      console.log('Loading more chats:', { currentPage });
-      fetchChatRooms("PRIVATE", currentPage + 1);
+      console.log('Loading more chats:', { currentPage, selectedCategory });
+      fetchChatRooms("PRIVATE", currentPage + 1, selectedCategory);
     }
   };
 
@@ -370,6 +370,31 @@ const UserMessages = () => {
       previousId = selectedId;
     };
   }, [selectedId, currentUserId, findRoomByUserId, leaveRoom]);
+
+  // Handle category change
+  const handleCategoryChange = (category: string) => {
+    console.log('Changing category to:', category);
+
+    // Leave current room if any
+    if (selectedId && currentUserId) {
+      const currentRoom = findRoomByUserId(selectedId);
+      if (currentRoom) {
+        console.log('Leaving current room on category change:', currentRoom.roomId);
+        leaveRoom(currentUserId, currentRoom.roomId, "PRIVATE");
+      }
+    }
+
+    // Reset chat state
+    setSelectedId(undefined);
+    setRoomNotFound(false);
+    setSelectedCategory(category);
+
+    // Reset chat view
+    setShowChat(false);
+    if (isMobile) {
+      setShowSidebar(true);
+    }
+  };
 
   const handleCardSelection = (id: number) => {
     console.log('Handling card selection:', id);
@@ -541,7 +566,7 @@ const UserMessages = () => {
           />
           <CategoryFilter
             selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
+            onCategoryChange={handleCategoryChange}
           />
         </div>
 
@@ -625,14 +650,7 @@ const UserMessages = () => {
                         ? otherUser.influencer.fullName || otherUser.username
                         : otherUser.brand?.fullName || otherUser.username || 'Unknown User';
 
-                      // Add category and search filters
-                      if (selectedCategory !== "All") {
-                        const category = otherUser.influencer?.category?.toLowerCase();
-                        if (category !== selectedCategory.toLowerCase()) {
-                          return false;
-                        }
-                      }
-
+                      // Only apply search filter (category filtering is now done server-side)
                       if (!matchesSearch(userName)) {
                         return false;
                       }
@@ -676,8 +694,8 @@ const UserMessages = () => {
                       <div className="flex flex-col items-center justify-center py-10">
                         <p className="text-gray-500 font-medium">
                           {searchQuery
-                            ? `No ${selectedCategory.toLowerCase()} influencers found matching "${searchQuery}"`
-                            : `No ${selectedCategory.toLowerCase()} influencers found in your conversations`
+                            ? `No conversations found matching "${searchQuery}"`
+                            : `No conversations found`
                           }
                         </p>
                       </div>

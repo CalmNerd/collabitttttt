@@ -4,7 +4,7 @@ import { chatApi, createSocketConnection } from '@/lib/api/chat';
 import { ChatRoom, RoomType } from '@/lib/types/chat';
 import { Socket } from 'socket.io-client';
 
-export const useChat = () => {
+export const useChat = (currentCategory?: string) => {
     // Local state for socket management
     const [socket, setSocket] = useState<Socket | null>(null);
     const [isConnected, setIsConnected] = useState(false);
@@ -15,6 +15,12 @@ export const useChat = () => {
     const [roomsLoading, setRoomsLoading] = useState(false);
     const messageCounterRef = useRef<number>(0);
     const processedMessagesRef = useRef<Set<string>>(new Set());
+    const currentCategoryRef = useRef<string | undefined>(currentCategory);
+
+    // Update category ref when currentCategory changes
+    useEffect(() => {
+        currentCategoryRef.current = currentCategory;
+    }, [currentCategory]);
 
     // Chat store state and actions
     const {
@@ -95,11 +101,14 @@ export const useChat = () => {
                 addMessage(message);
 
                 // Request latest chat history to get updated order
-                console.log('Requesting updated chat history after message');
-                chatApi.socketEvents.emit.requestChatHistory(newSocket, { 
-                    type: "PRIVATE",
-                    page: 1
-                });
+                console.log('Requesting updated chat history after message with category:', currentCategoryRef.current);
+                
+                const requestData: any = { type: "PRIVATE", page: 1 };
+                if (currentCategoryRef.current && currentCategoryRef.current !== 'All') {
+                    requestData.influencerType = currentCategoryRef.current.toLowerCase();
+                }
+                
+                chatApi.socketEvents.emit.requestChatHistory(newSocket, requestData);
             });
 
             chatApi.socketEvents.listen.onServerError(newSocket, (error) => {
@@ -184,11 +193,14 @@ export const useChat = () => {
                 // });
 
                 // Request latest chat history to get updated order
-                console.log('Requesting updated chat history after chat update');
-                chatApi.socketEvents.emit.requestChatHistory(newSocket, { 
-                    type: "PRIVATE",
-                    page: 1
-                });
+                console.log('Requesting updated chat history after chat update with category:', currentCategoryRef.current);
+                
+                const requestData: any = { type: "PRIVATE", page: 1 };
+                if (currentCategoryRef.current && currentCategoryRef.current !== 'All') {
+                    requestData.influencerType = currentCategoryRef.current.toLowerCase();
+                }
+                
+                chatApi.socketEvents.emit.requestChatHistory(newSocket, requestData);
             });
 
             // Add global event listeners for terms-condition-response and leave-chat-response
@@ -260,15 +272,21 @@ export const useChat = () => {
     }, [socket, isConnected]);
 
     // Chat history management
-    const fetchChatRooms = useCallback(async (type: RoomType = 'PRIVATE', page = 1) => {
+    const fetchChatRooms = useCallback(async (type: RoomType = 'PRIVATE', page = 1, influencerType?: string) => {
         if (!socket || !isConnected) {
             console.warn('Cannot fetch chat rooms: Socket not connected');
             return;
         }
         
         setRoomsLoading(true);
-        console.log('Requesting chat history:', { type, page });
-        chatApi.socketEvents.emit.requestChatHistory(socket, { type, page });
+        console.log('Requesting chat history:', { type, page, influencerType });
+        
+        const requestData: any = { type, page };
+        if (influencerType && influencerType !== 'All') {
+            requestData.influencerType = influencerType.toLowerCase();
+        }
+        
+        chatApi.socketEvents.emit.requestChatHistory(socket, requestData);
     }, [socket, isConnected]);
 
     const fetchMessages = useCallback(async (roomId: string, type: RoomType = 'PRIVATE', page = 1) => {
