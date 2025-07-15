@@ -190,8 +190,8 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
           const fetchedMessages = response.data.data.data.map((msg: any) => ({
             id: msg.id,
             content: msg.content,
-            senderId: msg.senderId,
-            receiverId: msg.receiverId,
+            senderId: msg.sender.id,
+            receiverId: msg.receiver.id,
             roomId: msg.roomId,
             createdAt: msg.createdAt,
             updatedAt: msg.updatedAt,
@@ -284,8 +284,8 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
           const fetchedMessages = response.data.data.data.map((msg: any) => ({
             id: msg.id,
             content: msg.content,
-            senderId: msg.senderId,
-            receiverId: msg.receiverId,
+            senderId: msg.sender.id,
+            receiverId: msg.receiver.id,
             roomId: msg.roomId,
             createdAt: msg.createdAt,
             updatedAt: msg.updatedAt,
@@ -512,8 +512,8 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
         const fetchedMessages = response.data.data.data.map((msg: any) => ({
           id: msg.id,
           content: msg.content,
-          senderId: msg.senderId,
-          receiverId: msg.receiverId,
+          senderId: msg.sender.id,
+          receiverId: msg.receiver.id,
           roomId: msg.roomId,
           createdAt: msg.createdAt,
           updatedAt: msg.updatedAt,

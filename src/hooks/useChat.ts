@@ -24,6 +24,8 @@ export const useChat = () => {
         hasMoreMessages,
         currentPage,
         setRooms,
+        updateRoomWithMessage,
+        updateRoomFromChatUpdate,
         setCurrentRoom,
         setMessages,
         setHasMoreMessages,
@@ -94,12 +96,9 @@ export const useChat = () => {
                 // Add message to messages list
                 addMessage(message);
 
-                // Request latest chat history to get updated order
-                console.log('Requesting updated chat history after message');
-                chatApi.socketEvents.emit.requestChatHistory(newSocket, { 
-                    type: "PRIVATE",
-                    page: 1
-                });
+                // Instead of requesting full history, update the specific room and move it to top
+                console.log('Updating room order after message');
+                updateRoomWithMessage(message.roomId, message);
             });
 
             chatApi.socketEvents.listen.onServerError(newSocket, (error) => {
@@ -150,15 +149,19 @@ export const useChat = () => {
                     // For page 1, directly set the rooms as they come from server
                     setRooms(roomsData);
                 } else {
-                    // For subsequent pages, merge with existing rooms
-                    const mergedRooms = [...rooms, ...roomsData];
-                    const uniqueRooms = mergedRooms.reduce((acc: ChatRoom[], room: ChatRoom) => {
-                        if (!acc.find((r: ChatRoom) => r.roomId === room.roomId)) {
-                            acc.push(room);
-                        }
-                        return acc;
-                    }, [] as ChatRoom[]);
-                    setRooms(uniqueRooms);
+                    // For subsequent pages, use functional update to merge with existing rooms
+                    setRooms((currentRooms: ChatRoom[]) => {
+                        console.log(`Merging page ${meta.page}: existing ${currentRooms.length} + new ${roomsData.length} rooms`);
+                        const mergedRooms = [...currentRooms, ...roomsData];
+                        const uniqueRooms = mergedRooms.reduce((acc: ChatRoom[], room: ChatRoom) => {
+                            if (!acc.find((r: ChatRoom) => r.roomId === room.roomId)) {
+                                acc.push(room);
+                            }
+                            return acc;
+                        }, [] as ChatRoom[]);
+                        console.log(`Final merged count: ${uniqueRooms.length} rooms`);
+                        return uniqueRooms;
+                    });
                 }
                 
                 setHasMoreMessages(meta.hasNextPage);
@@ -171,12 +174,16 @@ export const useChat = () => {
                 console.log('Processing chat update in hook:', updatedRoom);
                 if (!updatedRoom || !updatedRoom.roomId) return;
 
-                // Request latest chat history to get updated order
-                console.log('Requesting updated chat history after chat update');
-                chatApi.socketEvents.emit.requestChatHistory(newSocket, { 
-                    type: "PRIVATE",
-                    page: 1
-                });
+                // // Request latest chat history to get updated order
+                // console.log('Requesting updated chat history after chat update');
+                // chatApi.socketEvents.emit.requestChatHistory(newSocket, { 
+                //     type: "PRIVATE",
+                //     page: 1
+                // });
+
+                // Instead of requesting full history, update the specific room in the list
+                console.log('Updating specific room after chat update');
+                updateRoomFromChatUpdate(updatedRoom);
             });
 
             // Add global event listeners for terms-condition-response and leave-chat-response
@@ -197,7 +204,8 @@ export const useChat = () => {
             console.error('Failed to connect socket:', err);
             setError('Failed to connect to chat server');
         }
-    }, [rooms, currentRoom, addMessage, setRooms, setCurrentRoom]);
+    // }, [rooms, currentRoom, addMessage, setRooms, setCurrentRoom]);
+    }, [addMessage, setRooms, updateRoomWithMessage, updateRoomFromChatUpdate, setCurrentRoom]);
 
     // Cleanup socket on unmount
     useEffect(() => {

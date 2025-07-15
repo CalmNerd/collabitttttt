@@ -592,18 +592,21 @@ const UserMessages = () => {
               )}
             </>
           ) : (
-            <InfiniteScroll
-              dataLength={rooms.length}
-              next={loadMoreChats}
-              hasMore={hasMoreMessages}
-              loader={
-                <div className="flex justify-center items-center py-4">
-                  <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-[#F37321]"></div>
-                </div>
-              }
-              scrollableTarget="scrollableDiv"
-              className="flex flex-col gap-3 p-0 overflow-y-auto h-[calc(100%-180px)] hide-scrollbar"
+            <div 
+              id="scrollableDiv"
+              className="flex flex-col gap-3 p-0 overflow-y-auto h-full hide-scrollbar"
             >
+              <InfiniteScroll
+                dataLength={rooms.length}
+                next={loadMoreChats}
+                hasMore={hasMoreMessages}
+                loader={
+                  <div className="flex justify-center items-center py-4">
+                    <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-[#F37321]"></div>
+                  </div>
+                }
+                scrollableTarget="scrollableDiv"
+              >
               {roomsLoading && rooms.length === 0 ? (
                 <div className="flex justify-center items-center py-10">
                   <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#F37321]"></div>
@@ -682,7 +685,8 @@ const UserMessages = () => {
                   <p className="text-gray-500 font-medium">No messages yet</p>
                 </div>
               )}
-            </InfiniteScroll>
+              </InfiniteScroll>
+            </div>
           )}
         </div>
       </div>
