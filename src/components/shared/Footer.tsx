@@ -14,14 +14,14 @@ interface FooterSection {
 
 const Footer: React.FC = () => {
     const footerSections: FooterSection[] = [
-        {
-            title: 'Navigation',
-            links: [
-                { label: 'Cart', href: '/cart' },
-                { label: 'Wishlist', href: '/wishlist' },
-                { label: 'Blogs', href: '/blogs' },
-            ],
-        },
+        // {
+        //     title: 'Navigation',
+        //     links: [
+        //         { label: 'Cart', href: '/cart' },
+        //         { label: 'Wishlist', href: '/wishlist' },
+        //         { label: 'Blogs', href: '/blogs' },
+        //     ],
+        // },
         {
             title: 'Follow us',
             links: [
@@ -43,7 +43,7 @@ const Footer: React.FC = () => {
     return (
         <footer className="bg-black text-white py-8 mt-auto w-full">
             <div className="max-w-6xl mx-auto px-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-6 lg:gap-12 items-start">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 md:gap-6 lg:gap-12 items-start">
                     {/* Logo */}
                     <div className="flex justify-center md:justify-start lg:justify-start">
                         <Link
