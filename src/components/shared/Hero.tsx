@@ -26,13 +26,15 @@ const Hero = () => {
         </div>
       ) : (
         <>
-          <Image
-            src={userData?.influencer?.profilePicture || userData?.brand?.brandLogo || '/Profile/Profileshow.png'}
-            alt="Profile"
-            className="rounded-full w-16 h-16 shrink-0"
-            width={64}
-            height={64}
-          />
+          {(userData?.influencer?.profilePicture || userData?.brand?.brandLogo) && (
+            <Image
+              src={userData?.influencer?.profilePicture || userData?.brand?.brandLogo || '/Profile/Profileshow.png'}
+              alt="Profile"
+              className="rounded-full w-16 h-16 shrink-0"
+              width={64}
+              height={64}
+            />
+          )}
           <p className='uppercase sm:text-2xl text-3xl font-big-shoulder lg:text-7xl font-bold text-[#2B3D41]'>
             {isNewUser() ? 'Welcome' : 'Welcome Back'}, {user.username?.length > 15 ? `${user.username.slice(0, 15)}...` : user.username}
           </p>
