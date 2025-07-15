@@ -648,7 +648,7 @@ const UserMessages = () => {
                           const unreadCount = room.unreadMessageCount || 0;
 
                           return (
-                            <div className="space-y-2">
+                            <div className="space-y-2" key={room.id}>
                               <ProfileCards
                                 key={room.id}
                                 id={otherUser.id}
