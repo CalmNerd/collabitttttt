@@ -219,9 +219,13 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove, onCartSuccess }) => {
         ) : (
           <div className="flex items-center gap-4">
             {influencer.profilePicture ? (
-              <Image src={influencer.profilePicture} alt={influencer.fullName || 'Influencer'} className="w-16 h-16 rounded-full object-cover" width={64} height={64} />
+              <Link href={`/${currentRole}/view/${influencer.influencerId}`} className="cursor-pointer w-fit h-fit shrink-0">
+                <Image src={influencer.profilePicture} alt={influencer.fullName || 'Influencer'} className="w-16 h-16 rounded-full object-cover" width={64} height={64} />
+              </Link>
             ) : (
-              <Image src={"/Profile/Profileshow.png"} alt={influencer.fullName || 'Influencer'} className="w-16 h-16 rounded-full object-cover" width={64} height={64} />
+              <Link href={`/${currentRole}/view/${influencer.influencerId}`} className="cursor-pointer w-fit h-fit shrink-0">
+                <Image src={"/Profile/Profileshow.png"} alt={influencer.fullName || 'Influencer'} className="w-16 h-16 rounded-full object-cover" width={64} height={64} />
+              </Link>
             )}
             <div>
               <h3 className="font-semibold text-lg">{influencer.isPurchased ? (influencer.fullName || 'Anonymous') : '********'}</h3>
@@ -299,7 +303,7 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove, onCartSuccess }) => {
       <div className="flex justify-between items-center w-full gap-3 pt-5">
         {influencer.isPurchased ? (
           <Link href={`/${currentRole}/view/${influencer.influencerId}`} className="w-full">
-            <button className="w-full py-2 text-[#F37321] border border-[#F37321] text-sm ">
+            <button className="w-full py-2 text-[#F37321] border border-[#F37321] text-sm cursor-pointer">
               View Profile
             </button>
           </Link>
