@@ -22,6 +22,13 @@ const Navbar = () => {
   const [nav, setNav] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
+  // Handle logo click to navigate and refresh
+  const handleLogoClick = () => {
+    const targetPath = isRoleBasedRoute ? `/${currentRole}` : '/';
+    router.push(targetPath);
+    router.refresh();
+  };
+
   // Toggle function to handle the navbar's display
   const handleNav = () => {
     setNav(!nav);
@@ -61,9 +68,9 @@ const Navbar = () => {
         <div className={`flex items-center ${isRoleBasedRoute ? 'justify-between' : 'justify-center'} h-16`}>
           {/* Logo - Left */}
           <div className="flex-shrink-0">
-            <Link href={isRoleBasedRoute ? `/${currentRole}` : '/'}>
+            <button onClick={handleLogoClick} className="cursor-pointer">
               <Image src="/logo.png" className="w-36" alt="Collabit Logo" width={144} height={40} />
-            </Link>
+            </button>
           </div>
 
           {isRoleBasedRoute && (
