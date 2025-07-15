@@ -441,6 +441,12 @@ export default function LaunchCampaign() {
     }
 
     const addInfluencer = () => {
+        // Check if we've reached the maximum number of influencer types
+        if (formData.influencerCategories.length >= INFLUENCER_TYPES.length) {
+            toast.error("Maximum number of influencer types reached");
+            return;
+        }
+
         const color = randomPastelColorGenerator()
         setColors((prev) => [...prev, color])
         setFormData((prev) => ({
@@ -953,14 +959,19 @@ export default function LaunchCampaign() {
                 {/* Action Buttons */}
                 <div className="container mx-auto px-4 py-6">
                     <div className="flex flex-col items-start mb-4 gap-5 w-full ">
-                        <button
-                            type="button"
-                            onClick={addInfluencer}
-                            className="flex items-center gap-x-2 px-4 py-2  cursor-pointer text-orange-500 border border-orange-500 text-xl font-medium leading-normal focus:outline-none active:text-white hover:text-white hover:bg-orange-500 transition duration-150 ease-in-out"
-                        >
-                            <Plus />
-                            Add Influencer Detail
-                        </button>
+                        <div className="flex flex-col gap-2">
+                            <button
+                                type="button"
+                                onClick={addInfluencer}
+                                className="flex items-center gap-x-2 px-4 py-2 cursor-pointer text-orange-500 border border-orange-500 text-xl font-medium leading-normal focus:outline-none active:text-white hover:text-white hover:bg-orange-500 transition duration-150 ease-in-out"
+                            >
+                                <Plus />
+                                Add Influencer Detail
+                            </button>
+                            <p className="text-sm text-gray-600">
+                                {INFLUENCER_TYPES.length - formData.influencerCategories.length} influencer form{INFLUENCER_TYPES.length - formData.influencerCategories.length === 1 ? '' : 's'} remaining
+                            </p>
+                        </div>
                         <div className="flex justify-between border-gray-200 w-full mt-4">
                             <button
                                 type="button"
