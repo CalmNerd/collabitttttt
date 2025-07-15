@@ -62,7 +62,7 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
           {otherUser.influencer && (
             <>
               <p className="hidden md:block font-light text-sm text-gray-600 truncate max-w-[300px]">
-                {/* {otherUser.influencer.bio} */} {otherUser.username}
+                {/* {otherUser.influencer.bio} */} @ {otherUser.username}
               </p>
               {/* <p className="hidden md:block text-xs text-gray-500">
                 {otherUser.influencer.followerCount?.toLocaleString()} followers
@@ -72,7 +72,7 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
           {otherUser.brand && (
             <>
               <p className="hidden md:block font-light text-sm text-gray-600 truncate max-w-[300px]">
-                {/* {otherUser.brand.bio} */} {otherUser.username}
+                {/* {otherUser.brand.bio} */} @ {otherUser.username}
               </p>
             </>
           )}
