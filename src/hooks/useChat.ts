@@ -24,8 +24,6 @@ export const useChat = () => {
         hasMoreMessages,
         currentPage,
         setRooms,
-        updateRoomWithMessage,
-        updateRoomFromChatUpdate,
         setCurrentRoom,
         setMessages,
         setHasMoreMessages,
@@ -96,9 +94,12 @@ export const useChat = () => {
                 // Add message to messages list
                 addMessage(message);
 
-                // Instead of requesting full history, update the specific room and move it to top
-                console.log('Updating room order after message');
-                updateRoomWithMessage(message.roomId, message);
+                // Request latest chat history to get updated order
+                console.log('Requesting updated chat history after message');
+                chatApi.socketEvents.emit.requestChatHistory(newSocket, { 
+                    type: "PRIVATE",
+                    page: 1
+                });
             });
 
             chatApi.socketEvents.listen.onServerError(newSocket, (error) => {
@@ -146,10 +147,11 @@ export const useChat = () => {
                 const roomsData = Array.isArray(data) ? data : [];
                 
                 if (meta.page === 1) {
-                    // For page 1, directly set the rooms as they come from server
+                    // For page 1, always set the rooms directly (this handles real-time updates and initial load)
+                    console.log(`Setting page 1 with ${roomsData.length} rooms`);
                     setRooms(roomsData);
                 } else {
-                    // For subsequent pages, use functional update to merge with existing rooms
+                    // For subsequent pages (pagination), merge with existing rooms
                     setRooms((currentRooms: ChatRoom[]) => {
                         console.log(`Merging page ${meta.page}: existing ${currentRooms.length} + new ${roomsData.length} rooms`);
                         const mergedRooms = [...currentRooms, ...roomsData];
@@ -181,9 +183,12 @@ export const useChat = () => {
                 //     page: 1
                 // });
 
-                // Instead of requesting full history, update the specific room in the list
-                console.log('Updating specific room after chat update');
-                updateRoomFromChatUpdate(updatedRoom);
+                // Request latest chat history to get updated order
+                console.log('Requesting updated chat history after chat update');
+                chatApi.socketEvents.emit.requestChatHistory(newSocket, { 
+                    type: "PRIVATE",
+                    page: 1
+                });
             });
 
             // Add global event listeners for terms-condition-response and leave-chat-response
@@ -205,7 +210,7 @@ export const useChat = () => {
             setError('Failed to connect to chat server');
         }
     // }, [rooms, currentRoom, addMessage, setRooms, setCurrentRoom]);
-    }, [addMessage, setRooms, updateRoomWithMessage, updateRoomFromChatUpdate, setCurrentRoom]);
+    }, [addMessage, setRooms, setCurrentRoom]);
 
     // Cleanup socket on unmount
     useEffect(() => {
