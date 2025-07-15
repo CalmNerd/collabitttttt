@@ -82,7 +82,7 @@ const Carousel = () => {
   };
 
   return (
-    <section className="bg-[#F0F0F5] py-4 sm:py-5 w-full my-4">
+    <section className="bg-[#F0F0F5] py-4 sm:py-5 w-full max-w-[90rem] mx-auto my-4">
       <div className="relative overflow-hidden p-3 sm:p-4 w-full">
         <div className="w-full">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 sm:pb-7">

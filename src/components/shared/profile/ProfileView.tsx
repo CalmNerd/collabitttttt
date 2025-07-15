@@ -633,7 +633,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
     };
 
     return (
-        <div className="w-full z-10 max-w-[90rem] h-full mx-auto gap-5 border-[#696979] border bg-white px-4 sm:px-5 mt-24 sm:mt-36 lg:px-10 py-6 sm:py-10 flex flex-col lg:flex-row justify-center lg:justify-start items-center lg:items-start relative">
+        <div className="w-full z-10 max-w-[90rem] h-full mx-auto gap-5 border-[#696979] border bg-white px-4 sm:px-5 mt-24 sm:mt-36 lg:px-10 py-6 sm:py-10 flex flex-col lg:flex-row justify-center items-center lg:items-start relative">
             {!isInfluencerView && user?.role === 'influencer' && !isLoading && (
                 <EditProfileDialog influencerData={influencerData} onSave={handleProfileUpdate} />
             )}
@@ -941,7 +941,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
     const isInfluencerPurchased = isInfluencerView ? influencer?.isPurchased : true;
 
     return (
-        <div className="w-full relative flex flex-col justify-start items-start z-20">
+        <div className="w-full max-w-[90rem] mx-auto relative flex flex-col justify-start items-center z-20">
             <div className="relative w-full px-2 sm:px-4 space-y-6 sm:space-y-8 pb-6 sm:pb-10">
                 <ProfileHeader
                     coverImage={influencerData?.coverImage || null}

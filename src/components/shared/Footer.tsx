@@ -41,7 +41,7 @@ const Footer: React.FC = () => {
     ];
 
     return (
-        <footer className="bg-black text-white py-8 mt-auto w-full">
+        <footer className="bg-black text-white py-8 mt-auto w-full max-w-[90rem] mx-auto">
             <div className="max-w-6xl mx-auto px-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 md:gap-6 lg:gap-12 items-start">
                     {/* Logo */}
