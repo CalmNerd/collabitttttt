@@ -65,6 +65,10 @@ export const chatApi = {
             stopTyping: (socket: Socket, data: { receiverId: number; type: RoomType; roomId: string }) => {
                 console.log('Emitting stop-typing:', data);
                 socket.emit('stop-typing', data);
+            },
+            termsCondition: (socket: Socket, data: { senderId: number; roomId: string; termAndCondition: boolean; type: RoomType }) => {
+                console.log('Emitting terms-condition:', data);
+                socket.emit('terms-condition', data);
             }
         },
         listen: {
@@ -108,6 +112,18 @@ export const chatApi = {
                 socket.on('chat-update', (updatedRoom) => {
                     console.log('Chat update:', updatedRoom);
                     callback(updatedRoom);
+                });
+            },
+            onTermsConditionResponse: (socket: Socket, callback: (response: string) => void) => {
+                socket.on('terms-condition-response', (response) => {
+                    console.log('Terms condition response:', response);
+                    callback(response);
+                });
+            },
+            onLeaveChatResponse: (socket: Socket, callback: (response: any) => void) => {
+                socket.on('leave-chat-response', (response) => {
+                    console.log('Leave chat response:', response);
+                    callback(response);
                 });
             }
         }

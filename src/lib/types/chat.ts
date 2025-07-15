@@ -18,6 +18,12 @@ export interface Message {
     updatedAt: string;
 }
 
+export interface ChatUserInfo {
+    id: number;
+    username: string;
+    profilePicture: string | null;
+}
+
 export interface ChatRoom {
     id: number;
     roomId: string;
@@ -65,6 +71,7 @@ export interface MessageListResponse {
     success: boolean;
     data: {
         data: Message[];
+        termAndCondition: boolean;
         meta: {
             total: number;
             page: number;

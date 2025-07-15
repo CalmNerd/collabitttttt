@@ -104,9 +104,10 @@ export const useChat = () => {
 
             chatApi.socketEvents.listen.onServerError(newSocket, (error) => {
                 console.error('Server error in hook:', error);
-                setError(error.message);
+                const errorMessage = error?.message || (typeof error === 'string' ? error : 'Unknown server error');
+                setError(errorMessage);
                 
-                if (error.message.includes('active session')) {
+                if (typeof errorMessage === 'string' && errorMessage.includes('active session')) {
                     // Handle active session error
                     if (socketRef.current) {
                         socketRef.current.disconnect();
@@ -176,6 +177,19 @@ export const useChat = () => {
                     type: "PRIVATE",
                     page: 1
                 });
+            });
+
+            // Add global event listeners for terms-condition-response and leave-chat-response
+            chatApi.socketEvents.listen.onTermsConditionResponse(newSocket, (response) => {
+                if(!response) return;
+                console.log('Terms condition response received globally:', response);
+                // This will be handled by individual components if needed
+            });
+
+            chatApi.socketEvents.listen.onLeaveChatResponse(newSocket, (response) => {
+                if(!response) return;
+                console.log('Leave chat response received globally:', response);
+                // This will be handled by individual components if needed
             });
 
             setSocket(newSocket);

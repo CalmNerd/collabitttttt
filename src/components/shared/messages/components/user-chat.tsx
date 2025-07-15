@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Send } from "lucide-react";
-import { Message } from "@/lib/types/chat";
+import { Message, RoomType } from "@/lib/types/chat";
 import { Socket } from "socket.io-client";
 import axios from "axios";
 import { useAuthStore } from "@/stores/authStore";
+import { toast } from "react-hot-toast";
+import { chatApi } from "@/lib/api/chat";
 
 interface UserChatProps {
   socket: Socket | null;
@@ -27,24 +29,63 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
   const messageCounterRef = useRef<number>(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [shouldAutoScroll, setShouldAutoScroll] = useState<boolean>(true);
-  
+  const [termAndCondition, setTermAndCondition] = useState<string>("");
   const savedScrollHeight = useRef<number>(0);
   const isLoadingOlderMessages = useRef<boolean>(false);
   const loadThreshold = useRef<number>(100);
-  
+  const [isAcceptingTerms, setIsAcceptingTerms] = useState<boolean>(false);
+  const [isTermsAccepted, setIsTermsAccepted] = useState<boolean>(false);
+  const [isLoadingChatHistory, setIsLoadingChatHistory] = useState<boolean>(false);
+  const [chatHistoryError, setChatHistoryError] = useState<string | null>(null);
+
   const generateMessageKey = (msg: Message) => {
     messageCounterRef.current += 1;
     return `${msg.id}-${msg.senderId}-${msg.receiverId}-${messageCounterRef.current}-${msg.content.substring(0, 10)}`;
   };
 
+  // Handle terms and conditions
+  const handleTermsAccept = () => {
+    if (!socket || !selectedId || !currentUserId) {
+      toast.error('Unable to accept terms. Please try again.');
+      return;
+    }
+
+    setIsAcceptingTerms(true);
+    const roomId = [currentUserId, selectedId].sort().join('-');
+    
+    chatApi.socketEvents.emit.termsCondition(socket, {
+      senderId: currentUserId,
+      roomId: roomId,
+      termAndCondition: true,
+      type: "PRIVATE" as RoomType
+    });
+  };
+
+  const handleTermsDecline = () => {
+    if (!socket || !selectedId || !currentUserId) {
+      toast.error('Unable to decline terms. Please try again.');
+      return;
+    }
+
+    setIsAcceptingTerms(true);
+    const roomId = [currentUserId, selectedId].sort().join('-');
+    
+    chatApi.socketEvents.emit.termsCondition(socket, {
+      senderId: currentUserId,
+      roomId: roomId,
+      termAndCondition: false,
+      type: "PRIVATE" as RoomType
+    });
+  };
+
   // Function to group consecutive messages by sender
   const groupMessagesBySender = (messages: Message[]) => {
     const groups: { messages: Message[], senderId: number, isFirstInGroup: boolean[], isLastInGroup: boolean[] }[] = [];
-    
+
     messages.forEach((msg, index) => {
       const prevMsg = messages[index - 1];
       const nextMsg = messages[index + 1];
-      
+
       if (!prevMsg || prevMsg.senderId !== msg.senderId) {
         // Start new group
         groups.push({
@@ -59,26 +100,25 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
         currentGroup.messages.push(msg);
         currentGroup.isFirstInGroup.push(false);
         currentGroup.isLastInGroup.push(!nextMsg || nextMsg.senderId !== msg.senderId);
-        
+
         // Update previous message's isLastInGroup to false
         if (currentGroup.isLastInGroup.length > 1) {
           currentGroup.isLastInGroup[currentGroup.isLastInGroup.length - 2] = false;
         }
       }
     });
-    
+
     return groups;
   };
 
   // Mock profile picture component
   const ProfilePicture = ({ isSentByMe }: { isSentByMe: boolean }) => (
-    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium ${
-      isSentByMe ? 'bg-orange-500' : 'bg-blue-500'
-    }`}>
+    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium ${isSentByMe ? 'bg-orange-500' : 'bg-blue-500'
+      }`}>
       {isSentByMe ? 'Me' : 'U'}
     </div>
   );
-  
+
   const scrollToBottom = () => {
     if (shouldAutoScroll) {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -94,7 +134,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
       isLoadingOlderMessages.current = false;
     }
   };
-  
+
   useEffect(() => {
     if (isLoadingOlderMessages.current) {
       const timer = setTimeout(restoreScrollPosition, 50);
@@ -108,6 +148,15 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     messageCounterRef.current = 0;
     setShouldAutoScroll(true);
     isLoadingOlderMessages.current = false;
+    
+    // Reset all states when switching chats
+    console.log('Switching to new chat, resetting all states');
+    setIsAcceptingTerms(false);
+    setIsTermsAccepted(false);
+    setTermAndCondition("");
+    setIsLoadingChatHistory(false);
+    setChatHistoryError(null);
+    setMessages([]); //need to verify this
   }, [selectedId]);
 
   useEffect(() => {
@@ -115,12 +164,17 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
       console.warn('Missing required data for chat:', { selectedId, currentUserId, hasToken: !!token });
       return;
     }
-    
+
     const roomId = [currentUserId, selectedId].sort().join('-');
     console.log('Initializing chat room:', { roomId, selectedId, currentUserId });
 
     const fetchMessages = async (page: number) => {
       setIsLoadingMessages(true);
+      if (page === 1) {
+        setIsLoadingChatHistory(true);
+        setChatHistoryError(null);
+      }
+      
       try {
         console.log('Fetching messages for room:', { roomId, page });
         const response = await axios.get(
@@ -144,9 +198,28 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
             status: msg.status,
             type: msg.type
           }));
-
-          console.log('Fetched messages:', { count: fetchedMessages.length, page });
           
+          const termAndCondition = response.data.data.termAndCondition;
+          console.log('API termAndCondition response:', termAndCondition, 'type:', typeof termAndCondition);
+          
+          // Handle both boolean (from API) and string (from socket) responses
+          if (termAndCondition === true || termAndCondition === 'accepted') {
+            setIsTermsAccepted(true);
+            setTermAndCondition('accepted');
+            console.log('Terms accepted from API response');
+          } else if (termAndCondition === 'rejected') {
+            setIsTermsAccepted(false);
+            setTermAndCondition('rejected');
+            console.log('Terms rejected from API response');
+          } else {
+            // If undefined or null, show terms acceptance UI
+            setIsTermsAccepted(false);
+            setTermAndCondition('');
+            console.log('Terms status unknown from API, showing acceptance UI');
+          }
+          
+          console.log('Fetched messages:', { count: fetchedMessages.length, page });
+
           messageCounterRef.current = 0;
           if (page === 1) {
             setMessages(fetchedMessages.reverse());
@@ -167,13 +240,114 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
       } catch (error) {
         console.error('Error fetching messages:', error);
         setHasMore(false);
+        
+        if (page === 1) {
+          setChatHistoryError('Failed to load chat history. Please try again.');
+        }
       } finally {
         setIsLoadingMessages(false);
+        if (page === 1) {
+          setIsLoadingChatHistory(false);
+        }
       }
     };
-    
+
     fetchMessages(1);
   }, [selectedId, currentUserId, token]);
+
+  // Retry function for failed chat history loading
+  const retryFetchMessages = () => {
+    if (!selectedId || !currentUserId || !token) return;
+    
+    const roomId = [currentUserId, selectedId].sort().join('-');
+    console.log('Retrying fetch messages for room:', { roomId });
+    
+    const fetchMessages = async (page: number) => {
+      setIsLoadingMessages(true);
+      if (page === 1) {
+        setIsLoadingChatHistory(true);
+        setChatHistoryError(null);
+      }
+      
+      try {
+        console.log('Fetching messages for room:', { roomId, page });
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_API_URL}/messages/${roomId}?type=PRIVATE&page=${page}`,
+          {
+            headers: {
+              "Authorization": `Bearer ${token}`
+            }
+          }
+        );
+
+        if (response.data.success) {
+          const fetchedMessages = response.data.data.data.map((msg: any) => ({
+            id: msg.id,
+            content: msg.content,
+            senderId: msg.senderId,
+            receiverId: msg.receiverId,
+            roomId: msg.roomId,
+            createdAt: msg.createdAt,
+            updatedAt: msg.updatedAt,
+            status: msg.status,
+            type: msg.type
+          }));
+          
+          const termAndCondition = response.data.data.termAndCondition;
+          console.log('API termAndCondition response:', termAndCondition, 'type:', typeof termAndCondition);
+          
+          // Handle both boolean (from API) and string (from socket) responses
+          if (termAndCondition === true || termAndCondition === 'accepted') {
+            setIsTermsAccepted(true);
+            setTermAndCondition('accepted');
+            console.log('Terms accepted from API response');
+          } else if (termAndCondition === false || termAndCondition === 'rejected') {
+            setIsTermsAccepted(false);
+            setTermAndCondition('rejected');
+            console.log('Terms rejected from API response');
+          } else {
+            // If undefined or null, show terms acceptance UI
+            setIsTermsAccepted(false);
+            setTermAndCondition('');
+            console.log('Terms status unknown from API, showing acceptance UI');
+          }
+          
+          console.log('Fetched messages:', { count: fetchedMessages.length, page });
+
+          messageCounterRef.current = 0;
+          if (page === 1) {
+            setMessages(fetchedMessages.reverse());
+            setShouldAutoScroll(true);
+            isLoadingOlderMessages.current = false;
+          } else {
+            setShouldAutoScroll(false);
+            isLoadingOlderMessages.current = true;
+            if (scrollContainerRef.current) {
+              savedScrollHeight.current = scrollContainerRef.current.scrollHeight;
+            }
+            setMessages(prev => [...fetchedMessages.reverse(), ...prev]);
+          }
+
+          setHasMore(response.data.data.meta.hasNextPage);
+          setCurrentPage(page);
+        }
+      } catch (error) {
+        console.error('Error fetching messages:', error);
+        setHasMore(false);
+        
+        if (page === 1) {
+          setChatHistoryError('Failed to load chat history. Please try again.');
+        }
+      } finally {
+        setIsLoadingMessages(false);
+        if (page === 1) {
+          setIsLoadingChatHistory(false);
+        }
+      }
+    };
+
+    fetchMessages(1);
+  };
 
   useEffect(() => {
     if (!socket || !selectedId || !currentUserId) {
@@ -183,20 +357,20 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
 
     const handleReceiveMessage = (message: Message) => {
       console.log('Received message:', message);
-      
+
       if (message.senderId !== currentUserId && message.receiverId !== currentUserId) {
         console.log('Message not for current user, ignoring');
         return;
       }
 
       if (message.senderId === currentUserId) {
-        const existingMessage = messages.find(m => 
-          m.content === message.content && 
-          m.senderId === message.senderId && 
+        const existingMessage = messages.find(m =>
+          m.content === message.content &&
+          m.senderId === message.senderId &&
           m.receiverId === message.receiverId &&
           Math.abs(new Date(m.createdAt).getTime() - Date.now()) < 1000
         );
-        
+
         if (existingMessage) {
           console.log('Duplicate message from current user detected, ignoring');
           return;
@@ -235,14 +409,55 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     };
   }, [socket, selectedId, currentUserId, messages]);
 
+  // Separate useEffect for terms condition response to avoid stale closures
   useEffect(() => {
     if (!socket || !selectedId || !currentUserId) return;
-    
+
+    const handleTermsConditionResponse = (response: string) => {
+      console.log('Terms condition response received:', response);
+      console.log('Response type:', typeof response);
+      console.log('Is Terms Accepted before update:', isTermsAccepted);
+      
+      setIsAcceptingTerms(false);
+      
+      if (response === 'Term and Conditon Accepted') {
+        console.log('Setting terms as accepted');
+        setIsTermsAccepted(true);
+        setTermAndCondition('accepted');
+        toast.success('Terms and Conditions accepted successfully!');
+      } else if (response === 'Term and Conditon Rejected') {
+        console.log('Setting terms as rejected');
+        setIsTermsAccepted(false);
+        setTermAndCondition('rejected');
+        toast.error('Terms and Conditions declined.');
+      } else {
+        console.log('Unknown response format:', response);
+        toast.error(`Unknown response from server: ${response}`);
+      }
+      
+      // Force a state update to ensure UI re-renders
+      setTimeout(() => {
+        console.log('Is Terms Accepted after update:', isTermsAccepted);
+      }, 100);
+    };
+
+    console.log('Setting up terms condition listener');
+    socket.on('terms-condition-response', handleTermsConditionResponse);
+
+    return () => {
+      console.log('Cleaning up terms condition listener');
+      socket.off('terms-condition-response', handleTermsConditionResponse);
+    };
+  }, [socket, selectedId, currentUserId]);
+
+  useEffect(() => {
+    if (!socket || !selectedId || !currentUserId) return;
+
     const roomId = [currentUserId, selectedId].sort().join('-');
-    
+
     if (input.length > 0 && !isTyping) {
       setIsTyping(true);
-      socket.emit('typing', { 
+      socket.emit('typing', {
         receiverId: selectedId,
         type: "PRIVATE",
         roomId: roomId
@@ -252,11 +467,11 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
-    
+
     typingTimeoutRef.current = setTimeout(() => {
       if (isTyping) {
         setIsTyping(false);
-        socket.emit('stop-typing', { 
+        socket.emit('stop-typing', {
           receiverId: selectedId,
           type: "PRIVATE",
           roomId: roomId
@@ -273,12 +488,12 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
 
   const loadMoreMessages = async () => {
     if (!hasMore || isLoadingMessages || !socket || !selectedId || !currentUserId || !token) return;
-    
+
     const roomId = [currentUserId, selectedId].sort().join('-');
 
     setIsLoadingMessages(true);
     isLoadingOlderMessages.current = true;
-    
+
     if (scrollContainerRef.current) {
       savedScrollHeight.current = scrollContainerRef.current.scrollHeight;
     }
@@ -323,13 +538,13 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     const container = e.currentTarget;
     const isAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 10;
     const isNearTop = container.scrollTop <= loadThreshold.current;
-    
+
     if (isAtBottom && !isLoadingOlderMessages.current) {
       setShouldAutoScroll(true);
     } else if (!isLoadingOlderMessages.current) {
       setShouldAutoScroll(false);
     }
-    
+
     if (isNearTop && hasMore && !isLoadingMessages && !isLoadingOlderMessages.current && container.scrollTop > 0) {
       loadMoreMessages();
     }
@@ -337,13 +552,18 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
 
   const sendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || !socket || !selectedId || !currentUserId) {
-      console.warn('Cannot send message:', { 
-        hasInput: !!input.trim(), 
-        hasSocket: !!socket, 
-        selectedId, 
-        currentUserId 
+    if (!input.trim() || !socket || !selectedId || !currentUserId || !isTermsAccepted) {
+      console.warn('Cannot send message:', {
+        hasInput: !!input.trim(),
+        hasSocket: !!socket,
+        selectedId,
+        currentUserId,
+        isTermsAccepted
       });
+      
+      if (!isTermsAccepted) {
+        toast.error('Please accept the Terms and Conditions to send messages.');
+      }
       return;
     }
 
@@ -390,12 +610,75 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
   // Group messages for rendering
   const messageGroups = groupMessagesBySender(messages);
 
+  console.log('Term and condition:', termAndCondition);
+  console.log('Is Terms Accepted:', isTermsAccepted);
+  console.log('Current states - termAndCondition:', termAndCondition, 'isTermsAccepted:', isTermsAccepted, 'isAcceptingTerms:', isAcceptingTerms, 'isLoadingChatHistory:', isLoadingChatHistory, 'chatHistoryError:', chatHistoryError);
+
   return (
     <div className="flex flex-col h-full">
       <div className="flex flex-col h-full overflow-hidden">
-        <div 
+        {isLoadingChatHistory ? (
+          <div className="flex h-[calc(100vh-210px)] flex-col items-center justify-center gap-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F37321]"></div>
+            <div className="text-sm text-gray-600">Loading chat history...</div>
+          </div>
+        ) : chatHistoryError ? (
+          <div className="flex h-[calc(100vh-210px)] flex-col items-center justify-center gap-4">
+            <div className="text-center">
+              <div className="text-red-500 mb-2">⚠️</div>
+              <div className="text-sm text-red-600 mb-4">{chatHistoryError}</div>
+              <button 
+                onClick={retryFetchMessages}
+                className="bg-[#F37321] text-white px-4 py-2 hover:bg-[#e65a0d] transition-colors"
+              >
+                Try Again
+              </button>
+            </div>
+          </div>
+        ) : (!termAndCondition || termAndCondition === '') ? (
+          <div className="flex h-[calc(100vh-210px)] flex-col items-center justify-center gap-4">
+            <div className="text-sm text-gray-500">
+              By using this chat, you agree to our <a href="/terms" className="text-blue-500">Terms of Service</a> and <a href="/privacy" className="text-blue-500">Privacy Policy</a>.
+            </div>
+            <div className="text-sm text-gray-500 flex gap-2">
+              <button 
+                onClick={handleTermsAccept}
+                disabled={isAcceptingTerms}
+                className="text-blue-500 bg-white cursor-pointer border-2 border-blue-500 rounded-md px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {isAcceptingTerms && <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-blue-500"></div>}
+                Accept
+              </button>
+              <button 
+                onClick={handleTermsDecline}
+                disabled={isAcceptingTerms}
+                className="text-red-500 bg-white cursor-pointer border-2 border-red-500 rounded-md px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {isAcceptingTerms && <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-red-500"></div>}
+                Decline
+              </button>
+            </div>
+          </div>
+        ) : termAndCondition === 'rejected' ? (
+          <div className="flex h-[calc(100vh-210px)] flex-col items-center justify-center gap-4">
+            <div className="text-sm text-red-500">
+              You have declined the Terms and Conditions. Chat functionality is disabled.
+            </div>
+            <div className="text-sm text-gray-500 flex gap-2">
+              <button 
+                onClick={handleTermsAccept}
+                disabled={isAcceptingTerms}
+                className="text-blue-500 bg-white cursor-pointer border-2 border-blue-500 rounded-md px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {isAcceptingTerms && <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-blue-500"></div>}
+                Accept Terms
+              </button>
+            </div>
+          </div>
+        ) :        
+        <div
           ref={scrollContainerRef}
-          className="h-[calc(100vh-210px)] overflow-y-auto p-3 mb-4 bg-white" 
+          className="h-[calc(100vh-210px)] overflow-y-auto p-3 mb-4 bg-white"
           id="scrollableChat"
           onScroll={handleCustomScroll}
         >
@@ -405,18 +688,18 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
               <span className="ml-2 text-sm text-gray-600">Loading older messages...</span>
             </div>
           )}
-          
+
           <div className="flex flex-col space-y-1">
             {messageGroups.map((group, groupIndex) => {
               const isSentByMe = group.senderId === currentUserId;
-              
+
               return (
                 <div key={`group-${groupIndex}`} className="flex flex-col space-y-1">
                   {group.messages.map((msg, msgIndex) => {
                     const messageKey = generateMessageKey(msg);
                     const isFirstInGroup = group.isFirstInGroup[msgIndex];
                     const isLastInGroup = group.isLastInGroup[msgIndex];
-                    
+
                     return (
                       <div
                         key={messageKey}
@@ -428,22 +711,20 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
                             <ProfilePicture isSentByMe={isSentByMe} />
                           </div>
                         )}
-                        
+
                         {/* Spacer for other user's subsequent messages */}
                         {!isSentByMe && !isFirstInGroup && (
                           <div className="w-8 flex-shrink-0" />
                         )}
-                        
+
                         <div className="flex flex-col max-w-[80%] md:max-w-[70%]">
                           <div
-                            className={`${
-                              isSentByMe
+                            className={`${isSentByMe
                                 ? "bg-[#FFECCE] text-right border-black border-l-2 border-b-2"
                                 : "bg-[#B9F5F5] text-left border-black border-l-2 border-b-2"
-                            } px-4 py-3 text-gray-800 break-words shadow-sm ${
-                              isFirstInGroup 
-                                ? isSentByMe 
-                                  ? "" 
+                              } px-4 py-3 text-gray-800 break-words shadow-sm ${isFirstInGroup
+                                ? isSentByMe
+                                  ? ""
                                   : ""
                                 : isLastInGroup
                                   ? isSentByMe
@@ -452,29 +733,29 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
                                   : isSentByMe
                                     ? ""
                                     : ""
-                            }`}
+                              }`}
                           >
                             {msg.content}
                           </div>
-                          
+
                           {/* Timestamp - only show for last message in group */}
                           {isLastInGroup && msg.createdAt && (
                             <div className={`text-xs text-gray-500 mt-1 ${isSentByMe ? "text-right" : "text-left"}`}>
-                              {new Intl.DateTimeFormat('en-US', { 
-                                hour: '2-digit', 
+                              {new Intl.DateTimeFormat('en-US', {
+                                hour: '2-digit',
                                 minute: '2-digit'
                               }).format(new Date(msg.createdAt))}
                             </div>
                           )}
                         </div>
-                        
+
                         {/* Profile picture for sent messages - only show for first message in group */}
                         {isSentByMe && isFirstInGroup && (
                           <div className="flex-shrink-0 mb-1">
                             <ProfilePicture isSentByMe={isSentByMe} />
                           </div>
                         )}
-                        
+
                         {/* Spacer for current user's subsequent messages */}
                         {isSentByMe && !isFirstInGroup && (
                           <div className="w-8 flex-shrink-0" />
@@ -485,7 +766,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
                 </div>
               );
             })}
-            
+
             {partnerIsTyping && (
               <div className="flex justify-start items-end gap-2">
                 <div className="flex-shrink-0 mb-1">
@@ -499,23 +780,35 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
             <div ref={messagesEndRef} />
           </div>
         </div>
+        }
 
-        <form className="flex flex-row items-center mx-4 border-2 border-gray-500 bg-white rounded-md" onSubmit={sendMessage}>
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            className="flex-1 p-3 focus:outline-none text-base md:text-lg rounded-l-md"
-            placeholder="Type a message"
-          />
-          <button
-            type="submit"
-            className="h-10 w-10 mr-2 flex justify-center items-center text-xl cursor-pointer text-gray-700 hover:text-orange-500 transition-colors duration-150"
-          >
-            <Send />
-          </button>
-        </form>
+        {/* Debug info - remove this later */}
+        {/* {!isLoadingChatHistory && !chatHistoryError && (
+          <div className="mx-4 mb-2 text-xs text-gray-500 bg-gray-100 p-2 rounded">
+            Debug: termAndCondition="{termAndCondition}" | isTermsAccepted={isTermsAccepted.toString()} | isAcceptingTerms={isAcceptingTerms.toString()} | isLoadingChatHistory={isLoadingChatHistory.toString()} | chatHistoryError={chatHistoryError ? `"${chatHistoryError}"` : 'null'}
+          </div>
+        )} */}
+        
+        {!isLoadingChatHistory && !chatHistoryError && (
+          <form className="flex flex-row items-center mx-4 border-2 border-gray-500 bg-white" onSubmit={sendMessage}>
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              disabled={!isTermsAccepted}
+              className="flex-1 p-3 focus:outline-none text-base md:text-lg rounded-l-md disabled:bg-gray-100 disabled:cursor-not-allowed"
+              placeholder={isTermsAccepted ? "Type a message" : "Accept terms to enable messaging"}
+            />
+            <button
+              type="submit"
+              disabled={!isTermsAccepted}
+              className="h-10 w-10 mr-2 flex justify-center items-center text-xl cursor-pointer text-gray-700 hover:text-orange-500 transition-colors duration-150 disabled:text-gray-400 disabled:cursor-not-allowed"
+            >
+              <Send />
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );
