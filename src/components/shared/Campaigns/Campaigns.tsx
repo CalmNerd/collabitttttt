@@ -596,7 +596,7 @@ const Campaigns = () => {
               </div>
             </div>
 
-            {isBrand && <Link href="/brand/applicants" className="bg-slate-700 text-white px-8 py-3 rounded-md">Applicants</Link>}
+            {isBrand && <Link href="/brand/applicants" className="bg-[#2C3E42] text-white px-8 py-3 rounded-md">Applicants</Link>}
 
             {!isUser && <MessagesDropdown />}
           </div>

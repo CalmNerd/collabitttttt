@@ -160,7 +160,7 @@ const MessagesDropdown = () => {
             {/* Trigger Button */}
             <motion.button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`flex cursor-pointer items-center min-w-80 justify-between px-4 py-3 bg-slate-700 text-white border-2 ${isOpen ? 'border-black rounded-b-none border-b-0' : 'border-black'} rounded-lg hover:bg-slate-600 transition-colors`}
+                className={`flex cursor-pointer items-center min-w-[22rem] justify-between px-4 py-3 bg-[#2C3E42] text-white border-2 ${isOpen ? 'border-black rounded-b-none border-b-0' : 'border-black'} rounded-lg transition-colors`}
             >
                 <span className="font-normal text-base">Messages</span>
                 <motion.div
@@ -179,7 +179,7 @@ const MessagesDropdown = () => {
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        className="absolute top-full -mt-0 right-0 w-80 bg-white rounded-lg rounded-t-none border-2 border-t-0 border-black shadow-xl z-10 overflow-hidden"
+                        className="absolute top-full -mt-0 right-0 w-[22rem] bg-white rounded-lg rounded-t-none border-2 border-t-0 border-black shadow-xl z-10 overflow-hidden"
                     >
                         <motion.div variants={contentVariants} initial="hidden" animate="visible">
                             {/* Tabs Section */}
@@ -208,7 +208,7 @@ const MessagesDropdown = () => {
                             </div>
 
                             {/* Messages List */}
-                            <div className="max-h-80 overflow-y-auto hide-scrollbar font-big-shoulder">
+                            <div className="max-h-80 overflow-y-auto hide-scrollbar">
                                 {roomsLoading ? (
                                     <>
                                         {[...Array(3)].map((_, index) => (
@@ -252,7 +252,7 @@ const MessagesDropdown = () => {
                                                             <div className="w-14 h-14 bg-teal-600 rounded-full flex items-center justify-center">
                                                                 {/* {otherUser?.influencer?.profilePicture || otherUser?.brand?.profilePicture ? ( */}
                                                                     <img
-                                                                        src={otherUser?.influencer?.profilePicture || otherUser?.brand?.profilePicture || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"}
+                                                                        src={otherUser?.influencer?.profilePicture || otherUser?.brand?.brandLogo || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"}
                                                                         alt="Profile"
                                                                         className="w-14 h-14 rounded-full object-cover"
                                                                     />
@@ -274,9 +274,9 @@ const MessagesDropdown = () => {
                                                     </div>
 
                                                     <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center gap-1 justify-between mb-1">
+                                                        <div className="flex items-center gap-4 justify-between mb-1">
                                                             <div className="flex items-center">
-                                                                <h4 className="text-lg font-normal text-gray-900 mr-2">
+                                                                <h4 className="text-lg text-gray-900 mr-2 truncate">
                                                                     {truncateUsername(otherUser?.influencer?.fullName ? otherUser?.influencer?.fullName : otherUser?.brand?.fullName || otherUser?.username)}
                                                                 </h4>
                                                                 {otherUser.role && (
@@ -285,10 +285,10 @@ const MessagesDropdown = () => {
                                                                     </div>
                                                                 )}
                                                                 <span className="px-1 py-0.5 text-xs  border border-black capitalize">
-                                                                    {otherUser?.influencer?.category || otherUser?.brand?.category}
+                                                                    {otherUser?.influencer?.category || otherUser?.brand?.category || 'Brand'}
                                                                 </span>
                                                             </div>
-                                                            <span className="text-sm text-gray-500">
+                                                            <span className="text-sm text-gray-500 truncate">
                                                                 {room.lastMessage?.createdAt
                                                                     ? formatDistanceToNow(new Date(room.lastMessage.createdAt), { addSuffix: true })
                                                                     : formatDistanceToNow(new Date(room.updatedAt), { addSuffix: true })
@@ -314,18 +314,22 @@ const MessagesDropdown = () => {
                                         {filteredRooms.slice(4, 7).map((room: any, index: number) => {
                                             const otherUser = getOtherUser(room);
                                             return (
-                                                <Image 
+                                                <div 
                                                     key={room.id}
-                                                    src={otherUser?.influencer?.profilePicture || otherUser?.brand?.profilePicture || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"} 
-                                                    alt="Profile" 
-                                                    width={40} 
-                                                    height={40} 
-                                                    className={`h-10 w-10 rounded-full ${index > 0 ? `absolute -right-${index * 7}` : ''}`}
-                                                />
+                                                    className={`${index > 0 ? `-ml-4` : ''} relative`}
+                                                >
+                                                    <Image 
+                                                        src={otherUser?.influencer?.profilePicture || otherUser?.brand?.brandLogo || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"} 
+                                                        alt="Profile" 
+                                                        width={40} 
+                                                        height={40} 
+                                                        className="h-10 w-10 rounded-full border border-white"
+                                                    />
+                                                </div>
                                             );
                                         })}
                                         {filteredRooms.length > 7 && (
-                                            <div className='text-sm h-10 w-10 rounded-full shrink-0 bg-orange-500 text-white flex items-center justify-center absolute -right-21'>
+                                            <div className='text-sm h-10 w-10 rounded-full shrink-0 bg-orange-500 text-white flex items-center justify-center -ml-4 relative border border-white'>
                                                 +{filteredRooms.length - 7}
                                             </div>
                                         )}
