@@ -15,6 +15,7 @@ import { useViewInfluencer } from "@/hooks/useViewInfluencer";
 import { Influencer } from "@/types/influencer";
 import { formatNumber } from "@/lib/utils/validators";
 import { YouTubeChannelResponse, UserMeResponse } from "@/lib/types/social";
+import { YouTubeData, MetaData } from "@/lib/types/new-social";
 import Carousel from "../business-matching-influencer/Carousel";
 import { useInfluencerStore } from "@/stores/influencer";
 import MultipleSelector from "@/components/ui/multiselect";
@@ -785,8 +786,8 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
 };
 
 interface StatsGridProps {
-    channelAnalytics: YouTubeChannelResponse['data'] | null;
-    instagramMetrics: any | null;
+    channelAnalytics: YouTubeChannelResponse['data'] | YouTubeData | null;
+    instagramMetrics: any | MetaData | null;
     influencerData: Influencer | null;
     hasYouTube: boolean;
     hasMeta: boolean;
@@ -796,14 +797,14 @@ const StatsGrid: React.FC<StatsGridProps> = ({ channelAnalytics, instagramMetric
     // Priority: YouTube over Instagram for follower count and engagement
     const followerCount = hasYouTube && channelAnalytics?.channel?.statistics?.subscriberCount
         ? channelAnalytics.channel.statistics.subscriberCount
-        : hasMeta && instagramMetrics?.accountMetrics?.followersCount
-            ? instagramMetrics.accountMetrics.followersCount
+        : hasMeta && (instagramMetrics?.accountMetrics?.followersCount || instagramMetrics?.followersCount)
+            ? (instagramMetrics?.accountMetrics?.followersCount || instagramMetrics?.followersCount)
             : influencerData?.followerCount || 0;
 
     const engagementRate = hasYouTube && channelAnalytics?.engagementRate
         ? `${channelAnalytics.engagementRate}%`
-        : hasMeta && instagramMetrics?.engagementMetrics?.averageEngagementRate
-            ? `${instagramMetrics.engagementMetrics.averageEngagementRate}%`
+        : hasMeta && (instagramMetrics?.engagementMetrics?.averageEngagementRate || instagramMetrics?.averageEngagementRate)
+            ? `${instagramMetrics?.engagementMetrics?.averageEngagementRate || instagramMetrics?.averageEngagementRate}%`
             : 'N/A';
 
     return (
@@ -877,7 +878,6 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
     const { youtubeChannel: hookYoutubeChannel, instagramMetrics, isLoading: socialLoading, fetchYouTubeChannel, fetchInstagramMetrics, reset } = useSocial();
     const {
         influencer,
-        youtubeChannel: influencerYoutubeChannel,
         loading: influencerLoading,
     } = useViewInfluencer(influencerId || 0);
 
@@ -885,8 +885,9 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
         ? influencer?.user || null
         : (propUserData || hookUserData || null);
 
+    // For own profile view only - influencer view uses data from API response
     const youtubeChannel = isInfluencerView
-        ? influencerYoutubeChannel
+        ? null
         : (propYoutubeChannel || hookYoutubeChannel);
 
     const isLoading = isInfluencerView
@@ -900,15 +901,19 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
         }
     }, [isInfluencerView, influencerId, reset]);
 
+    // Only fetch user data and social data for own profile view - completely separate from influencer view
     useEffect(() => {
         if (!isInfluencerView) {
             fetchUserData();
         }
     }, [isInfluencerView, fetchUserData]);
 
-    // Smart fetching based on connected platforms
+    // Fetch social media data only for own profile view - never for influencer view
     useEffect(() => {
-        if (!isInfluencerView && userData) {
+        // Extra safety check to ensure this never runs for influencer view
+        if (isInfluencerView) return;
+        
+        if (userData) {
             const hasYouTube = !!userData.youtubeAccessToken;
             const hasMeta = !!userData.metaAccessToken;
 
@@ -930,6 +935,26 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
     const getMetaAccessToken = () => {
         if (!userData) return null;
         return userData.metaAccessToken || null;
+    };
+
+    const getYoutubeConnectedStatus = () => {
+        if (isInfluencerView) {
+            // For influencer view, check if youtubeData exists
+            return !!influencer?.youtubeData;
+        } else {
+            // For own profile view, check access token
+            return !!getYoutubeAccessToken();
+        }
+    };
+
+    const getMetaConnectedStatus = () => {
+        if (isInfluencerView) {
+            // For influencer view, check if metaData exists
+            return !!influencer?.metaData;
+        } else {
+            // For own profile view, check access token
+            return !!getMetaAccessToken();
+        }
     };
 
     const getInfluencerData = () => {
@@ -954,8 +979,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
                     <ProfileCard
                         influencerData={influencerData}
                         userData={userData}
-                        youtubeConnected={!!getYoutubeAccessToken()}
-                        metaConnected={!!getMetaAccessToken()}
+                        youtubeConnected={getYoutubeConnectedStatus()}
+                        metaConnected={getMetaConnectedStatus()}
                         bannerUrl={isInfluencerPurchased ? influencerData?.profilePicture || null : null}
                         isLoading={isLoading}
                         isInfluencerView={isInfluencerView}
@@ -964,11 +989,11 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
                 </div>
 
                 <StatsGrid
-                    channelAnalytics={youtubeChannel}
-                    instagramMetrics={instagramMetrics}
+                    channelAnalytics={isInfluencerView ? (influencer?.youtubeData || null) : youtubeChannel}
+                    instagramMetrics={isInfluencerView ? (influencer?.metaData || null) : instagramMetrics}
                     influencerData={influencerData}
-                    hasYouTube={!!youtubeChannel}
-                    hasMeta={!!instagramMetrics}
+                    hasYouTube={isInfluencerView ? !!influencer?.youtubeData : !!youtubeChannel}
+                    hasMeta={isInfluencerView ? !!influencer?.metaData : !!instagramMetrics}
                 />
 
                 {influencerData?.collaborations && (
@@ -982,12 +1007,24 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
                 ) : (
                     <>
                         {/* Show analytics based on what we actually fetched */}
-                        {youtubeChannel ? (
-                            <AnalyticsDashboard />
-                        ) : instagramMetrics ? (
-                            <MetaAnalyticsDashboard />
+                        {isInfluencerView ? (
+                            // For influencer view, check which data is available and pass as props
+                            influencer?.youtubeData ? (
+                                <AnalyticsDashboard youtubeData={influencer.youtubeData} />
+                            ) : influencer?.metaData ? (
+                                <MetaAnalyticsDashboard metaData={influencer.metaData} />
+                            ) : (
+                                <AnalyticsDashboard youtubeData={null} />
+                            )
                         ) : (
-                            <AnalyticsDashboard />
+                            // For own profile view, use hooks (existing behavior)
+                            youtubeChannel ? (
+                                <AnalyticsDashboard />
+                            ) : instagramMetrics ? (
+                                <MetaAnalyticsDashboard />
+                            ) : (
+                                <AnalyticsDashboard />
+                            )
                         )}
                     </>
                 )}

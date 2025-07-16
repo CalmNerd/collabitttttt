@@ -1,4 +1,6 @@
 import { User } from "@/lib/types/auth";
+import { MetaData, YouTubeData } from "@/lib/types/new-social";
+import { InstagramMetricsResponse, YouTubeChannelResponse } from "@/lib/types/social";
 
 export interface Influencer {
   influencerId: number;
@@ -25,6 +27,8 @@ export interface Influencer {
   isAddedToWishlist: boolean;
   collaborations: Collaboration[];
   user?: User;
+  youtubeData?: YouTubeData | null;
+  metaData?: MetaData | null;
 }
 
 export interface Collaboration {

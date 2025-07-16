@@ -1,9 +1,17 @@
 import React from 'react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 import { useSocial } from '@/hooks/useSocial';
+import { YouTubeData } from '@/lib/types/new-social';
 
-const AnalyticsDashboard = () => {
+interface AnalyticsDashboardProps {
+    youtubeData?: YouTubeData | null;
+}
+
+const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ youtubeData: propYoutubeData }) => {
     const { youtubeChannel } = useSocial();
+
+    // Use prop data for influencer view, hook data for own profile view
+    const activeYoutubeData = propYoutubeData || youtubeChannel;
 
     // Default empty data for charts when no YouTube data is available
     const defaultGenderData = [
@@ -38,13 +46,13 @@ const AnalyticsDashboard = () => {
     ];
 
     // Use actual data if available, otherwise use default data
-    const genderData = youtubeChannel ? youtubeChannel.gender.rows.map(row => ({
+    const genderData = activeYoutubeData ? activeYoutubeData.gender.rows.map(row => ({
         name: row.gender === 'genderUserSpecified' ? 'Other' : row.gender.charAt(0).toUpperCase() + row.gender.slice(1),
         value: row.value,
         color: row.gender === 'female' ? '#2C3E42' : row.gender === 'male' ? '#F5C06A' : '#96CEBD'
     })) : defaultGenderData;
 
-    const ageData = youtubeChannel ? youtubeChannel.ageGender.rows.map(row => {
+    const ageData = activeYoutubeData ? activeYoutubeData.ageGender.rows.map(row => {
         const total = row.male + row.female + (row.genderUserSpecified || 0);
         return {
             age: row.ageGroup.replace('age', ''),
@@ -54,14 +62,14 @@ const AnalyticsDashboard = () => {
     }) : defaultAgeData;
 
     // Find the highest value and set isHighest
-    if (youtubeChannel) {
+    if (activeYoutubeData) {
         const maxValue = Math.max(...ageData.map(item => item.value));
         ageData.forEach(item => {
             item.isHighest = item.value === maxValue;
         });
     }
 
-    const cityData = youtubeChannel ? youtubeChannel.geography.rows
+    const cityData = activeYoutubeData ? activeYoutubeData.geography.rows
         .sort((a, b) => b.value - a.value)
         .slice(0, 10)
         .map(row => ({
@@ -69,26 +77,26 @@ const AnalyticsDashboard = () => {
             value: row.value
         })) : defaultCityData;
 
-    const performanceMetrics = youtubeChannel ? [
+    const performanceMetrics = activeYoutubeData && activeYoutubeData.channel ? [
         { 
             label: 'Views per post', 
-            value: Math.round(youtubeChannel.analytics.views / Number(youtubeChannel.channel.statistics.videoCount)).toString() 
+            value: Math.round(activeYoutubeData.analytics.views / Number(activeYoutubeData.channel.statistics.videoCount)).toString() 
         },
         { 
             label: 'Average comments to like ratio', 
-            value: (youtubeChannel.analytics.comments / youtubeChannel.analytics.likes).toFixed(2) 
+            value: (activeYoutubeData.analytics.comments / activeYoutubeData.analytics.likes).toFixed(2) 
         },
         { 
             label: 'Average comments per post', 
-            value: (youtubeChannel.analytics.comments / Number(youtubeChannel.channel.statistics.videoCount)).toFixed(2) 
+            value: (activeYoutubeData.analytics.comments / Number(activeYoutubeData.channel.statistics.videoCount)).toFixed(2) 
         },
         { 
             label: 'Average saves per post', 
-            value: Math.round(youtubeChannel.analytics.shares / Number(youtubeChannel.channel.statistics.videoCount)).toString() 
+            value: Math.round(activeYoutubeData.analytics.shares / Number(activeYoutubeData.channel.statistics.videoCount)).toString() 
         },
         { 
             label: 'Average likes per Post', 
-            value: Math.round(youtubeChannel.analytics.likes / Number(youtubeChannel.channel.statistics.videoCount)).toString() 
+            value: Math.round(activeYoutubeData.analytics.likes / Number(activeYoutubeData.channel.statistics.videoCount)).toString() 
         }
     ] : defaultPerformanceMetrics;
 
@@ -118,7 +126,7 @@ const AnalyticsDashboard = () => {
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <div className="text-6xl font-bold text-[#515162] font-['Big_Shoulders_Display'] uppercase">
-                    {youtubeChannel ? Math.round(genderData.reduce((max, current) => current.value > max.value ? current : max).value) : 0}%
+                    {activeYoutubeData ? Math.round(genderData.reduce((max, current) => current.value > max.value ? current : max).value) : 0}%
                 </div>
                 <div className="text-lg text-[#696979] mt-2">{cityData[0]?.city || 'No Data'}</div>
             </div>
@@ -154,10 +162,10 @@ const AnalyticsDashboard = () => {
                         </h2>
                         <div className="flex items-center gap-4 mb-2">
                             <span className="text-4xl text-[#7A7B8E] uppercase">
-                                {youtubeChannel ? genderData.reduce((max, current) => current.value > max.value ? current : max).name : 'No Data'}
+                                {activeYoutubeData ? genderData.reduce((max, current) => current.value > max.value ? current : max).name : 'No Data'}
                             </span>
                             <span className="text-lg text-[#7A7B8E]">
-                                {youtubeChannel ? Math.round(genderData.reduce((max, current) => current.value > max.value ? current : max).value) : 0}%
+                                {activeYoutubeData ? Math.round(genderData.reduce((max, current) => current.value > max.value ? current : max).value) : 0}%
                             </span>
                         </div>
                     </div>
@@ -175,8 +183,8 @@ const AnalyticsDashboard = () => {
                             Audience Age
                         </h2>
                         <div className="flex items-center gap-4 mb-2">
-                            <span className="text-4xl text-[#7A7B8E] uppercase">{youtubeChannel ? (ageData.find(d => d.isHighest)?.age || 'N/A') : 'No Data'}</span>
-                            <span className="text-lg text-[#7A7B8E]">{youtubeChannel ? Math.round(ageData.find(d => d.isHighest)?.value || 0) : 0}%</span>
+                            <span className="text-4xl text-[#7A7B8E] uppercase">{activeYoutubeData ? (ageData.find(d => d.isHighest)?.age || 'N/A') : 'No Data'}</span>
+                            <span className="text-lg text-[#7A7B8E]">{activeYoutubeData ? Math.round(ageData.find(d => d.isHighest)?.value || 0) : 0}%</span>
                         </div>
                     </div>
 
@@ -236,7 +244,7 @@ const AnalyticsDashboard = () => {
                     <div className="flex items-center gap-4">
                         <span className="text-4xl text-[#515162] uppercase">{cityData[0]?.city || 'No Data'}</span>
                         <span className="text-lg text-[#696979]">
-                            {youtubeChannel ? Math.round((cityData[0]?.value || 0) / youtubeChannel.analytics.views * 100) : 0}%
+                            {activeYoutubeData ? Math.round((cityData[0]?.value || 0) / activeYoutubeData.analytics.views * 100) : 0}%
                         </span>
                     </div>
                 </div>
