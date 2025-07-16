@@ -32,6 +32,7 @@ interface Profile {
   category?: string;
   lastMessage?: string;
   unreadCount?: number;
+  role?: string;
 }
 
 function formatTimeAgo(dateString: string): string {
@@ -596,7 +597,7 @@ const UserMessages = () => {
                         image={profile.imageSource}
                         selectedId={selectedId}
                         setSelectedId={handleCardSelection}
-                        category={profile.category || ""}
+                        category={profile.category || profile.role || "user"}
                       />
                     ))
                   ) : (
@@ -680,7 +681,7 @@ const UserMessages = () => {
                                 image={otherUser.influencer?.profilePicture || otherUser.brand?.profilePicture || "https://img.freepik.com/free-vector/illustration-businessman_53876-5856.jpg"}
                                 selectedId={selectedId}
                                 setSelectedId={handleCardSelection}
-                                category={otherUser.influencer?.category || ""}
+                                category={otherUser.influencer?.category || otherUser.role || "user"}
                                 lastMessage={lastMessage}
                                 unreadCount={unreadCount}
                               />
