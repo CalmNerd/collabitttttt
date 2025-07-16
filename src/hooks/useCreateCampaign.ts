@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { campaignApi, checkSimilarCampaigns } from '@/lib/api/campaigns';
+import { campaignApi, checkSimilarCampaigns, UpdateCampaignRequest } from '@/lib/api/campaigns';
 import { CampaignsResponse } from '@/lib/types/campaign';
 
 interface CreateCampaignRequest {
@@ -44,6 +44,22 @@ export const useCreateCampaign = () => {
     }
   };
 
+  const updateCampaign = async (id: string, data: UpdateCampaignRequest): Promise<CampaignsResponse> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      const response = await campaignApi.updateCampaign(id, data);
+      return response;
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to update campaign';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const checkCampaignName = async (name: string) => {
     try {
       const response = await checkSimilarCampaigns(name);
@@ -56,6 +72,7 @@ export const useCreateCampaign = () => {
 
   return {
     createCampaign,
+    updateCampaign,
     checkCampaignName,
     isLoading,
     error,

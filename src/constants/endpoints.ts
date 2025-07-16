@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
         list: '/campaigns',
         create: '/campaigns',
         detail: (id: string) => `/campaigns/${id}`,
+        update: (id: string) => `/campaigns/${id}`,
         apply: (id: string) => `/campaigns/${id}/apply`,
         applications: (id: string) => `/campaigns/${id}/applications`,
         applied: '/campaigns/applied',

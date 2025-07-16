@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import Pagination from '@/components/shared/Marketplace/Pagination';
+import EditCampaignDialog from '@/components/brand/EditCampaignDialog';
 import api from '@/lib/api/axios';
 import { API_ENDPOINTS } from '@/constants/endpoints';
 import { Campaign, CampaignApplicant, InfluencerCategory } from '@/lib/types/campaign';
@@ -47,7 +48,7 @@ const CampaignApplicantsPage = () => {
     const [limit, setLimit] = useState(defaultLimit);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedEntries, setSelectedEntries] = useState<number[]>([]);
-    
+
     // Add mounted state to prevent hydration mismatch
     const [mounted, setMounted] = useState(false);
 
@@ -59,7 +60,7 @@ const CampaignApplicantsPage = () => {
     // Fetch campaign details
     const fetchCampaign = useCallback(async () => {
         if (!id) return;
-        
+
         setLoading(true);
         setError(null);
         try {
@@ -79,7 +80,7 @@ const CampaignApplicantsPage = () => {
     // Fetch applicants
     const fetchApplicants = useCallback(async (page = 1, status = activeTab) => {
         if (!id) return;
-        
+
         setModalLoading(true);
         setModalError(null);
         try {
@@ -211,7 +212,7 @@ const CampaignApplicantsPage = () => {
 
     return (
         <div className="min-h-screen bg-[#F3F2EF]">
-            <div className="bg-white w-full max-w-[90rem] lg:w-[60%] min-h-screen px-4 border mx-auto flex flex-col">
+            <div className="bg-white w-full max-w-[90rem] lg:w-[60%] min-h-screen border mx-auto flex flex-col">
                 {/* Header - Card Style */}
                 <div className="flex flex-col items-center border-b border-gray-200 relative flex-shrink-0">
                     <div className="bg-gray-100 min-h-28 w-full p-8 flex flex-col items-center border-b border-gray-200 relative">
@@ -236,7 +237,13 @@ const CampaignApplicantsPage = () => {
                     ) : error ? (
                         <div className="text-red-600 w-full text-center py-4">{error}</div>
                     ) : campaign && (
-                        <div className="relative flex min-h-32 flex-col items-start w-full">
+                        <div className="relative flex min-h-32 flex-col items-start px-4 w-full">
+                            <div className='absolute -top-0 right-24'>
+                                <EditCampaignDialog
+                                    campaign={campaign}
+                                    onSave={fetchCampaign}
+                                />
+                            </div>
                             <div className="absolute -top-14 flex items-start px-8 gap-4 w-full flex-col mb-4">
                                 <div className="relative w-28 h-28 overflow-hidden border-2 border-gray-200">
                                     <img
@@ -258,7 +265,7 @@ const CampaignApplicantsPage = () => {
                     )}
                 </div>
                 {/* Content */}
-                <div className="flex-1 ">
+                <div className="flex-1 px-4">
                     {/* Requirements Section Skeleton/Error */}
                     {loading ? (
                         <div className="mb-8 animate-pulse">
@@ -331,7 +338,7 @@ const CampaignApplicantsPage = () => {
                             {/* Details Section */}
                             <div className="mb-6 bg-gray-50 rounded-lg px-4 py-2">
                                 <h2 className="text-lg font-bold mb-2">Details</h2>
-                                <p className="text-gray-700">{campaign.description}</p>
+                                <p className="text-gray-700 break-words">{campaign.description}</p>
                             </div>
                         </>
                     )}

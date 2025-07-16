@@ -2,6 +2,13 @@ import { API_ENDPOINTS } from '@/constants/endpoints';
 import { CampaignsResponse, CampaignFilters, Campaign, AppliedCampaignsResponse } from '@/lib/types/campaign';
 import api from './axios';
 
+export interface UpdateCampaignRequest {
+  name?: string;
+  description?: string;
+  banner?: string;
+  niche?: string[];
+}
+
 export const campaignApi = {
   // Get campaigns list with pagination and filters
   getCampaigns: async (filters?: CampaignFilters): Promise<CampaignsResponse> => {
@@ -38,6 +45,12 @@ export const campaignApi = {
   // Create new campaign
   createCampaign: async (campaignData: Partial<Campaign>): Promise<CampaignsResponse> => {
     const response = await api.post(API_ENDPOINTS.campaigns.create, campaignData);
+    return response.data;
+  },
+
+  // Update existing campaign
+  updateCampaign: async (id: string, campaignData: UpdateCampaignRequest): Promise<CampaignsResponse> => {
+    const response = await api.patch(API_ENDPOINTS.campaigns.update(id), campaignData);
     return response.data;
   },
 
