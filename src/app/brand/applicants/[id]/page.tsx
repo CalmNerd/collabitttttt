@@ -211,12 +211,12 @@ const CampaignApplicantsPage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-[#F3F2EF]">
-            <div className="bg-white w-full max-w-[90rem] lg:w-[60%] min-h-screen border mx-auto flex flex-col">
+        <div className="min-h-screen bg-[#F3F2EF] sm:pt-20">
+            <div className="bg-white w-full max-w-[90rem] lg:w-[60%] min-h-screen border mx-auto flex flex-col rounded-md">
                 {/* Header - Card Style */}
-                <div className="flex flex-col items-center border-b border-gray-200 relative flex-shrink-0">
-                    <div className="bg-gray-100 min-h-28 w-full p-8 flex flex-col items-center border-b border-gray-200 relative">
-                        <div className="absolute top-2 left-4">
+                <div className="flex flex-col items-center border-b border-gray-200 relative flex-shrink-0 rounded-t-md">
+                    <div className="bg-gray-100 min-h-28 w-full p-8 flex flex-col items-center border-b border-gray-200 relative rounded-t-md">
+                        <div className="absolute sm:-top-16 top-2 left-0">
                             <button
                                 onClick={() => router.back()}
                                 className="text-gray-600 hover:text-gray-800 flex items-center gap-1 border border-gray-200 px-1 py-0.5 font-medium cursor-pointer"
@@ -286,6 +286,12 @@ const CampaignApplicantsPage = () => {
                         <div className="text-red-600 w-full text-center py-4">{error}</div>
                     ) : campaign && (
                         <>
+                            {/* Details Section */}
+                            <div className="mb-6 mt-4">
+                                <h2 className="text-lg font-bold mb-2">Details</h2>
+                                <p className="text-gray-700 break-words">{campaign.description}</p>
+                            </div>
+
                             {/* Requirements Section */}
                             <div className="mb-8">
                                 <h2 className="text-lg font-bold mb-4">Campaign Requirements</h2>
@@ -334,11 +340,6 @@ const CampaignApplicantsPage = () => {
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            {/* Details Section */}
-                            <div className="mb-6 bg-gray-50 rounded-lg px-4 py-2">
-                                <h2 className="text-lg font-bold mb-2">Details</h2>
-                                <p className="text-gray-700 break-words">{campaign.description}</p>
                             </div>
                         </>
                     )}
