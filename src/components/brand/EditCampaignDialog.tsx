@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Pencil, Upload as UploadIcon } from 'lucide-react';
+import { Upload as UploadIcon } from 'lucide-react';
 import Image from 'next/image';
 import { Campaign } from '@/lib/types/campaign';
 import { useCreateCampaign } from '@/hooks/useCreateCampaign';
