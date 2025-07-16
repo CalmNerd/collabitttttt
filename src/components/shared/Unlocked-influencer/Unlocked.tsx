@@ -77,7 +77,7 @@ export const InfluencerCard = ({ influencer, isLoading }: { influencer: Influenc
 
       <Link href={`/${currentRole}/view/${influencer.influencerId}`} target="_self" rel="noopener noreferrer">
         <Image
-          src={influencer.profilePicture || '/Business/Profile2.png'}
+          src={influencer.profilePicture || '/Profile/Profileshow.png'}
           alt={influencer?.fullName || 'Influencer'}
           className='w-24 sm:w-32 h-24 sm:h-32 rounded-full object-cover'
           width={128}
