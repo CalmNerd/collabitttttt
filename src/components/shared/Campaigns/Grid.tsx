@@ -16,7 +16,7 @@ interface GridItemProps {
 
 const GridItem: React.FC<GridItemProps> = ({ title, value, color, isLoading }) => (
   <div
-    className={`flex flex-col min-h-[100px] cursor-pointer justify-start items-start px-4 sm:px-6 py-4 sm:py-5 border border-black rounded-lg gap-2 w-full`}
+    className={`flex flex-col min-h-[100px] justify-start items-start px-4 sm:px-6 py-4 sm:py-5 border border-black rounded-lg gap-2 w-full`}
     style={{ backgroundColor: `${color}30` }}
   >
     <p className=" font-medium text-lg sm:text-xl">{title}</p>
@@ -76,9 +76,9 @@ const Grid = () => {
             <Image
               src="/Business/plus.png"
               alt="Plus Icon"
-              width={32}
-              height={32}
-              className="w-6 h-6 sm:w-8 sm:h-8"
+              width={40}
+              height={40}
+              className="w-10 h-10 sm:w-12 sm:h-12"
             />
             <p className="text-lg sm:text-xl md:text-2xl uppercase text-white  font-light">
               Launch Campaign
@@ -94,7 +94,7 @@ const Grid = () => {
                 height={32}
                 className="w-6 h-6 sm:w-8 sm:h-8"
               />
-              <p className="text-lg sm:text-xl md:text-2xl uppercase text-white  font-light">
+              <p className="text-lg sm:text-xl md:text-2xl uppercase text-left text-white  font-light">
                 Change Your Role
               </p>
             </button>

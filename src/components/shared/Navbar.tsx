@@ -7,6 +7,7 @@ import React, { useState } from "react";
 import { useLogout } from "@/hooks/useLogout";
 import { useCartWishlistStore } from "@/stores/cartWishlistStore";
 import { formatItemCount } from "@/lib/utils";
+import { useUserStore } from "@/stores/userStore";
 
 const Navbar = () => {
   const { logout } = useLogout();
@@ -14,6 +15,7 @@ const Navbar = () => {
   const router = useRouter();
   const currentRole = pathname.split('/')[1]; // first segment of the path
   const { cartCount, wishlistCount } = useCartWishlistStore();
+  const { userData } = useUserStore();
 
   // Check if we're on a role-based route
   const isRoleBasedRoute = ['influencer', 'user', 'brand'].includes(currentRole);
@@ -124,14 +126,15 @@ const Navbar = () => {
                       onClick={() => {
                         router.push(`/${currentRole}/profile`)
                       }}
-                      className="cursor-pointer relative rounded-full overflow-hidden transition-colors hover:bg-gray-900"
+                      className="cursor-pointer relative rounded-full border border-gray-800 overflow-hidden transition-colors hover:bg-gray-900"
                     >
-                      <CircleUser className="text-gray-400 " />
+                      <Image src={userData?.influencer?.profilePicture || "/Profile/Profileshow.png"} alt="Profile" width={32} height={32} className="rounded-full w-8 h-8 shrink-0 object-cover" />
+
                     </button>
                   )}
                   <button
                     onClick={handleLogout}
-                    className="p-2 rounded-full hover:bg-gray-900 transition-colors group"
+                    className="p-2 rounded-full cursor-pointer hover:bg-gray-900 transition-colors group"
                     title="Logout"
                   >
                     <LogOut className="h-5 w-5 text-gray-400 group-hover:text-white" />

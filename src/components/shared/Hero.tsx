@@ -26,11 +26,11 @@ const Hero = () => {
         </div>
       ) : (
         <>
-          {(userData?.influencer?.profilePicture || userData?.brand?.brandLogo) && (
+          {(userData?.influencer?.profilePicture || (userData?.brand?.status === 'approved' && userData?.brand?.brandLogo)) && (
             <Image
-              src={userData?.influencer?.profilePicture || userData?.brand?.brandLogo || '/Profile/Profileshow.png'}
+              src={userData?.influencer?.profilePicture || userData?.brand?.brandLogo || ''}
               alt="Profile"
-              className="rounded-full w-16 h-16 shrink-0 object-cover"
+              className="rounded-full w-16 h-16 shrink-0 object-cover border border-gray-800"
               width={64}
               height={64}
             />
