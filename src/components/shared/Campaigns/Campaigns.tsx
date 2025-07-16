@@ -10,6 +10,7 @@ import MessagesDropdown from "../MessagesDropdown";
 import Link from "next/link";
 import MultipleSelector, { Option } from "@/components/ui/multiselect";
 import { useUser } from "@/hooks/useUser";
+import Pagination from "../Marketplace/Pagination";
 
 // Format date function
 const formatDate = (dateString: string) => {
@@ -26,48 +27,6 @@ const DEFAULT_CAMPAIGN_IMAGE = '/campaign.png';
 
 // Define an SVG data URI for the no campaigns image
 const NO_CAMPAIGNS_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'%3E%3C/path%3E%3Cpath d='M13 2v7h7'%3E%3C/path%3E%3Ccircle cx='12' cy='13' r='4'%3E%3C/circle%3E%3Cline x1='12' y1='9' x2='12' y2='17'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='16' y2='13'%3E%3C/line%3E%3C/svg%3E";
-
-const CampaignPagination = ({
-  currentPage,
-  totalPages,
-  onPageChange
-}: {
-  currentPage: number,
-  totalPages: number,
-  onPageChange: (page: number) => void
-}) => {
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
-
-  return (
-    <div className="flex items-center justify-center mt-8 gap-2">
-      <button
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
-        className={`px-4 py-2 rounded-md ${currentPage === 1 ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
-      >
-        Previous
-      </button>
-
-      {pages.map(page => (
-        <button
-          key={page}
-          onClick={() => onPageChange(page)}
-          className={`w-10 h-10 rounded-md ${currentPage === page ? 'bg-[#F37321] text-white' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
-        >
-          {page}
-        </button>
-      ))}
-
-      <button
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages}
-        className={`px-4 py-2 rounded-md ${currentPage === totalPages ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
-      >
-        Next
-      </button>
-    </div>
-  );
-};
 
 const FilterModal = ({
   isOpen,
@@ -721,10 +680,10 @@ const Campaigns = () => {
 
         {/* Pagination */}
         {campaigns && campaigns.length > 0 && meta && (
-          <CampaignPagination
+          <Pagination
             currentPage={meta.page}
             totalPages={meta.totalPages}
-            onPageChange={(page) => {
+            onPageChange={(page: number) => {
               const newFilters = { ...currentFilters, page };
               setCurrentFilters(newFilters);
 
@@ -734,6 +693,32 @@ const Campaigns = () => {
                 handleAppliedCampaignsPageChange(page);
               } else {
                 handleNewCampaignsPageChange(page);
+              }
+            }}
+            onPreviousPage={() => {
+              const newPage = meta.page - 1;
+              const newFilters = { ...currentFilters, page: newPage };
+              setCurrentFilters(newFilters);
+
+              if (isInfluencer && activeTab === "your") {
+                handleInfluencerCampaignsPageChange(newPage);
+              } else if (isInfluencer && activeTab === "applied") {
+                handleAppliedCampaignsPageChange(newPage);
+              } else {
+                handleNewCampaignsPageChange(newPage);
+              }
+            }}
+            onNextPage={() => {
+              const newPage = meta.page + 1;
+              const newFilters = { ...currentFilters, page: newPage };
+              setCurrentFilters(newFilters);
+
+              if (isInfluencer && activeTab === "your") {
+                handleInfluencerCampaignsPageChange(newPage);
+              } else if (isInfluencer && activeTab === "applied") {
+                handleAppliedCampaignsPageChange(newPage);
+              } else {
+                handleNewCampaignsPageChange(newPage);
               }
             }}
           />
