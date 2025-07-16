@@ -34,6 +34,8 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
   const isLoadingOlderMessages = useRef<boolean>(false);
   const loadThreshold = useRef<number>(100);
   const [isAcceptingTerms, setIsAcceptingTerms] = useState<boolean>(false);
+  const [acceptLoading, setAcceptLoading] = useState<boolean>(false);
+  const [declineLoading, setDeclineLoading] = useState<boolean>(false);
   const [isTermsAccepted, setIsTermsAccepted] = useState<boolean>(false);
   const [isLoadingChatHistory, setIsLoadingChatHistory] = useState<boolean>(false);
   const [chatHistoryError, setChatHistoryError] = useState<string | null>(null);
@@ -51,6 +53,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     }
 
     setIsAcceptingTerms(true);
+    setAcceptLoading(true);
     const roomId = [currentUserId, selectedId].sort().join('-');
     
     chatApi.socketEvents.emit.termsCondition(socket, {
@@ -68,6 +71,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     }
 
     setIsAcceptingTerms(true);
+    setDeclineLoading(true);
     const roomId = [currentUserId, selectedId].sort().join('-');
     
     chatApi.socketEvents.emit.termsCondition(socket, {
@@ -152,6 +156,8 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     // Reset all states when switching chats
     console.log('Switching to new chat, resetting all states');
     setIsAcceptingTerms(false);
+    setAcceptLoading(false);
+    setDeclineLoading(false);
     setIsTermsAccepted(false);
     setTermAndCondition("");
     setIsLoadingChatHistory(false);
@@ -419,6 +425,8 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
       console.log('Is Terms Accepted before update:', isTermsAccepted);
       
       setIsAcceptingTerms(false);
+      setAcceptLoading(false);
+      setDeclineLoading(false);
       
       if (response === 'Term and Conditon Accepted') {
         console.log('Setting terms as accepted');
@@ -636,43 +644,60 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
             </div>
           </div>
         ) : (!termAndCondition || termAndCondition === '') ? (
-          <div className="flex h-[calc(100vh-210px)] flex-col items-center justify-center gap-4">
-            <div className="text-sm text-gray-500">
-              By using this chat, you agree to our <a href="/terms" className="text-blue-500">Terms of Service</a> and <a href="/privacy" className="text-blue-500">Privacy Policy</a>.
-            </div>
-            <div className="text-sm text-gray-500 flex gap-2">
-              <button 
-                onClick={handleTermsAccept}
-                disabled={isAcceptingTerms}
-                className="text-blue-500 bg-white cursor-pointer border-2 border-blue-500 rounded-md px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                {isAcceptingTerms && <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-blue-500"></div>}
-                Accept
-              </button>
-              <button 
-                onClick={handleTermsDecline}
-                disabled={isAcceptingTerms}
-                className="text-red-500 bg-white cursor-pointer border-2 border-red-500 rounded-md px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                {isAcceptingTerms && <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-red-500"></div>}
-                Decline
-              </button>
+          <div className="flex h-[calc(100vh-210px)] overflow-y-auto flex-col items-center justify-center px-4">
+            <div className="bg-white border border-gray-300 rounded-md p-4 max-w-sm w-full shadow-lg">
+              <div className="text-center mb-3">
+                <h4 className="text-lg font-semibold text-gray-800">Terms & Conditions</h4>
+              </div>
+              
+              <div className="text-xs text-gray-600 mb-4 max-h-20 overflow-y-auto space-y-1">
+                <p>• All payments must be made only through this app.</p>
+                <p>• Do not pay outside the platform under any circumstance.</p>
+                <p>• We are not responsible for any external transactions.</p>
+                <p>• Violations may lead to account suspension.</p>
+              </div>
+              
+              <div className="flex gap-2">
+                <button 
+                  onClick={handleTermsAccept}
+                  disabled={isAcceptingTerms}
+                  className="flex-1 cursor-pointer bg-[#F37321] text-white text-sm py-2 px-3 rounded hover:bg-[#e65a0d] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1"
+                >
+                  {acceptLoading && <div className="animate-spin rounded-full h-3 w-3 border border-white border-t-transparent"></div>}
+                  {acceptLoading ? 'Accepting...' : 'Accept'}
+                </button>
+                <button 
+                  onClick={handleTermsDecline}
+                  disabled={isAcceptingTerms}
+                  className="flex-1 cursor-pointer bg-gray-200 text-gray-700 text-sm py-2 px-3 rounded hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1"
+                >
+                  {declineLoading && <div className="animate-spin rounded-full h-3 w-3 border border-gray-700 border-t-transparent"></div>}
+                  {declineLoading ? 'Declining...' : 'Decline'}
+                </button>
+              </div>
             </div>
           </div>
         ) : termAndCondition === 'rejected' ? (
-          <div className="flex h-[calc(100vh-210px)] flex-col items-center justify-center gap-4">
-            <div className="text-sm text-red-500">
-              You have declined the Terms and Conditions. Chat functionality is disabled.
-            </div>
-            <div className="text-sm text-gray-500 flex gap-2">
-              <button 
-                onClick={handleTermsAccept}
-                disabled={isAcceptingTerms}
-                className="text-blue-500 bg-white cursor-pointer border-2 border-blue-500 rounded-md px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                {isAcceptingTerms && <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-blue-500"></div>}
-                Accept Terms
-              </button>
+          <div className="flex h-[calc(100vh-210px)] w-full flex-col items-center justify-center px-4">
+            <div className="bg-white border border-red-300 rounded-md p-4 max-w-sm w-full shadow-lg">
+              <div className="text-center mb-3">
+                <h4 className="text-lg font-semibold text-red-600">Terms Declined</h4>
+              </div>
+              
+              <div className="text-xs text-gray-600 mb-4 text-center">
+                You have declined the Terms and Conditions. Chat functionality is disabled.
+              </div>
+              
+              <div className="flex justify-center">
+                <button 
+                  onClick={handleTermsAccept}
+                  disabled={isAcceptingTerms}
+                  className="bg-[#F37321] cursor-pointer text-white text-sm py-2 px-4 rounded hover:bg-[#e65a0d] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1"
+                >
+                  {acceptLoading && <div className="animate-spin rounded-full h-3 w-3 border border-white border-t-transparent"></div>}
+                  {acceptLoading ? 'Accepting...' : 'Accept Terms'}
+                </button>
+              </div>
             </div>
           </div>
         ) :        
@@ -803,9 +828,9 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
             <button
               type="submit"
               disabled={!isTermsAccepted}
-              className="h-10 w-10 mr-2 flex justify-center items-center text-xl cursor-pointer text-gray-700 hover:text-orange-500 transition-colors duration-150 disabled:text-gray-400 disabled:cursor-not-allowed"
+              className="h-full w-10 flex justify-center items-center text-xl cursor-pointer text-gray-700 hover:text-orange-500 transition-colors duration-150 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
             >
-              <Send />
+              <Send className="w-6 h-6" />
             </button>
           </form>
         )}
