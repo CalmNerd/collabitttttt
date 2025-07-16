@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import UploadModal from './UploadModal';
@@ -117,6 +117,15 @@ const JoinCampaigns = () => {
     status: 'ongoing'
   });
 
+  // Add loading state for search/filter operations
+  const [isSearchFilterLoading, setIsSearchFilterLoading] = useState(false);
+  
+  // Add search debounce timeout ref
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Track when a search/filter operation was initiated
+  const [searchFilterInitiated, setSearchFilterInitiated] = useState(false);
+
   const {
     campaigns,
     meta,
@@ -138,6 +147,35 @@ const JoinCampaigns = () => {
 
   // Add a state to track if campaign was selected from state
   const [isStatePassedCampaign, setIsStatePassedCampaign] = useState(false);
+
+  // Effect to clear search/filter loading when campaigns data updates
+  useEffect(() => {
+    // Only clear loading if we initiated a search/filter and the API call is complete
+    if (isSearchFilterLoading && searchFilterInitiated && !campaignsLoading) {
+      // Small delay to ensure the campaigns array has been updated
+      setTimeout(() => {
+        setIsSearchFilterLoading(false);
+        setSearchFilterInitiated(false);
+        
+        // Always select first campaign from new results (or null if no results)
+        if (campaigns.length > 0) {
+          setSelectedCampaign(campaigns[0]);
+          setIsStatePassedCampaign(false);
+        } else {
+          setSelectedCampaign(null);
+        }
+      }, 100);
+    }
+  }, [campaigns, campaignsLoading, isSearchFilterLoading, searchFilterInitiated]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Update the initial campaign selection effect
   useEffect(() => {
@@ -206,22 +244,58 @@ const JoinCampaigns = () => {
     fetchCampaignDetails();
   }, [selectedCampaign?.id]);
 
-  // Update filters when search changes
+  // Update filters when search changes (with debouncing)
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newFilters = { ...filters, search: e.target.value };
+    const searchValue = e.target.value;
+    const newFilters = { ...filters, search: searchValue };
     setFilters(newFilters);
-    handleFilterChange(newFilters);
+    
+    // Clear previous timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+    
+    // Set loading state and clear selected campaign immediately for UI feedback
+    setIsSearchFilterLoading(true);
+    setSelectedCampaign(null);
+    setIsStatePassedCampaign(false);
+    
+    // For empty search, make immediate API call, otherwise debounce
+    if (searchValue.trim() === '') {
+      setSearchFilterInitiated(true);
+      handleFilterChange(newFilters);
+    } else {
+      // Debounce the actual API call for non-empty search
+      searchTimeoutRef.current = setTimeout(() => {
+        setSearchFilterInitiated(true);
+        handleFilterChange(newFilters);
+      }, 300); // 300ms delay
+    }
   };
 
   // Handle filter changes
   const handleFilterUpdate = (newFilters: CampaignFilters) => {
     setFilters(newFilters);
+    
+    // Set loading state and clear selected campaign
+    setIsSearchFilterLoading(true);
+    setSearchFilterInitiated(true);
+    setSelectedCampaign(null);
+    setIsStatePassedCampaign(false);
+    
     handleFilterChange(newFilters);
   };
 
   // Handle filter reset
   const handleFilterReset = () => {
     setFilters(defaultFilters);
+    
+    // Set loading state and clear selected campaign
+    setIsSearchFilterLoading(true);
+    setSearchFilterInitiated(true);
+    setSelectedCampaign(null);
+    setIsStatePassedCampaign(false);
+    
     handleFilterChange(defaultFilters);
   };
 
@@ -454,8 +528,8 @@ const JoinCampaigns = () => {
 
         {/* Infinite Scroll Container */}
         <div id="campaign-list" className='w-full flex-1 overflow-y-auto hide-scrollbar'>
-          {/* Initial loading state for campaigns */}
-          {campaignsLoading && !campaigns.length ? (
+          {/* Loading state for campaigns (initial, search, or filter) */}
+          {(campaignsLoading && !campaigns.length) || isSearchFilterLoading ? (
             <div className="flex flex-col gap-4 animate-pulse">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="flex flex-row justify-between gap-x-3 items-start py-3 w-full border-b border-[#F0F0F5] px-2 sm:px-5">
@@ -470,11 +544,20 @@ const JoinCampaigns = () => {
                 </div>
               ))}
             </div>
+          ) : campaigns.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-gray-500">
+              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mb-4">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <p className="text-lg font-medium">No campaigns found</p>
+              <p className="text-sm">Try adjusting your search or filters</p>
+            </div>
           ) : (
             <InfiniteScroll
               dataLength={campaigns.length}
               next={handleLoadMore}
-              hasMore={meta?.hasNextPage || false}
+              hasMore={!isSearchFilterLoading && (meta?.hasNextPage || false)}
               loader={
                 <div className="flex justify-center items-center py-4">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#279C9C]"></div>
@@ -703,6 +786,41 @@ const JoinCampaigns = () => {
                     <span className="text-slate-700 font-normal">None</span>
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+        ) : isSearchFilterLoading ? (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="animate-pulse space-y-4 w-full">
+              <div className="bg-[#FFF7EA] p-3 sm:p-5 border-l-2 border-b-2 border border-[#2C3E42]">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gray-200"></div>
+                  <div className="space-y-2 flex-1">
+                    <div className="h-5 bg-gray-200 rounded w-3/4"></div>
+                    <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                    <div className="h-4 bg-gray-200 rounded w-1/3"></div>
+                  </div>
+                </div>
+                <div className="space-y-2 mt-6">
+                  <div className="h-4 bg-gray-200 rounded w-1/4"></div>
+                  <div className="h-20 bg-gray-200 rounded w-full"></div>
+                </div>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="bg-gray-100 p-4 sm:p-5">
+                  <div className="h-6 bg-gray-200 rounded w-1/2 mb-4"></div>
+                  <div className="space-y-3">
+                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                    <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                  </div>
+                </div>
+                <div className="bg-gray-100 p-4 sm:p-5">
+                  <div className="h-6 bg-gray-200 rounded w-1/2 mb-4"></div>
+                  <div className="space-y-3">
+                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                    <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
