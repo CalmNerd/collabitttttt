@@ -107,7 +107,7 @@ const MarketPlace = () => {
 
       {/* Cards Grid */}
       <motion.div
-        className="h-full grid gap-10 lg:gap-x-8 py-4 lg:gap-y-8 px-4 lg:px-20 w-full mx-auto sm:grid-cols-2 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-4 place-content-center pb-20 max-h-full overflow-y-auto hide-scrollbar"
+        className="h-full grid gap-10 lg:gap-x-8 py-4 lg:gap-y-8 px-4 lg:px-10 xl:px-4 w-full mx-auto sm:grid-cols-2 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-4 place-content-center pb-20 max-h-full overflow-y-auto hide-scrollbar"
         initial="hidden"
         animate="show"
         variants={{

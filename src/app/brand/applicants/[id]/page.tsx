@@ -210,8 +210,8 @@ const CampaignApplicantsPage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-white">
-            <div className="bg-white w-full max-w-[90rem] px-4 border mx-auto flex flex-col">
+        <div className="min-h-screen bg-[#F3F2EF]">
+            <div className="bg-white w-full max-w-[90rem] lg:w-[60%] min-h-screen px-4 border mx-auto flex flex-col">
                 {/* Header - Card Style */}
                 <div className="flex flex-col items-center border-b border-gray-200 relative flex-shrink-0">
                     <div className="bg-gray-100 min-h-28 w-full p-8 flex flex-col items-center border-b border-gray-200 relative">
@@ -258,7 +258,7 @@ const CampaignApplicantsPage = () => {
                     )}
                 </div>
                 {/* Content */}
-                <div className="flex-1 p-8">
+                <div className="flex-1 ">
                     {/* Requirements Section Skeleton/Error */}
                     {loading ? (
                         <div className="mb-8 animate-pulse">
@@ -414,7 +414,7 @@ const CampaignApplicantsPage = () => {
                         </div>
                     )}
                     {!modalLoading && !modalError && (
-                        <div className="overflow-x-auto relative">
+                        <div className="overflow-x-auto h-full min-h-[calc(100vh-61vh)] relative">
                             <table className="w-full border-collapse border border-gray-200 rounded-lg overflow-hidden">
                                 <thead className="bg-gray-50">
                                     <tr>
@@ -487,7 +487,7 @@ const CampaignApplicantsPage = () => {
                         </div>
                     )}
                     {/* Pagination */}
-                    <div className="mt-6">
+                    <div className="relative mt-6 w-full max-w-[90rem] lg:w-[60%] mx-auto">
                         <Pagination
                             currentPage={currentPage}
                             totalPages={totalPages}

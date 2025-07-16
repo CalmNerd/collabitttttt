@@ -137,7 +137,7 @@ const ApplicantsHome = () => {
     // }
 
     return (
-        <div className='flex flex-col max-w-[90rem] w-full mx-auto px-8 py-5 justify-start items-start min-h-screen relative'>
+        <div className='flex flex-col max-w-[90rem] w-full mx-auto px-8 pt-5 pb-4 justify-start items-start min-h-[calc(100vh-100px)] relative'>
             <div className='relative flex flex-col lg:flex-row w-full'>
                 <Link href={`/${currentRole}`} className="flex w-fit items-center gap-2 lg:absolute left-0 top-0 border border-gray-200 px-2 py-1 lg:px-4 lg:py-2">
                     <ChevronLeft className="w-5" />
