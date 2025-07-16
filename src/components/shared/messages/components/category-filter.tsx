@@ -17,7 +17,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
         <button
           key={category}
           onClick={() => onCategoryChange(category)}
-          className={`px-3 py-1 rounded-full text-sm font-medium transition-colors duration-150 ${
+          className={`px-3 py-1 cursor-pointer text-sm font-medium transition-colors duration-150 ${
             selectedCategory === category
               ? 'bg-[#F37321] text-white'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'

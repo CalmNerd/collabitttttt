@@ -474,10 +474,10 @@ const Campaigns = () => {
               <button
                 className={`text-white px-4 py-1 ${status === "Ongoing" ? 'bg-[#279C9C]' :
                   status === "Upcoming" ? 'bg-[#AC71F0]' :
-                    'bg-gray-500'
+                    'bg-[#BF4D18]'
                   }`}
               >
-                {status}
+                {status === "Ongoing" ? "Ongoing" : status === "Upcoming" ? "Upcoming" : "Closed"}
               </button>
             </div>
           </div>
