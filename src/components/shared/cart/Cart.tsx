@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Trash2, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import SuccessModal from './SuccessModal';
+import FailureModal from './FailureModal';
 import { useCart } from '@/hooks/useCart';
 import { useWishlist } from '@/hooks/useWishlist';
 import Link from 'next/link';
@@ -15,7 +16,8 @@ const Cart = () => {
     const [itemToDelete, setItemToDelete] = useState<number | null>(null);
     const [promoCode, setPromoCode] = useState('');
     const [isPromoApplied, setIsPromoApplied] = useState(false);
-    const [checkoutData, setCheckoutData] = useState<{ status: string; transactionId: string; amount: number; currency: string } | null>(null);
+    const [checkoutData, setCheckoutData] = useState<{ status: string; transactionId: string; amount: number; currency: string; timestamp?: string } | null>(null);
+    const [checkoutStatus, setCheckoutStatus] = useState<'success' | 'failed' | null>(null);
     const [selectedItems, setSelectedItems] = useState<number[]>([]);
     const [totalAmount, setTotalAmount] = useState({ subtotal: 0, discount: 0, total: 0 });
     const [isProcessing, setIsProcessing] = useState(false);
@@ -100,18 +102,36 @@ const Cart = () => {
             setIsProcessing(true);
             const response = await checkout();
             if (response) {
-                setCheckoutData({
-                    status: response.status,
-                    transactionId: response.transactionId,
-                    amount: response.amount,
-                    currency: response.currency
-                });
-                setTotalAmount({ subtotal: 0, discount: 0, total: 0 });
-                setPromoCode('');
-                setIsPromoApplied(false);
-                setSelectedItems([]);
+                if (response.status === "success") {
+                    setCheckoutStatus('success');
+                    setCheckoutData({
+                        status: response.status,
+                        transactionId: response.transactionId,
+                        amount: response.amount,
+                        currency: response.currency,
+                        timestamp: response.timestamp
+                    });
+                    setTotalAmount({ subtotal: 0, discount: 0, total: 0 });
+                    setPromoCode('');
+                    setIsPromoApplied(false);
+                    setSelectedItems([]);
+                } else {
+                    setCheckoutStatus('failed');
+                    setCheckoutData({
+                        status: response.status,
+                        transactionId: response.transactionId || 'N/A',
+                        amount: response.amount || 0,
+                        currency: response.currency || 'USD',
+                        timestamp: response.timestamp
+                    });
+                }
+            } else {
+                setCheckoutStatus('failed');
+                toast.error('Invalid response from server. Please try again.');
             }
-        } catch {
+        } catch (error) {
+            setCheckoutStatus('failed');
+            console.log("error", error);
             toast.error('Checkout failed. Please try again.');
         } finally {
             setIsProcessing(false);
@@ -150,6 +170,17 @@ const Cart = () => {
         } finally {
             setIsProcessing(false);
         }
+    };
+
+    const handleCloseModal = () => {
+        setCheckoutData(null);
+        setCheckoutStatus(null);
+    };
+
+    const handleRetryCheckout = () => {
+        setCheckoutData(null);
+        setCheckoutStatus(null);
+        handleCheckout();
     };
 
     const influencers = cart?.data?.influencers || cart?.influencers || [];
@@ -198,7 +229,7 @@ const Cart = () => {
                             <div className="text-center py-12 bg-gray-50 rounded-lg">
                                 <p className="text-gray-500 text-lg">Your cart is empty</p>
                                 <Link href={`/${currentRole}/marketplace`}>
-                                    <button className="mt-4 text-orange-500 hover:underline">
+                                    <button className="mt-4 cursor-pointer text-orange-500 hover:underline">
                                         Continue Shopping
                                     </button>
                                 </Link>
@@ -318,7 +349,7 @@ const Cart = () => {
                                 <button
                                     onClick={handlePromoCode}
                                     disabled={isPromoApplied}
-                                    className="px-4 py-2 text-orange-500 border border-orange-500 rounded hover:bg-orange-500 hover:text-white transition-colors"
+                                    className="px-4 py-2 cursor-pointer text-orange-500 border border-orange-500 rounded hover:bg-orange-500 hover:text-white transition-colors"
                                 >
                                     Apply
                                 </button>
@@ -343,7 +374,7 @@ const Cart = () => {
 
                         <button
                             onClick={handleCheckout}
-                            className={`w-full mt-6  py-3 bg-orange-500 text-white rounded hover:bg-orange-600 transition-colors ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`w-full mt-6 cursor-pointer py-3 bg-orange-500 text-white rounded hover:bg-orange-600 transition-colors ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
                             disabled={isProcessing || !influencers?.length}
                         >
                             {isProcessing ? 'Processing...' : `Pay ₹${Math.round(totalAmount.total)}/-`}
@@ -384,15 +415,24 @@ const Cart = () => {
                 </div>
             )}
 
-            {checkoutData && (
+            {checkoutData && checkoutStatus === 'success' && (
                 <SuccessModal
-                    onClose={() => setCheckoutData(null)}
+                    onClose={handleCloseModal}
                     transactionId={checkoutData.transactionId}
                     amount={checkoutData.amount}
                     currency={checkoutData.currency}
                     itemCount={influencers.length}
                     subtotal={totalAmount.subtotal}
                     discount={totalAmount.discount}
+                />
+            )}
+
+            {checkoutData && checkoutStatus === 'failed' && (
+                <FailureModal
+                    onClose={handleCloseModal}
+                    transactionId={checkoutData.transactionId}
+                    error="Payment failed. Please check your payment details and try again."
+                    onRetry={handleRetryCheckout}
                 />
             )}
         </div>

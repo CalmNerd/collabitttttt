@@ -18,6 +18,7 @@ export interface CheckoutData {
   transactionId: string;
   amount: number;
   currency: string;
+  timestamp?: string;
 }
 
 export interface CartResponse {
