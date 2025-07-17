@@ -572,7 +572,7 @@ const Campaigns = () => {
                   <button
                     key={tab.id}
                     onClick={() => handleTabClick(tab.id)}
-                    className={`py-3 sm:py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${activeTab === tab.id
+                    className={`py-3 cursor-pointer sm:py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${activeTab === tab.id
                       ? "border-[#F37321] text-[#F37321]"
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                       }`}
@@ -603,7 +603,7 @@ const Campaigns = () => {
               </div>
               <button
                 onClick={() => setIsFilterModalOpen(true)}
-                className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-sm sm:text-base ${currentFilters.niche || currentFilters.isBrand === 'true' ? 'text-[#F37321] border-[#F37321]' : 'text-gray-700 border-gray-300'
+                className={`flex cursor-pointer items-center gap-2 px-3 sm:px-4 py-2 text-sm sm:text-base ${currentFilters.niche || currentFilters.isBrand === 'true' ? 'text-[#F37321] border-[#F37321]' : 'text-gray-700 border-gray-300'
                   } bg-white border rounded-lg hover:bg-gray-50 relative`}
               >
                 {(currentFilters.niche || currentFilters.isBrand === 'true') && (

@@ -13,7 +13,7 @@ export const InfluencerCard = ({ influencer, isLoading }: { influencer: Influenc
   const currentRole = pathname.split('/')[1];
   if (isLoading) {
     return (
-      <div className='flex flex-col gap-3 sm:gap-4 justify-center p-3 sm:p-4 items-center border border-black bg-white rounded-lg animate-pulse'>
+      <div className='relative flex flex-col gap-3 sm:gap-4 justify-center p-3 sm:p-4 items-center border border-black bg-white rounded-sm animate-pulse'>
         <div className='flex justify-between items-center w-full'>
           <div className='flex flex-col justify-start items-start'>
             <div className="h-4 sm:h-5 bg-gray-200 rounded w-20 sm:w-24 mb-2"></div>
@@ -49,7 +49,8 @@ export const InfluencerCard = ({ influencer, isLoading }: { influencer: Influenc
   const tags = Array.isArray(influencer.niche) ? influencer.niche : [];
 
   return (
-    <div className='flex flex-col gap-3 sm:gap-4 justify-center p-3 sm:p-4 items-center border border-black bg-white rounded-lg'>
+    <div className='relative flex flex-col gap-3 sm:gap-4 justify-center p-3 sm:p-4 items-center border border-black bg-white rounded-sm'>
+      <div className='absolute -bottom-3 -left-2 -z-10 w-full h-full bg-[#506569] rounded-sm'></div>
       <div className='flex justify-between items-center w-full'>
         <div className='flex flex-col justify-start items-start '>
           <p
@@ -67,7 +68,7 @@ export const InfluencerCard = ({ influencer, isLoading }: { influencer: Influenc
         </div>
         <div>
           <Link href={`/${currentRole}/messages`} target="_self" rel="noopener noreferrer">
-            <button className="flex items-center gap-1 cursor-pointer text-[#F37321] font-semibold border border-[#F37321] px-2 py-1 sm:py-1.5 rounded-md hover:bg-[#F37321] hover:text-white transition-colors text-sm sm:text-base">
+            <button className="flex items-center gap-1 cursor-pointer text-[#F37321] font-semibold border border-[#F37321] px-2 py-1 sm:py-1.5 hover:bg-[#F37321] transition-all duration-300 hover:text-white text-sm sm:text-base">
               <MessageCircle className='w-4 h-4' />
               Chat
             </button>

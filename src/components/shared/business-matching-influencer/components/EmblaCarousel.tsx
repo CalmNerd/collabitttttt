@@ -55,7 +55,7 @@ const EmblaCarousel: React.FC<PropType> = (props) => {
         const isRemoving = removingInfluencerId === influencerId
         const isCollapsing = collapsingInfluencerId === influencerId
 
-        let className = "flex-none transition-all ease-in-out"
+        let className = "flex-none transition-all ease-in-out duration-300 py-2"
 
         if (isCollapsing) {
             // Phase 2: Collapse width and margin
@@ -100,7 +100,7 @@ const EmblaCarousel: React.FC<PropType> = (props) => {
                 </div>
             </div>
 
-            <div className="flex items-center justify-center pt-6 sm:pt-10 gap-3 sm:gap-5">
+            <div className="flex items-center justify-center pt-4 sm:pt-8 gap-3 sm:gap-5">
                 <PrevButton onClick={onPrevButtonClick} disabled={prevBtnDisabled} />
                 <NextButton onClick={onNextButtonClick} disabled={nextBtnDisabled} />
             </div>

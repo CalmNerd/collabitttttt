@@ -150,9 +150,9 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove, onCartSuccess }) => {
   return (
     <div
       key={influencer.influencerId}
-      className="relative flex group flex-col gap-4 bg-white p-5 border-2 border-black max-w-xl w-full h-[380px]"
+      className={`relative flex group flex-col gap-4 bg-white p-5 border-2 border-black ${pathname === `/${currentRole}` ? 'rounded-sm' : 'rounded-none'} max-w-xl w-full h-[380px] transition-all duration-300`}
     >
-      <div className="absolute -z-10 top-1.5 right-1.5 w-full h-full bg-slate-600"></div>
+      <div className={`absolute -z-10 top-1.5 right-1.5 w-full h-full bg-slate-600 ${pathname === `/${currentRole}` ? 'rounded-sm' : 'rounded-none'}`}></div>
       <div className="flex justify-between items-center w-full">
         <div className="flex items-center text-sm font-big-shoulder gap-1 text-black ">
           <p className="text-[#F37321] font-semibold">{influencer.matchScore || 0}%</p>

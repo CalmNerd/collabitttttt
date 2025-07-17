@@ -318,7 +318,7 @@ const Cart = () => {
                     <div className="flex flex-col lg:flex-row gap-2 my-2 mb-2 bg-white p-2 w-full">
                         <button
                             onClick={handleAddSelectedToWishlist}
-                            className="px-6 py-2  border border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-6 py-2 cursor-pointer border border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             disabled={selectedItems.length === 0 || isProcessing}
                         >
                             {isProcessing ? 'Processing...' : '+ Add to wishlist'}
@@ -326,7 +326,7 @@ const Cart = () => {
 
                         <button
                             onClick={handleRemoveSelectedItems}
-                            className="px-6 py-2  border border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-6 py-2 cursor-pointer border border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             disabled={selectedItems.length === 0 || isProcessing}
                         >
                             {isProcessing ? 'Processing...' : 'Remove Selected'}
