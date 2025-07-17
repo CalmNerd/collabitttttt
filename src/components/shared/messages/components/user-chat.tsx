@@ -39,6 +39,10 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
   const [isTermsAccepted, setIsTermsAccepted] = useState<boolean>(false);
   const [isLoadingChatHistory, setIsLoadingChatHistory] = useState<boolean>(false);
   const [chatHistoryError, setChatHistoryError] = useState<string | null>(null);
+  const [profileData, setProfileData] = useState<{
+    sender: { id: number; username: string; profilePicture: string | null } | null;
+    receiver: { id: number; username: string; profilePicture: string | null } | null;
+  }>({ sender: null, receiver: null });
 
   const generateMessageKey = (msg: Message) => {
     messageCounterRef.current += 1;
@@ -54,7 +58,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
 
     setIsAcceptingTerms(true);
     setAcceptLoading(true);
-    const roomId = [currentUserId, selectedId].sort().join('-');
+    const roomId = [currentUserId, selectedId].sort((a,b)=>a-b).join('-');
     
     chatApi.socketEvents.emit.termsCondition(socket, {
       senderId: currentUserId,
@@ -72,7 +76,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
 
     setIsAcceptingTerms(true);
     setDeclineLoading(true);
-    const roomId = [currentUserId, selectedId].sort().join('-');
+    const roomId = [currentUserId, selectedId].sort((a,b)=>a-b).join('-');
     
     chatApi.socketEvents.emit.termsCondition(socket, {
       senderId: currentUserId,
@@ -115,13 +119,65 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     return groups;
   };
 
-  // Mock profile picture component
-  const ProfilePicture = ({ isSentByMe }: { isSentByMe: boolean }) => (
-    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium ${isSentByMe ? 'bg-orange-500' : 'bg-blue-500'
-      }`}>
-      {isSentByMe ? 'Me' : 'U'}
-    </div>
-  );
+  // Profile picture component with real images
+  const ProfilePicture = ({ isSentByMe }: { isSentByMe: boolean }) => {
+    const getProfileData = () => {
+      if (isSentByMe) {
+        // Find the profile data for current user
+        if (profileData.sender?.id === currentUserId) {
+          return profileData.sender;
+        } else if (profileData.receiver?.id === currentUserId) {
+          return profileData.receiver;
+        }
+      } else {
+        // Find the profile data for the other user
+        if (profileData.sender?.id !== currentUserId) {
+          return profileData.sender;
+        } else if (profileData.receiver?.id !== currentUserId) {
+          return profileData.receiver;
+        }
+      }
+      return null;
+    };
+
+    const userProfile = getProfileData();
+    const profilePicture = userProfile?.profilePicture;
+    const username = userProfile?.username || (isSentByMe ? 'Me' : 'User');
+    const initials = username.substring(0, 2).toUpperCase();
+
+    if (profilePicture) {
+      return (
+        <div className="relative w-8 h-8">
+          <img 
+            src={profilePicture} 
+            alt={username}
+            className="w-8 h-8 rounded-full object-cover border border-gray-200"
+            onError={(e) => {
+              // Fallback to initials if image fails to load
+              const target = e.target as HTMLImageElement;
+              target.style.display = 'none';
+              const fallback = target.nextElementSibling as HTMLDivElement;
+              if (fallback) {
+                fallback.style.display = 'flex';
+              }
+            }}
+          />
+          <div 
+            className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-medium ${isSentByMe ? 'bg-orange-500' : 'bg-blue-500'} absolute top-0 left-0 hidden`}
+          >
+            {initials}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-medium ${isSentByMe ? 'bg-orange-500' : 'bg-blue-500'
+        }`}>
+        {initials}
+      </div>
+    );
+  };
 
   const scrollToBottom = () => {
     if (shouldAutoScroll) {
@@ -163,6 +219,8 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
     setIsLoadingChatHistory(false);
     setChatHistoryError(null);
     setMessages([]); //need to verify this
+    setProfileData({ sender: null, receiver: null });
+    console.log('Reset profile data for new chat');
   }, [selectedId]);
 
   useEffect(() => {
@@ -171,7 +229,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
       return;
     }
 
-    const roomId = [currentUserId, selectedId].sort().join('-');
+    const roomId = [currentUserId, selectedId].sort((a,b)=>a-b).join('-');
     console.log('Initializing chat room:', { roomId, selectedId, currentUserId });
 
     const fetchMessages = async (page: number) => {
@@ -193,6 +251,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
         );
 
         if (response.data.success) {
+          console.log('Fetched messages:', response.data.data.data);
           const fetchedMessages = response.data.data.data.map((msg: any) => ({
             id: msg.id,
             content: msg.content,
@@ -204,6 +263,26 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
             status: msg.status,
             type: msg.type
           }));
+          
+          // Store sender and receiver profile data
+          if (response.data.data.sender && response.data.data.receiver) {
+            setProfileData({
+              sender: {
+                id: response.data.data.sender.id,
+                username: response.data.data.sender.username,
+                profilePicture: response.data.data.sender.profilePicture
+              },
+              receiver: {
+                id: response.data.data.receiver.id,
+                username: response.data.data.receiver.username,
+                profilePicture: response.data.data.receiver.profilePicture
+              }
+            });
+            console.log('Stored profile data:', {
+              sender: response.data.data.sender,
+              receiver: response.data.data.receiver
+            });
+          }
           
           const termAndCondition = response.data.data.termAndCondition;
           console.log('API termAndCondition response:', termAndCondition, 'type:', typeof termAndCondition);
@@ -265,7 +344,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
   const retryFetchMessages = () => {
     if (!selectedId || !currentUserId || !token) return;
     
-    const roomId = [currentUserId, selectedId].sort().join('-');
+    const roomId = [currentUserId, selectedId].sort((a,b)=>a-b).join('-');
     console.log('Retrying fetch messages for room:', { roomId });
     
     const fetchMessages = async (page: number) => {
@@ -298,6 +377,26 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
             status: msg.status,
             type: msg.type
           }));
+          
+          // Store sender and receiver profile data
+          if (response.data.data.sender && response.data.data.receiver) {
+            setProfileData({
+              sender: {
+                id: response.data.data.sender.id,
+                username: response.data.data.sender.username,
+                profilePicture: response.data.data.sender.profilePicture
+              },
+              receiver: {
+                id: response.data.data.receiver.id,
+                username: response.data.data.receiver.username,
+                profilePicture: response.data.data.receiver.profilePicture
+              }
+            });
+            console.log('Stored profile data (retry):', {
+              sender: response.data.data.sender,
+              receiver: response.data.data.receiver
+            });
+          }
           
           const termAndCondition = response.data.data.termAndCondition;
           console.log('API termAndCondition response:', termAndCondition, 'type:', typeof termAndCondition);
@@ -461,7 +560,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
   useEffect(() => {
     if (!socket || !selectedId || !currentUserId) return;
 
-    const roomId = [currentUserId, selectedId].sort().join('-');
+    const roomId = [currentUserId, selectedId].sort((a,b)=>a-b).join('-');
 
     if (input.length > 0 && !isTyping) {
       setIsTyping(true);
@@ -497,7 +596,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
   const loadMoreMessages = async () => {
     if (!hasMore || isLoadingMessages || !socket || !selectedId || !currentUserId || !token) return;
 
-    const roomId = [currentUserId, selectedId].sort().join('-');
+    const roomId = [currentUserId, selectedId].sort((a,b)=>a-b).join('-');
 
     setIsLoadingMessages(true);
     isLoadingOlderMessages.current = true;
@@ -575,7 +674,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
       return;
     }
 
-    const roomId = [currentUserId, selectedId].sort().join('-');
+    const roomId = [currentUserId, selectedId].sort((a,b)=>a-b).join('-');
     const messageContent = input.trim();
     console.log('Sending message:', { roomId, messageContent, selectedId });
 
