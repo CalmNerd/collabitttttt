@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Lock, Trash2, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import SuccessModal from './SuccessModal';
 import FailureModal from './FailureModal';
