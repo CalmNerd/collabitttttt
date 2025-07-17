@@ -477,12 +477,12 @@ const JoinCampaigns = () => {
     );
   };
 
-  return (
-    <div className='flex flex-col lg:flex-row w-full gap-4 sm:gap-6 justify-start max-h-screen overflow-hidden bg-white'>
-      {/* Campaign List */}
-      <div className='flex flex-col no-scrollbar justify-start w-full lg:w-2/5 items-start gap-y-4 sm:gap-y-5 px-3 sm:px-5 pt-4 sm:pt-6 h-[calc(100vh-5rem)]'
-        style={{ minHeight: 0 }}
-      >
+      return (
+      <div className={`flex flex-col lg:flex-row w-full ${showDetails ? 'gap-0 h-screen lg:max-h-screen' : 'gap-4 sm:gap-6 max-h-screen'} justify-start overflow-hidden bg-white`}>
+        {/* Campaign List */}
+        <div className={`flex flex-col no-scrollbar justify-start w-full lg:w-2/5 items-start gap-y-4 sm:gap-y-5 px-3 sm:px-5 pt-4 sm:pt-6 h-[calc(100vh-5rem)] ${showDetails ? 'hidden lg:flex' : 'flex'}`}
+          style={{ minHeight: 0 }}
+        >
         <h1 className='uppercase text-2xl sm:text-4xl lg:text-5xl font-semibold font-big-shoulder tracking-wide'>New Campaigns</h1>
 
         {/* Search and Filter */}
@@ -602,7 +602,7 @@ const JoinCampaigns = () => {
 
       {/* Campaign Details - Always shown on large screens, full screen on mobile when selected */}
       <div
-        className={`flex flex-col gap-4 w-full lg:w-3/5 p-3 sm:p-4 h-[calc(100vh-5rem)] min-h-0 lg:border-l border-[#000] ${showDetails ? 'flex' : 'hidden lg:flex'}`}
+        className={`flex flex-col gap-4 ${showDetails ? 'w-full h-screen lg:h-[calc(100vh-5rem)]' : 'w-full lg:w-3/5 h-[calc(100vh-5rem)]'} p-3 min-h-0 lg:border-l border-[#000] ${showDetails ? 'flex' : 'hidden lg:flex'}`}
         style={{ minHeight: 0 }}
       >
         {/* Back Button - Only visible on mobile */}
