@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Trash2, X } from 'lucide-react';
+import { Lock, Trash2, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import SuccessModal from './SuccessModal';
 import FailureModal from './FailureModal';
@@ -266,10 +266,14 @@ const Cart = () => {
                                         <X className="w-5 h-5" />
                                     </button>
 
-                                    {/* <div className="flex gap-6 items-start h-full">
-                                        <div className='flex h-full items-center justify-start w-1/3'>
-
-                                            <div className="w-full bg-gray-200 flex items-center justify-between h-full gap-1">
+                                    <div className="flex flex-col sm:flex-row gap-6 items-center h-full">
+                                        <div className='relative flex h-full items-center justify-start w-full sm:w-1/3'>
+                                            <div className='absolute inset-0 w-full h-full flex items-center justify-center backdrop-blur'>
+                                                <svg width="32" height="33" viewBox="0 0 48 49" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M8 44.5312V16.8313H14.5V12.0312C14.5 9.40292 15.4268 7.1625 17.2803 5.31C19.1338 3.4575 21.3755 2.53125 24.0053 2.53125C26.6351 2.53125 28.875 3.4575 30.725 5.31C32.575 7.1625 33.5 9.40292 33.5 12.0312V16.8313H40V44.5312H8ZM24.0084 34.5312C25.0695 34.5312 25.975 34.1641 26.725 33.4297C27.475 32.6953 27.85 31.8125 27.85 30.7812C27.85 29.7812 27.4722 28.8729 26.7166 28.0562C25.961 27.2396 25.0527 26.8313 23.9916 26.8313C22.9305 26.8313 22.025 27.2396 21.275 28.0562C20.525 28.8729 20.15 29.7896 20.15 30.8062C20.15 31.8229 20.5278 32.6979 21.2834 33.4312C22.039 34.1646 22.9473 34.5312 24.0084 34.5312ZM17.5 16.8313H30.5V12.0312C30.5 10.2257 29.8686 8.69097 28.6059 7.4271C27.3431 6.1632 25.8098 5.53125 24.0059 5.53125C22.202 5.53125 20.6667 6.1632 19.4 7.4271C18.1333 8.69097 17.5 10.2257 17.5 12.0312V16.8313Z" fill="#506569" />
+                                                </svg>
+                                            </div>
+                                            <div className="w-full flex items-center justify-between h-full gap-1">
                                                 <Image src="/Profile/Profileshow.png" alt="Locked" width={20} height={20} className='rounded-full h-24 w-24 object-cover' />
                                                 <div className='flex flex-col gap-2 h-full'>
                                                     <p className='text-sm text-gray-600'>Anonymous</p>
@@ -277,9 +281,8 @@ const Cart = () => {
                                                 </div>
                                             </div>
                                         </div>
-                                    </div> */}
 
-                                    <div className="flex gap-6 items-start">
+                                        {/* <div className="flex gap-6 items-start">
                                         <div className="w-1/3 bg-gray-200 rounded-full flex-shrink-0">
                                             <Image
                                                 src={item.profilePicture || "/Locked.png"}
@@ -288,9 +291,9 @@ const Cart = () => {
                                                 width={200}
                                                 height={200}
                                             />
-                                        </div>
+                                        </div> */}
 
-                                        <div className="flex-1">
+                                        <div className="flex-1 w-full">
                                             <div className="flex flex-wrap gap-2 mb-4">
                                                 {item.niche?.toString().split(',').map((category: string, idx: number) => (
                                                     <span key={idx} className="px-3 py-1  border border-black text-sm">
@@ -343,13 +346,13 @@ const Cart = () => {
                                     value={promoCode}
                                     onChange={(e) => setPromoCode(e.target.value)}
                                     placeholder="Enter coupon code"
-                                    className="flex-1 px-3 py-2 border rounded"
+                                    className="flex-1 px-3 py-2 border"
                                     disabled={isPromoApplied}
                                 />
                                 <button
                                     onClick={handlePromoCode}
                                     disabled={isPromoApplied}
-                                    className="px-4 py-2 cursor-pointer text-orange-500 border border-orange-500 rounded hover:bg-orange-500 hover:text-white transition-colors"
+                                    className="px-4 py-2 cursor-pointer text-orange-500 border border-orange-500 hover:bg-orange-500 hover:text-white transition-colors"
                                 >
                                     Apply
                                 </button>
@@ -374,7 +377,7 @@ const Cart = () => {
 
                         <button
                             onClick={handleCheckout}
-                            className={`w-full mt-6 cursor-pointer py-3 bg-orange-500 text-white rounded hover:bg-orange-600 transition-colors ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`w-full mt-6 cursor-pointer py-3 bg-orange-500 text-white hover:bg-orange-600 transition-colors ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
                             disabled={isProcessing || !influencers?.length}
                         >
                             {isProcessing ? 'Processing...' : `Pay ₹${Math.round(totalAmount.total)}/-`}
