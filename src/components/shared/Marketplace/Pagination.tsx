@@ -65,7 +65,7 @@ const Pagination: React.FC<PaginationProps> = ({
   };
 
   return (
-    <div className="relative w-full bg-white flex justify-center items-center gap-2 py-4">
+    <div className="relative w-full flex justify-center items-center gap-2 p-2">
       <button
         onClick={onPreviousPage}
         disabled={currentPage === 1}

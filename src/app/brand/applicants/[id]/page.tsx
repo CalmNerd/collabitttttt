@@ -17,14 +17,52 @@ const LoadingSpinner = () => (
 
 const TableSkeleton = () => {
     const rows = Array.from({ length: 5 }, (_, i) => (
-        <div key={i} className="flex space-x-4 mb-2">
-            <div className="h-12 bg-gray-200 rounded w-full"></div>
-        </div>
+        <tr key={i} className="border-b border-gray-300">
+            <td className="p-3">
+                <div className="w-4 h-4 bg-gray-200 rounded"></div>
+            </td>
+            <td className="p-3">
+                <div className="space-y-2">
+                    <div className="h-4 bg-gray-200 rounded w-24"></div>
+                    <div className="h-3 bg-gray-200 rounded w-20"></div>
+                </div>
+            </td>
+            <td className="p-3">
+                <div className="h-4 bg-gray-200 rounded w-32"></div>
+            </td>
+            <td className="p-3">
+                <div className="h-4 bg-gray-200 rounded w-16"></div>
+            </td>
+            <td className="p-3 text-center">
+                <div className="h-6 bg-gray-200 rounded w-16 mx-auto"></div>
+            </td>
+            <td className="p-3">
+                <div className="h-8 bg-gray-200 rounded w-20"></div>
+            </td>
+        </tr>
     ));
+    
     return (
-        <div className="animate-pulse">
-            <div className="h-10 bg-gray-200 rounded-t mb-2"></div>
-            {rows}
+        <div className="overflow-x-auto h-full min-h-[calc(100vh-61vh)] relative px-4 animate-pulse">
+            <div className="border border-gray-300 rounded-lg overflow-hidden">
+                <table className="w-full border-collapse">
+                    <thead className="bg-gray-50">
+                        <tr className="border-b border-gray-300">
+                            <th className="p-3 text-left">
+                                <div className="w-4 h-4 bg-gray-200 rounded"></div>
+                            </th>
+                            <th className="text-black/80 p-3 text-left font-semibold text-sm">Name</th>
+                            <th className="text-black/80 p-3 text-left font-semibold text-sm">Contact</th>
+                            <th className="text-black/80 p-3 text-left font-semibold text-sm">Category</th>
+                            <th className="text-black/80 p-3 text-center font-semibold text-sm">Status</th>
+                            <th className="text-black/80 p-3 text-center font-semibold text-sm">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows}
+                    </tbody>
+                </table>
+            </div>
         </div>
     );
 };
@@ -212,7 +250,7 @@ const CampaignApplicantsPage = () => {
 
     return (
         <div className="min-h-screen bg-[#F3F2EF] sm:pt-16">
-            <div className="bg-white w-full max-w-[90rem] lg:w-[60%] min-h-screen border border-gray-200 mx-auto flex flex-col rounded-t-md">
+            <div className="bg-white w-full max-w-[90rem] lg:w-[60%] min-h-screen border border-gray-300 mx-auto flex flex-col rounded-t-md">
                 {/* Header - Card Style */}
                 <div className="flex flex-col items-center relative flex-shrink-0 border-b border-gray-300 rounded-md">
                     <div className="bg-gray-200 min-h-36 w-full p-8 flex flex-col items-center border-b border-gray-300 relative rounded-t-md">
@@ -228,10 +266,13 @@ const CampaignApplicantsPage = () => {
                     </div>
                     {/* Campaign Card Skeleton or Error */}
                     {loading ? (
-                        <div className="relative flex min-h-32 flex-col items-start w-full animate-pulse">
-                            <div className="absolute -top-14 flex items-start px-8 gap-4 w-full flex-col mb-4">
-                                <div className="w-28 h-28 bg-gray-200 rounded-full" />
-                                <div className="h-8 w-1/3 bg-gray-200 rounded mb-2" />
+                        <div className="relative flex min-h-[16.1875rem] rounded-b-md flex-col items-start px-4 w-full animate-pulse">
+                            <div className="absolute top-4 right-4">
+                                <div className="w-16 h-8 bg-gray-200 rounded"></div>
+                            </div>
+                            <div className="absolute -top-14 flex items-start px-8 gap-4 mx-auto flex-col mb-4">
+                                <div className="w-28 h-28 bg-gray-200 border-2 border-white" />
+                                <div className="h-8 w-48 bg-gray-200 rounded mb-2" />
                             </div>
                         </div>
                     ) : error ? (
@@ -269,16 +310,34 @@ const CampaignApplicantsPage = () => {
                     {/* Requirements Section Skeleton/Error */}
                     {loading ? (
                         <div className="mb-8 animate-pulse">
-                            <div className="h-6 w-1/4 bg-gray-200 rounded mb-4" />
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="bg-gray-100 rounded-lg px-4 py-6">
-                                    <div className="h-4 w-1/2 bg-gray-200 rounded mb-2" />
-                                    <div className="h-4 w-1/3 bg-gray-200 rounded mb-2" />
-                                    <div className="h-4 w-1/4 bg-gray-200 rounded mb-2" />
-                                </div>
-                                <div className="bg-gray-100 rounded-lg px-4 py-6">
-                                    <div className="h-4 w-1/2 bg-gray-200 rounded mb-2" />
-                                    <div className="h-4 w-1/3 bg-gray-200 rounded mb-2" />
+                            {/* Details Section Skeleton */}
+                            <div className="mb-6 mt-4 w-full px-4">
+                                <div className="h-6 w-16 bg-gray-200 rounded mb-2" />
+                                <div className="h-4 bg-gray-200 rounded w-full mb-1" />
+                                <div className="h-4 bg-gray-200 rounded w-3/4 mb-1" />
+                                <div className="h-4 bg-gray-200 rounded w-1/2" />
+                            </div>
+                            
+                            {/* Requirements Section Skeleton */}
+                            <div className="mb-8 w-full px-4">
+                                <div className="h-6 w-32 bg-gray-200 rounded mb-4" />
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className='bg-gray-50 rounded-lg px-4 py-2'>
+                                        <div className="h-5 w-40 bg-gray-200 rounded mb-2" />
+                                        <div className="space-y-2">
+                                            <div className="h-4 bg-gray-200 rounded w-24 mb-1" />
+                                            <div className="h-4 bg-gray-200 rounded w-32 mb-1" />
+                                            <div className="h-4 bg-gray-200 rounded w-28" />
+                                        </div>
+                                    </div>
+                                    <div className='bg-gray-50 rounded-lg px-4 py-2'>
+                                        <div className="h-5 w-44 bg-gray-200 rounded mb-2" />
+                                        <div className="space-y-2">
+                                            <div className="h-4 bg-gray-200 rounded w-36 mb-1" />
+                                            <div className="h-4 bg-gray-200 rounded w-28 mb-1" />
+                                            <div className="h-4 bg-gray-200 rounded w-32" />
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -379,43 +438,45 @@ const CampaignApplicantsPage = () => {
                         </div>
                     </div>
                     {/* Search and Controls (always visible) */}
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-4">
-                        <div className="flex items-center gap-4">
-                            <span className="text-sm text-black/80">Show</span>
-                            <select
-                                value={limit}
-                                onChange={(e) => updateEntriesPerPage(Number(e.target.value))}
-                                className="border border-gray-300 rounded-md px-4 py-2"
-                            >
-                                <option value={10}>10</option>
-                                <option value={25}>25</option>
-                                <option value={50}>50</option>
-                            </select>
-                            <span className="text-sm text-black/80">entries</span>
-                        </div>
-                        <div className="relative">
-                            <input
-                                type="text"
-                                placeholder="Search name, email, or etc."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="border border-gray-300 rounded-lg px-4 py-2 pl-10 w-64"
-                            />
-                            <svg
-                                className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    {getFilteredApplicants().length > 0 && (
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-4">
+                            <div className="flex items-center gap-4">
+                                <span className="text-sm text-black/80">Show</span>
+                                <select
+                                    value={limit}
+                                    onChange={(e) => updateEntriesPerPage(Number(e.target.value))}
+                                    className="border border-gray-300 rounded-md px-4 py-2"
+                                >
+                                    <option value={10}>10</option>
+                                    <option value={25}>25</option>
+                                    <option value={50}>50</option>
+                                </select>
+                                <span className="text-sm text-black/80">entries</span>
+                            </div>
+                            <div className="relative">
+                                <input
+                                    type="text"
+                                    placeholder="Search name, email, or etc."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="border border-gray-300 rounded-lg px-4 py-2 pl-10 w-64"
                                 />
-                            </svg>
+                                <svg
+                                    className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                    />
+                                </svg>
+                            </div>
                         </div>
-                    </div>
+                    )}
                     {/* Applicants Table Skeleton/Error/Data */}
                     {modalLoading && (
                         <TableSkeleton />
@@ -427,88 +488,85 @@ const CampaignApplicantsPage = () => {
                     )}
                     {!modalLoading && !modalError && (
                         <div className="overflow-x-auto h-full min-h-[calc(100vh-61vh)] relative px-4">
-                            <div className="border border-gray-300 rounded-lg overflow-hidden overflow-x-auto">
-
-                                {getFilteredApplicants().length > 0 ? (
-                                    <>
-                                        <table className="w-full border-collapse">
-                                            <thead className="bg-gray-50">
-                                                <tr className="border-b border-gray-300">
-                                                    <th className="p-3 text-left">
+                            {getFilteredApplicants().length > 0 ? (
+                                <div className="border border-gray-300 rounded-lg overflow-hidden overflow-x-auto">
+                                    <table className="w-full border-collapse">
+                                        <thead className="bg-gray-50">
+                                            <tr className="border-b border-gray-300">
+                                                <th className="p-3 text-left">
+                                                    <input
+                                                        type="checkbox"
+                                                        onChange={(e) => handleSelectAll(e.target.checked)}
+                                                        checked={selectedEntries.length === getFilteredApplicants().length && getFilteredApplicants().length > 0}
+                                                    />
+                                                </th>
+                                                <th className="text-black/80 p-3 text-left font-semibold text-sm">Name</th>
+                                                <th className="text-black/80 p-3 text-left font-semibold text-sm">Contact</th>
+                                                <th className="text-black/80 p-3 text-left font-semibold text-sm">Category</th>
+                                                <th className="text-black/80 p-3 text-center font-semibold text-sm">Status</th>
+                                                <th className="text-black/80 p-3 text-center font-semibold text-sm">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {getFilteredApplicants().map((applicant) => (
+                                                <tr key={applicant.id} className="hover:bg-gray-50 border-b border-gray-300">
+                                                    <td className="p-3 overflow-hidden">
                                                         <input
                                                             type="checkbox"
-                                                            onChange={(e) => handleSelectAll(e.target.checked)}
-                                                            checked={selectedEntries.length === getFilteredApplicants().length && getFilteredApplicants().length > 0}
+                                                            checked={selectedEntries.includes(applicant.id)}
+                                                            onChange={(e) => handleSelectEntry(applicant.id, e.target.checked)}
                                                         />
-                                                    </th>
-                                                    <th className="text-black/80 p-3 text-left font-semibold text-sm">Name</th>
-                                                    <th className="text-black/80 p-3 text-left font-semibold text-sm">Contact</th>
-                                                    <th className="text-black/80 p-3 text-left font-semibold text-sm">Category</th>
-                                                    <th className="text-black/80 p-3 text-center font-semibold text-sm">Status</th>
-                                                    <th className="text-black/80 p-3 text-center font-semibold text-sm">Action</th>
+                                                    </td>
+                                                    <td className="p-3">
+                                                        <div>
+                                                            <p className="font-semibold text-sm text-black/80 capitalize">{applicant.influencer.username}</p>
+                                                            <p className="text-sm text-black/50 capitalize">{applicant.influencer.role}</p>
+                                                        </div>
+                                                    </td>
+                                                    <td className="p-3">
+                                                        <div>
+                                                            <p className="text-sm text-black/50 capitalize">{applicant.influencer.email}</p>
+                                                        </div>
+                                                    </td>
+                                                    <td className="p-3">
+                                                        <p className="capitalize text-sm text-black/50">{applicant.category.type}</p>
+                                                    </td>
+                                                    <td className="p-3 text-center">
+                                                        <span className={`px-3 py-2 rounded-sm text-xs font-semibold ${getStatusBadgeClass(applicant.status)}`}>
+                                                            {applicant.status === 'PENDING' ? 'Pending' :
+                                                                applicant.status === 'REJECT' ? 'Rejected' :
+                                                                    applicant.status === 'ACCEPT' ? 'Shortlisted' :
+                                                                        applicant.status}
+                                                        </span>
+                                                    </td>
+                                                    <td className="p-3">
+                                                        <div className="relative">
+                                                            <select
+                                                                onChange={(e) => handleStatusChange(applicant, e.target.value as 'ACCEPT' | 'REJECT' | 'PENDING')}
+                                                                value={applicant.status}
+                                                                className="w-20 h-8 px-2 text-sm appearance-none cursor-pointer text-transparent focus:outline-none rounded focus:outline-none focus:ring-none"
+                                                            >
+                                                                <option value="PENDING" className="text-black">Pending</option>
+                                                                <option value="ACCEPT" className="text-black">Accept</option>
+                                                                <option value="REJECT" className="text-black">Reject</option>
+                                                            </select>
+                                                            <div className="absolute inset-y-0 right-8 flex items-center pointer-events-none bg-white px-2 rounded-sm">
+                                                                <ChevronDown className="w-4 h-4 text-gray-400" />
+                                                            </div>
+                                                        </div>
+                                                    </td>
                                                 </tr>
-                                            </thead>
-                                            <tbody>
-                                                {getFilteredApplicants().map((applicant) => (
-                                                    <tr key={applicant.id} className="hover:bg-gray-50 border-b border-gray-300">
-                                                        <td className="p-3 overflow-hidden">
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={selectedEntries.includes(applicant.id)}
-                                                                onChange={(e) => handleSelectEntry(applicant.id, e.target.checked)}
-                                                            />
-                                                        </td>
-                                                        <td className="p-3">
-                                                            <div>
-                                                                <p className="font-semibold text-sm text-black/80 capitalize">{applicant.influencer.username}</p>
-                                                                <p className="text-sm text-black/50 capitalize">{applicant.influencer.role}</p>
-                                                            </div>
-                                                        </td>
-                                                        <td className="p-3">
-                                                            <div>
-                                                                <p className="text-sm text-black/50 capitalize">{applicant.influencer.email}</p>
-                                                            </div>
-                                                        </td>
-                                                        <td className="p-3">
-                                                            <p className="capitalize text-sm text-black/50">{applicant.category.type}</p>
-                                                        </td>
-                                                        <td className="p-3 text-center">
-                                                            <span className={`px-3 py-2 rounded-sm text-xs font-semibold ${getStatusBadgeClass(applicant.status)}`}>
-                                                                {applicant.status === 'PENDING' ? 'Pending' :
-                                                                    applicant.status === 'REJECT' ? 'Rejected' :
-                                                                        applicant.status === 'ACCEPT' ? 'Shortlisted' :
-                                                                            applicant.status}
-                                                            </span>
-                                                        </td>
-                                                        <td className="p-3">
-                                                            <div className="relative">
-                                                                <select
-                                                                    onChange={(e) => handleStatusChange(applicant, e.target.value as 'ACCEPT' | 'REJECT' | 'PENDING')}
-                                                                    value={applicant.status}
-                                                                    className="w-20 h-8 px-2 text-sm appearance-none cursor-pointer text-transparent focus:outline-none rounded focus:outline-none focus:ring-none"
-                                                                >
-                                                                    <option value="PENDING" className="text-black">Pending</option>
-                                                                    <option value="ACCEPT" className="text-black">Accept</option>
-                                                                    <option value="REJECT" className="text-black">Reject</option>
-                                                                </select>
-                                                                <div className="absolute inset-y-0 right-8 flex items-center pointer-events-none bg-white px-2 rounded-sm">
-                                                                    <ChevronDown className="w-4 h-4 text-gray-400" />
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </>
-                                ) : (
-                                    <div className='w-full h-full py-2 flex items-center justify-center'>
-                                        <p className='text-center text-gray-500 w-full'>
-                                            No applicants found
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ) : (
+                                <div className='w-full h-full py-8 my- flex items-center justify-center'>
+                                    <p className='text-center text-gray-500 w-full'>
+                                        No applicants found
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     )}
                     {/* Pagination */}

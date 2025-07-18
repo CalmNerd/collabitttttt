@@ -680,48 +680,50 @@ const Campaigns = () => {
 
         {/* Pagination */}
         {campaigns && campaigns.length > 0 && meta && (
-          <Pagination
-            currentPage={meta.page}
-            totalPages={meta.totalPages}
-            onPageChange={(page: number) => {
-              const newFilters = { ...currentFilters, page };
-              setCurrentFilters(newFilters);
+          <div className="py-2">
+            <Pagination
+              currentPage={meta.page}
+              totalPages={meta.totalPages}
+              onPageChange={(page: number) => {
+                const newFilters = { ...currentFilters, page };
+                setCurrentFilters(newFilters);
 
-              if (isInfluencer && activeTab === "your") {
-                handleInfluencerCampaignsPageChange(page);
-              } else if (isInfluencer && activeTab === "applied") {
-                handleAppliedCampaignsPageChange(page);
-              } else {
-                handleNewCampaignsPageChange(page);
-              }
-            }}
-            onPreviousPage={() => {
-              const newPage = meta.page - 1;
-              const newFilters = { ...currentFilters, page: newPage };
-              setCurrentFilters(newFilters);
+                if (isInfluencer && activeTab === "your") {
+                  handleInfluencerCampaignsPageChange(page);
+                } else if (isInfluencer && activeTab === "applied") {
+                  handleAppliedCampaignsPageChange(page);
+                } else {
+                  handleNewCampaignsPageChange(page);
+                }
+              }}
+              onPreviousPage={() => {
+                const newPage = meta.page - 1;
+                const newFilters = { ...currentFilters, page: newPage };
+                setCurrentFilters(newFilters);
 
-              if (isInfluencer && activeTab === "your") {
-                handleInfluencerCampaignsPageChange(newPage);
-              } else if (isInfluencer && activeTab === "applied") {
-                handleAppliedCampaignsPageChange(newPage);
-              } else {
-                handleNewCampaignsPageChange(newPage);
-              }
-            }}
-            onNextPage={() => {
-              const newPage = meta.page + 1;
-              const newFilters = { ...currentFilters, page: newPage };
-              setCurrentFilters(newFilters);
+                if (isInfluencer && activeTab === "your") {
+                  handleInfluencerCampaignsPageChange(newPage);
+                } else if (isInfluencer && activeTab === "applied") {
+                  handleAppliedCampaignsPageChange(newPage);
+                } else {
+                  handleNewCampaignsPageChange(newPage);
+                }
+              }}
+              onNextPage={() => {
+                const newPage = meta.page + 1;
+                const newFilters = { ...currentFilters, page: newPage };
+                setCurrentFilters(newFilters);
 
-              if (isInfluencer && activeTab === "your") {
-                handleInfluencerCampaignsPageChange(newPage);
-              } else if (isInfluencer && activeTab === "applied") {
-                handleAppliedCampaignsPageChange(newPage);
-              } else {
-                handleNewCampaignsPageChange(newPage);
-              }
-            }}
-          />
+                if (isInfluencer && activeTab === "your") {
+                  handleInfluencerCampaignsPageChange(newPage);
+                } else if (isInfluencer && activeTab === "applied") {
+                  handleAppliedCampaignsPageChange(newPage);
+                } else {
+                  handleNewCampaignsPageChange(newPage);
+                }
+              }}
+            />
+          </div>
         )}
       </div>
 

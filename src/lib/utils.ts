@@ -32,3 +32,12 @@ export const formatItemCount = (count: number): string => {
   if (count <= 200) return "100+";
   return "200+";
 };
+
+export const formatTimestamp = (timestamp: string): string => {
+  const date = new Date(timestamp);
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  }).replace(',', '');
+};
