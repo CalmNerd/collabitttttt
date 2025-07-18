@@ -558,7 +558,7 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
         );
 
         const chatButton = (
-            <Link className="w-full" href={`/${currentRole}/messages`}>
+            <Link className="w-full z-10" href={`/${currentRole}/messages`}>
                 <button className="px-4 py-3 md:px-7 md:py-4 text-base md:text-xl border-[#2C3E42] w-full text-[#2C3E42] border cursor-pointer">
                     Chat
                 </button>
@@ -967,7 +967,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
 
     return (
         <div className="w-full max-w-[90rem] mx-auto relative flex flex-col justify-start items-center z-20">
-            <div className="relative w-full px-2 sm:px-4 space-y-6 sm:space-y-8 pb-6 sm:pb-10">
+            <div className="relative w-full px-2 sm:px-6 space-y-6 sm:space-y-8 pb-6 sm:pb-10">
                 <ProfileHeader
                     coverImage={influencerData?.coverImage || null}
                     isInfluencerView={isInfluencerView}
@@ -975,7 +975,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userData: propUserData, youtu
                     isLoading={isLoading}
                 />
 
-                <div className="px-4 sm:px-8">
+                <div>
                     <ProfileCard
                         influencerData={influencerData}
                         userData={userData}
