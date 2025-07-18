@@ -93,13 +93,13 @@ export interface CampaignApplication {
   influencerName: string;
   cv: string;
   description: string;
-  status: 'pending' | 'accepted' | 'rejected';
+  status: 'pending' | 'accepted' | 'rejected' | string;
   appliedAt: string;
 }
 
 export interface CampaignApplicant {
   id: number;
-  status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | string;
   resumeLink: string | null;
   portfolioLink: string | null;
   createdAt: string;
