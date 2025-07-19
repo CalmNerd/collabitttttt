@@ -19,6 +19,8 @@ import { YouTubeData, MetaData } from "@/lib/types/new-social";
 import Carousel from "../business-matching-influencer/Carousel";
 import { useInfluencerStore } from "@/stores/influencer";
 import { EditProfileDialog } from "./EditProfileDialog";
+import { useWishlist } from "@/hooks/useWishlist";
+import { Heart } from "lucide-react";
 
 interface ProfileViewProps {
     userData?: UserMeResponse['data'] | User | null;
@@ -113,6 +115,8 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
     const isUser = currentRole === 'user';
     const { user } = useAuthStore();
     const { fetchInfluencerById } = useInfluencerStore();
+    const { addToWishlist, removeFromWishlist, loadingStates } = useWishlist();
+    const [isInWishlist, setIsInWishlist] = useState(influencerData?.isAddedToWishlist || false);
 
     useEffect(() => {
         if (influencerData?.isAddedToCart) {
@@ -121,6 +125,10 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
             setCartStatus('idle');
         }
     }, [influencerData?.isAddedToCart]);
+
+    useEffect(() => {
+        setIsInWishlist(influencerData?.isAddedToWishlist || false);
+    }, [influencerData?.isAddedToWishlist]);
 
     if (!user?.role) {
         return null;
@@ -161,6 +169,23 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
             await fetchInfluencerById(influencerData.influencerId);
         }
         window.location.reload();
+    };
+
+    const handleWishlistToggle = async () => {
+        if (!influencerData) return;
+
+        try {
+            if (isInWishlist) {
+                await removeFromWishlist(influencerData);
+                setIsInWishlist(false);
+            } else {
+                await addToWishlist(influencerData);
+                setIsInWishlist(true);
+            }
+        } catch (error) {
+            // Error handling is already managed in the hook with toast notifications
+            console.error('Wishlist operation failed:', error);
+        }
     };
 
     const renderButtons = () => {
@@ -256,6 +281,24 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
         <div className="w-full z-10 max-w-[90rem] h-full mx-auto gap-4 border-[#696979] border bg-white mt-24 sm:mt-36 flex flex-col lg:flex-row justify-center items-center lg:items-start relative">
             {!isInfluencerView && user?.role === 'influencer' && !isLoading && (
                 <EditProfileDialog influencerData={influencerData} onSave={handleProfileUpdate} />
+            )}
+            {isInfluencerView && !isPurchased && !isUser && !isLoading && (
+                <button
+                    onClick={handleWishlistToggle}
+                    disabled={loadingStates[influencerData?.influencerId || 0]}
+                    className="absolute cursor-pointer top-4 right-4 z-20 p-2 hover:bg-gray-100 rounded-full transition-colors"
+                >
+                    {loadingStates[influencerData?.influencerId || 0] ? (
+                        <svg className="animate-spin h-6 w-6 text-[#F37321]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    ) : (
+                        <Heart
+                            className={`w-6 h-6 text-[#F37321] ${isInWishlist ? "fill-[#F37321]" : "fill-none"}`}
+                        />
+                    )}
+                </button>
             )}
             <div className="relative w-full lg:w-auto">
                 {isLoading ? (
