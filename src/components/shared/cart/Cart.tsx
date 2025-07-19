@@ -209,7 +209,7 @@ const Cart = () => {
                 )}
             </div>
 
-            <div className={`flex flex-col lg:flex-row gap-8 ${deleteModal ? "blur-sm" : ""} h-[calc(100vh-12rem)]`}>
+            <div className={`flex flex-col lg:flex-row gap-6 ${deleteModal ? "blur-sm" : ""} h-[calc(100vh-12rem)]`}>
                 <div className="flex-1 relative flex flex-col h-full">
                     <div className="overflow-y-auto hide-scrollbar p-4 pb-24 flex-1">
                         {isLoading ? (
@@ -236,7 +236,7 @@ const Cart = () => {
                             </div>
                         ) : (
                             influencers.map((item) => (
-                                <div key={item.influencerId} className=" mb-8 p-6 border-2 border-borderColor box-shadow relative">
+                                <div key={item.influencerId} className="w-full mb-8 p-4 border border-black box-shadow relative">
                                     <input
                                         type="checkbox"
                                         checked={selectedItems.includes(item.influencerId)}
@@ -261,55 +261,61 @@ const Cart = () => {
                                     )}
                                     <button
                                         onClick={() => handleDelete(item.influencerId)}
-                                        className="absolute top-0 lg:top-4 -right-1 lg:right-4 p-2 hover:bg-gray-100 rounded-full"
+                                        className="absolute cursor-pointer top-0 lg:top-4 -right-1 lg:right-4 p-2 hover:bg-gray-100 rounded-full"
                                     >
                                         <X className="w-5 h-5" />
                                     </button>
 
-                                    <div className="flex flex-col sm:flex-row gap-6 items-center h-full">
-                                        <div className='relative flex h-full items-center justify-start w-full sm:w-1/3'>
+                                    {/* <div className="flex flex-col sm:flex-row gap-6 items-center h-full">
+                                        <div className='relative flex h-full items-center justify-start w-full overflow-hidden sm:w-1/3'>
                                             <div className='absolute inset-0 w-full h-full flex items-center justify-center backdrop-blur'>
                                                 <svg width="32" height="33" viewBox="0 0 48 49" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <path d="M8 44.5312V16.8313H14.5V12.0312C14.5 9.40292 15.4268 7.1625 17.2803 5.31C19.1338 3.4575 21.3755 2.53125 24.0053 2.53125C26.6351 2.53125 28.875 3.4575 30.725 5.31C32.575 7.1625 33.5 9.40292 33.5 12.0312V16.8313H40V44.5312H8ZM24.0084 34.5312C25.0695 34.5312 25.975 34.1641 26.725 33.4297C27.475 32.6953 27.85 31.8125 27.85 30.7812C27.85 29.7812 27.4722 28.8729 26.7166 28.0562C25.961 27.2396 25.0527 26.8313 23.9916 26.8313C22.9305 26.8313 22.025 27.2396 21.275 28.0562C20.525 28.8729 20.15 29.7896 20.15 30.8062C20.15 31.8229 20.5278 32.6979 21.2834 33.4312C22.039 34.1646 22.9473 34.5312 24.0084 34.5312ZM17.5 16.8313H30.5V12.0312C30.5 10.2257 29.8686 8.69097 28.6059 7.4271C27.3431 6.1632 25.8098 5.53125 24.0059 5.53125C22.202 5.53125 20.6667 6.1632 19.4 7.4271C18.1333 8.69097 17.5 10.2257 17.5 12.0312V16.8313Z" fill="#506569" />
                                                 </svg>
                                             </div>
                                             <div className="w-full flex items-center justify-between h-full gap-1">
-                                                <Image src="/Profile/Profileshow.png" alt="Locked" width={20} height={20} className='rounded-full h-24 w-24 object-cover' />
+                                                <Image src="/Profile/Profileshow.png" alt="Locked" width={20} height={20} className='rounded-full h-20 w-20 object-cover' />
                                                 <div className='flex flex-col gap-2 h-full'>
                                                     <p className='text-sm text-gray-600'>Anonymous</p>
-                                                    <p className=''>Lorem ipsum dolor  adipisicing elit. Quisquam, quos.</p>
+                                                    <p className=''>Lorem ipsum dolor  adipisicing elit. quos.</p>
                                                 </div>
                                             </div>
-                                        </div>
-
-                                        {/* <div className="flex gap-6 items-start">
-                                        <div className="w-1/3 bg-gray-200 rounded-full flex-shrink-0">
-                                            <Image
-                                                src={item.profilePicture || "/Locked.png"}
-                                                alt="Profile"
-                                                className="w-full h-full object-cover"
-                                                width={200}
-                                                height={200}
-                                            />
                                         </div> */}
 
-                                        <div className="flex-1 w-full">
+                                    <div className="flex gap-5 items-start flex-col sm:flex-row">
+                                        {/* <div className="w-full flex-shrink-0">
+                                        </div> */}
+                                        <Image
+                                            src={item.profilePicture || "/cart-image.png"}
+                                            alt="Profile"
+                                            className=" object-cover h-full my-auto mx-auto max-h-[142px] w-full max-w-[258px] aspect-[258/142]"
+                                            width={200}
+                                            height={200}
+                                        />
+
+                                        <div className="w-full">
                                             <div className="flex flex-wrap gap-2 mb-4">
                                                 {item.niche?.toString().split(',').map((category: string, idx: number) => (
-                                                    <span key={idx} className="px-3 py-1  border border-black text-sm">
+                                                    <span key={idx} className="px-2 py-1 border border-black">
                                                         {category}
                                                     </span>
                                                 ))}
                                             </div>
 
-                                            <div className="grid lg:grid-cols-2 grid-cols-1 gap-6 mb-4">
-                                                <div>
-                                                    <p className="text-sm text-gray-600">Followers</p>
-                                                    <p className="text-xl font-semibold">{formatFollowerCount(item.followerCount)}</p>
+                                            <div className="grid grid-cols-1">
+                                                <div className='mb-5 flex gap-5'>
+                                                    <div>
+                                                        <p className="text-sm text-gray-600">Followers</p>
+                                                        <p className="text-xl font-bold text-gray-700">{formatFollowerCount(item.followerCount)}</p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm text-gray-600">Engagement Rate</p>
+                                                        <p className="text-xl font-bold text-gray-700">{"6"}%</p>
+                                                    </div>
                                                 </div>
                                                 <div>
                                                     <p className="text-sm text-gray-600">Base Fare</p>
-                                                    <p className="text-xl font-semibold">₹{item.baseFare}</p>
+                                                    <p className="text-xl font-bold text-gray-700">₹{item.baseFare}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -337,7 +343,7 @@ const Cart = () => {
                     </div>
                 </div>
 
-                <div className="w-full lg:w-96 bg-cartShadow pb-8 lg:px-4 h-fit lg:h-full lg:sticky lg:top-0 overflow-visible">
+                <div className="w-full lg:w-[28rem] bg-[#F7F5F5] pb-8 p-4 h-fit lg:h-full lg:sticky lg:top-0 overflow-visible">
                     <div className='flex flex-col gap-4 justify-between h-full'>
                         <div>
                             <div className="flex flex-col lg:flex-row gap-2 mb-6">
@@ -359,25 +365,26 @@ const Cart = () => {
                             </div>
 
                             <div className="space-y-0 py-0">
-                                <div className="flex justify-between">
-                                    <span className='text-textLight text-sm'>Total</span>
-                                    <span className='text-sm'>₹{Math.round(totalAmount.subtotal)}</span>
+                                <div className="border-t border-gray-600 py-2" />
+                                <div className="flex justify-between text-gray-600 text-sm">
+                                    <span>Total</span>
+                                    <span>₹{Math.round(totalAmount.subtotal)}</span>
                                 </div>
-                                <div className="flex justify-between text-red-500 py-4">
-                                    <span className='text-textLight text-sm'>Discount</span>
-                                    <span className='text-sm'>₹{Math.round(totalAmount.discount)}</span>
+                                <div className="flex justify-between py-4 text-sm">
+                                    <span className='text-gray-600'>Discount</span>
+                                    <span className='text-[#9D1756]'>₹{Math.round(totalAmount.discount)}</span>
                                 </div>
-                                <div className="border-t border-textLight/20 py-2" />
-                                <div className="flex justify-between">
-                                    <span className='font-medium text-base'>Total Amount</span>
-                                    <span>₹{Math.round(totalAmount.total)}</span>
+                                <div className="border-t border-gray-600 py-2" />
+                                <div className="flex justify-between text-gray-600 text-sm">
+                                    <span className='font-bold text-sm'>Total Amount</span>
+                                    <span className='text-gray-700 text-lg'>₹{Math.round(totalAmount.total)}</span>
                                 </div>
                             </div>
                         </div>
 
                         <button
                             onClick={handleCheckout}
-                            className={`w-full mt-6 cursor-pointer py-3 bg-orange-500 text-white hover:bg-orange-600 transition-colors ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`w-full text-sm mt-6 cursor-pointer py-4 bg-orange-500 text-white hover:bg-orange-600 transition-colors ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
                             disabled={isProcessing || !influencers?.length}
                         >
                             {isProcessing ? 'Processing...' : `Pay ₹${Math.round(totalAmount.total)}/-`}

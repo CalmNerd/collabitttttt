@@ -118,49 +118,52 @@ const Navbar = () => {
                 </div>
               </div>
 
-              {/* Right Section - Profile and Logout */}
-              <div className="flex items-center space-x-4">
-                <div className="flex items-center space-x-3">
-                  {currentRole !== 'brand' && (
-                    <button
-                      onClick={() => {
-                        router.push(`/${currentRole}/profile`)
-                      }}
-                      className="cursor-pointer relative rounded-full border border-gray-800 overflow-hidden transition-colors hover:bg-gray-900"
-                    >
-                      <Image src={userData?.influencer?.profilePicture || "/Profile/Profileshow.png"} alt="Profile" width={32} height={32} className="rounded-full w-8 h-8 shrink-0 object-cover" />
+              <div className="flex items-center justify-end space-x-4">
+                {/* Right Section - Profile and Logout */}
+                <div className="flex items-center justify-end space-x-4">
+                  <div className="flex items-center space-x-3">
+                    {currentRole !== 'brand' && (
+                      <button
+                        onClick={() => {
+                          router.push(`/${currentRole}/profile`)
+                        }}
+                        className="cursor-pointer relative rounded-full border border-gray-800 overflow-hidden transition-colors hover:bg-gray-900"
+                      >
+                        <Image src={userData?.influencer?.profilePicture || "/Profile/Profileshow.png"} alt="Profile" width={32} height={32} className="rounded-full w-8 h-8 shrink-0 object-cover" />
 
+                      </button>
+                    )}
+                    <button
+                      onClick={handleLogout}
+                      className="p-2 rounded-full cursor-pointer hover:bg-gray-900 transition-colors group"
+                      title="Logout"
+                    >
+                      <LogOut className="h-5 w-5 text-gray-400 group-hover:text-white" />
                     </button>
-                  )}
+                  </div>
+                </div>
+
+                {/* Mobile menu button */}
+                <div className="lg:hidden">
                   <button
-                    onClick={handleLogout}
-                    className="p-2 rounded-full cursor-pointer hover:bg-gray-900 transition-colors group"
-                    title="Logout"
+                    onClick={handleNav}
+                    aria-expanded={nav}
+                    aria-label="Toggle navigation menu"
+                    className="p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-900 focus:outline-none"
                   >
-                    <LogOut className="h-5 w-5 text-gray-400 group-hover:text-white" />
+                    {nav ? (
+                      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    ) : (
+                      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                      </svg>
+                    )}
                   </button>
                 </div>
               </div>
 
-              {/* Mobile menu button */}
-              <div className="lg:hidden">
-                <button
-                  onClick={handleNav}
-                  aria-expanded={nav}
-                  aria-label="Toggle navigation menu"
-                  className="p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-900 focus:outline-none"
-                >
-                  {nav ? (
-                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  ) : (
-                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                  )}
-                </button>
-              </div>
             </>
           )}
         </div>
@@ -168,7 +171,7 @@ const Navbar = () => {
 
       {/* Mobile Navigation Menu */}
       {isRoleBasedRoute && (
-        <div className={`md:hidden ${nav ? 'block' : 'hidden'}`}>
+        <div className={`lg:hidden ${nav ? 'block' : 'hidden'}`}>
           <div className="px-2 pt-2 pb-3 space-y-1 bg-gray-900">
             {navItems.map((item) => (
               <Link
