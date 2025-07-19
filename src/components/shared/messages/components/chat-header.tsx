@@ -30,7 +30,7 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
     : (otherUser.brand?.profilePicture || defaultAvatar);
 
   return (
-    <div className="w-full flex font-big-shoulder">
+    <div className="w-full flex">
       <div className="flex mx-2 gap-3 md:gap-5 p-3 md:p-6 w-full border-b border-gray-300">
         {/* Mobile Back Button */}
         {toggleSidebar && !showSidebar && (
@@ -56,12 +56,12 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
           </Link>
         )}
         <div className="flex flex-col gap-1 justify-center">
-          <p className="text-xl md:text-3xl font-semibold text-gray-800 truncate">
+          <p className="text-xl md:text-2xl font-bold uppercase text-gray-800 truncate">
             {displayName}
           </p>
           {otherUser.influencer && (
             <>
-              <p className="font-light text-sm text-gray-600 truncate max-w-[300px]">
+              <p className="font-light text-sm text-gray-500 truncate max-w-[300px]">
                 {/* {otherUser.influencer.bio} */} @ {otherUser.username}
               </p>
               {/* <p className="text-xs text-gray-500">
@@ -71,7 +71,7 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
           )}
           {otherUser.brand && (
             <>
-              <p className="font-light text-sm text-gray-600 truncate max-w-[300px]">
+              <p className="font-light text-sm text-gray-500 truncate max-w-[300px]">
                 {/* {otherUser.brand.bio} */} @ {otherUser.username}
               </p>
             </>
