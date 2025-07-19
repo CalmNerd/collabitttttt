@@ -160,7 +160,7 @@ const Campaigns = () => {
   const getBaseFilters = (tabId: string, filters?: CampaignFilters) => {
     const baseFilters: CampaignFilters = {
       orderBy: 'endDate',
-      orderDirection: 'ASC',
+      orderDirection: 'DESC',
       limit: 12,
       page: 1
     };

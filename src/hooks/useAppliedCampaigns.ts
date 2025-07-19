@@ -27,7 +27,7 @@ export const useAppliedCampaigns = () => {
       const appliedCampaignsFilters = {
         ...newFilters,
         orderBy: 'campaign.endDate',
-        orderDirection: 'ASC',
+        orderDirection: 'DESC',
         limit: 12
       };
 
