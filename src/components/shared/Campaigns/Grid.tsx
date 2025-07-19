@@ -106,7 +106,7 @@ const Grid = () => {
             </div>
             <div className="flex-1 flex gap-2 items-center">
               <div className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-700 leading-none mb-1 font-big-shoulder">
-                {userData?.profileView || 142}
+                {userData?.profileView || 0}
               </div>
               <div className="text-sm sm:text-base text-gray-500 leading-tight">
                 People viewed your profile in the last {"1 week"}

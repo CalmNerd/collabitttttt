@@ -375,7 +375,7 @@ const Cart = () => {
                                     <span className='text-[#9D1756]'>₹{Math.round(totalAmount.discount)}</span>
                                 </div>
                                 <div className="border-t border-gray-600 py-2" />
-                                <div className="flex justify-between text-gray-600 text-sm">
+                                <div className="flex justify-between items-center text-gray-600 text-sm">
                                     <span className='font-bold text-sm'>Total Amount</span>
                                     <span className='text-gray-700 text-lg'>₹{Math.round(totalAmount.total)}</span>
                                 </div>
