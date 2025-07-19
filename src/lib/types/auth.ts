@@ -13,7 +13,7 @@ export interface User {
     youtubeRefreshToken?: string | null;
     metaRefreshToken?: string | null;
     hasCompletedOnboarding: boolean;
-    
+    profileView: number;    
     influencer?: Influencer;
     brand?: any;
 }
