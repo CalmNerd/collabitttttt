@@ -151,6 +151,7 @@ const UserMessages = () => {
     isConnected,
     error: chatError,
     connectSocket,
+    clearError,
     rooms,
     //  currentRoom,
     // messages,
@@ -163,6 +164,7 @@ const UserMessages = () => {
     // fetchMessages,
     findRoomByUserId,
     initiateDirectChat,
+    // resetUnreadCount,
     //  setCurrentRoom,
   } = useChat(selectedCategory);
 
@@ -321,18 +323,18 @@ const UserMessages = () => {
     }
   }, [isAuthChecked, authToken, isConnected, currentUserId, isFromProfile, selectedId, influencerIdFromUrl, initiateDirectChat, isMobile]);
 
-  // Request chat history when switching to Inbox tab or when category changes
+  // Request chat history when switching to Inbox tab, category changes, or search query changes
   useEffect(() => {
     if (selectedTab === "Inbox" && isConnected && socket) {
-      console.log('Requesting chat history for Inbox tab with category:', selectedCategory);
-      fetchChatRooms("PRIVATE", 1, selectedCategory);
+      console.log('Requesting chat history for Inbox tab with category and search:', selectedCategory, searchQuery);
+      fetchChatRooms("PRIVATE", 1, selectedCategory, searchQuery);
     }
-  }, [selectedTab, isConnected, socket, fetchChatRooms, selectedCategory]);
+  }, [selectedTab, isConnected, socket, fetchChatRooms, selectedCategory, searchQuery]);
 
   const loadMoreChats = () => {
     if (hasMoreMessages && !roomsLoading && socket && isConnected) {
-      console.log('Loading more chats:', { currentPage, selectedCategory });
-      fetchChatRooms("PRIVATE", currentPage + 1, selectedCategory);
+      console.log('Loading more chats:', { currentPage, selectedCategory, searchQuery });
+      fetchChatRooms("PRIVATE", currentPage + 1, selectedCategory, searchQuery);
     }
   };
 
@@ -389,6 +391,7 @@ const UserMessages = () => {
     setSelectedId(undefined);
     setRoomNotFound(false);
     setSelectedCategory(category);
+    setSearchQuery(""); // Reset search query when changing category
 
     // Reset chat view
     setShowChat(false);
@@ -413,6 +416,9 @@ const UserMessages = () => {
     setRoomNotFound(false);
     console.log('Joining new room:', id);
     joinRoom(id, "PRIVATE");
+
+    // Reset unread count for the selected user
+    // resetUnreadCount(id);
 
     // For mobile, immediately hide sidebar and show chat
     if (isMobile) {
@@ -441,6 +447,7 @@ const UserMessages = () => {
     setSelectedTab(tab);
     setSelectedId(undefined);
     setRoomNotFound(false);
+    setSearchQuery(""); // Reset search query when switching tabs
 
     // For mobile, show sidebar and hide chat when switching tabs
     if (isMobile) {
@@ -486,6 +493,33 @@ const UserMessages = () => {
     return name.toLowerCase().includes(searchQuery.toLowerCase());
   };
 
+  // Handle search query changes
+  const handleSearchChange = (query: string) => {
+    // If user is in a chat room and starts searching, leave the room
+    if (selectedId && query.trim() !== searchQuery.trim()) {
+      console.log('User started searching while in chat room, leaving room');
+      
+      // Leave current room if any
+      if (currentUserId) {
+        const currentRoom = findRoomByUserId(selectedId);
+        if (currentRoom) {
+          console.log('Leaving current room due to search:', currentRoom.roomId);
+          leaveRoom(currentUserId, currentRoom.roomId, "PRIVATE");
+        }
+      }
+
+      // Reset chat state
+      setSelectedId(undefined);
+      setRoomNotFound(false);
+      setShowChat(false);
+      if (isMobile) {
+        setShowSidebar(true);
+      }
+    }
+    
+    setSearchQuery(query);
+  };
+
   // Show loading state while checking auth
   if (!isAuthChecked) {
     return (
@@ -500,41 +534,12 @@ const UserMessages = () => {
     return null;
   }
 
-  // Show error state for active session
-  if (chatError?.includes('active session')) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="bg-red-50 border-l-4 border-red-400 p-4 max-w-2xl">
-          <div className="flex">
-            <div className="flex-shrink-0">
-              <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-              </svg>
-            </div>
-            <div className="ml-3">
-              <h3 className="text-sm font-medium text-red-800">Active Session Detected</h3>
-              <div className="mt-2 text-sm text-red-700">
-                <p>You have an active chat session in another window. Please close other sessions and refresh this page to continue.</p>
-              </div>
-              <div className="mt-4">
-                <button
-                  onClick={() => window.location.reload()}
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                >
-                  Refresh Page
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+
 
   return (
     <div className="flex flex-col md:flex-row max-h-[calc(100vh-75px)] lg:h-screen h-full max-w-[90rem] mx-auto w-full">
       {/* Sidebar */}
-      <div className={`${showSidebar ? 'flex' : 'hidden'} flex-col h-[calc(100vh-75px)] md:h-auto md:w-[40%] lg:w-1/3 md:border-r-2 border-black px-4`}>
+      <div className={`${showSidebar ? 'flex' : 'hidden'} flex-col h-[calc(100vh-75px)] md:h-auto md:w-[40%] lg:w-1/3 md:border-r-2 border-gray-500 px-4`}>
         <p className="uppercase text-xl md:text-3xl lg:text-4xl font-bold text-[#2B3D41] font-big-shoulder mt-4">
           MESSAGES
         </p>
@@ -562,7 +567,7 @@ const UserMessages = () => {
         <div className="mt-4 space-y-2">
           <SearchInput
             searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
+            onSearchChange={handleSearchChange}
             placeholder={`Search ${selectedTab === "General" ? "unlocked influencers" : "conversations"}...`}
           />
           <CategoryFilter
@@ -775,10 +780,34 @@ const UserMessages = () => {
         )}
       </div>
 
-      {/* Error Toast - only show for non-active-session errors */}
-      {chatError && !chatError.includes('active session') && (
-        <div className="fixed bottom-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-          <p>{chatError}</p>
+      {/* Error Toast with retry option */}
+      {chatError && (
+        <div className="fixed bottom-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded shadow-lg max-w-sm z-50">
+          <div className="flex items-start">
+            <div className="flex-shrink-0">
+              <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="ml-3 flex-1">
+              <p className="text-sm font-medium text-red-800">Connection Error</p>
+              <p className="text-sm text-red-700 mt-1">{chatError}</p>
+              <div className="mt-3 flex space-x-2">
+                <button
+                  onClick={() => window.location.reload()}
+                  className="text-xs bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+                >
+                  Retry
+                </button>
+                <button
+                  onClick={clearError}
+                  className="text-xs bg-gray-600 text-white px-3 py-1 rounded hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

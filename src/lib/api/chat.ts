@@ -9,6 +9,8 @@ interface ChatHistoryRequest {
     type: RoomType;
     page?: number;
     receiverId?: number;
+    name?: string;
+    influencerType?: string;
 }
 
 export const createSocketConnection = (token: string): Socket => {
@@ -130,10 +132,23 @@ export const chatApi = {
     },
 
     // REST APIs
-    getChatRooms: async (type: RoomType, page = 1, limit = 10): Promise<ChatRoomListResponse> => {
-        console.log('Fetching chat rooms:', { type, page, limit });
+    getChatRooms: async (type: RoomType, page = 1, limit = 10, searchParams?: { name?: string; influencerType?: string }): Promise<ChatRoomListResponse> => {
+        console.log('Fetching chat rooms:', { type, page, limit, searchParams });
         try {
-            const response = await api.get(`${API_ENDPOINTS.messages.users}?type=${type}&page=${page}&limit=${limit}`);
+            const queryParams = new URLSearchParams({
+                type,
+                page: page.toString(),
+                limit: limit.toString(),
+            });
+            
+            if (searchParams?.name) {
+                queryParams.append('name', searchParams.name);
+            }
+            if (searchParams?.influencerType && searchParams.influencerType !== 'All') {
+                queryParams.append('influencerType', searchParams.influencerType.toLowerCase());
+            }
+            
+            const response = await api.get(`${API_ENDPOINTS.messages.users}?${queryParams.toString()}`);
             console.log('Chat rooms response:', response.data);
             return response.data;
         } catch (error) {

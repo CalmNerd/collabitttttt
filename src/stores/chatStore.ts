@@ -19,6 +19,7 @@ interface ChatState {
     addMessage: (message: Message) => void;
     setHasMoreMessages: (hasMore: boolean) => void;
     setCurrentPage: (page: number) => void;
+    resetUnreadCount: (userId: number) => void;
 }
 
 export const useChatStore = create<ChatState>((set) => ({
@@ -47,6 +48,18 @@ export const useChatStore = create<ChatState>((set) => ({
             ).sort((a, b) => 
                 new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
             )
+        }));
+    },
+
+    resetUnreadCount: (userId: number) => {
+        set((state) => ({
+            rooms: state.rooms.map(room => {
+                // Check if this room contains the specified user
+                if (room.sender.id === userId || room.receiver.id === userId) {
+                    return { ...room, unreadMessageCount: 0 };
+                }
+                return room;
+            })
         }));
     },
 

@@ -35,6 +35,7 @@ export const useChat = (currentCategory?: string) => {
         setHasMoreMessages,
         setCurrentPage,
         addMessage,
+        resetUnreadCount,
     } = useChatStore();
 
     // Generate a unique message identifier that doesn't rely on message.id
@@ -70,14 +71,17 @@ export const useChat = (currentCategory?: string) => {
                 console.log('Socket disconnected in hook', { reason });
                 setIsConnected(false);
                 
-                // Handle disconnection due to active session
+                // Handle disconnection due to active session or other server issues
                 if (reason === 'io server disconnect') {
                     // Server disconnected us, don't try to reconnect
-                    setError('You have an active session in another window. Please close other sessions and refresh.');
+                    setError('Connection lost. You may have an active session in another window.');
                     if (socketRef.current) {
                         socketRef.current.disconnect();
                         socketRef.current = null;
                     }
+                } else {
+                    // For other disconnection reasons, set a generic error
+                    setError(`Connection lost: ${reason}`);
                 }
             });
 
@@ -272,18 +276,21 @@ export const useChat = (currentCategory?: string) => {
     }, [socket, isConnected]);
 
     // Chat history management
-    const fetchChatRooms = useCallback(async (type: RoomType = 'PRIVATE', page = 1, influencerType?: string) => {
+    const fetchChatRooms = useCallback(async (type: RoomType = 'PRIVATE', page = 1, influencerType?: string, searchQuery?: string) => {
         if (!socket || !isConnected) {
             console.warn('Cannot fetch chat rooms: Socket not connected');
             return;
         }
         
         setRoomsLoading(true);
-        console.log('Requesting chat history:', { type, page, influencerType });
+        console.log('Requesting chat history:', { type, page, influencerType, searchQuery });
         
         const requestData: any = { type, page };
         if (influencerType && influencerType !== 'All') {
             requestData.influencerType = influencerType.toLowerCase();
+        }
+        if (searchQuery && searchQuery.trim()) {
+            requestData.name = searchQuery.trim();
         }
         
         chatApi.socketEvents.emit.requestChatHistory(socket, requestData);
@@ -347,12 +354,17 @@ export const useChat = (currentCategory?: string) => {
         return null;
     }, [socket, isConnected, findRoomByUserId, setCurrentRoom, joinRoom]);
 
+    const clearError = useCallback(() => {
+        setError(null);
+    }, []);
+
     return {
         // Socket state
         socket: socketRef.current,
         isConnected,
         error,
         connectSocket,
+        clearError,
         
         // Room state
         rooms,
@@ -372,6 +384,7 @@ export const useChat = (currentCategory?: string) => {
         fetchMessages,
         findRoomByUserId,
         initiateDirectChat,
+        resetUnreadCount,
         
         // State setters
         setCurrentRoom,

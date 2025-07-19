@@ -482,9 +482,16 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
         }
       }
 
+      // Ensure message has proper timestamp for live messages
+      const messageWithTimestamp = {
+        ...message,
+        createdAt: message.createdAt || new Date().toISOString(),
+        updatedAt: message.updatedAt || new Date().toISOString(),
+      };
+
       setShouldAutoScroll(true);
       isLoadingOlderMessages.current = false;
-      setMessages(prev => [...prev, message]);
+      setMessages(prev => [...prev, messageWithTimestamp]);
     };
 
     const handleTypingStart = (data: { senderId: number }) => {
@@ -813,12 +820,12 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
             </div>
           )}
 
-          <div className="flex flex-col space-y-1">
+          <div className="flex flex-col space-y-24">
             {messageGroups.map((group, groupIndex) => {
               const isSentByMe = group.senderId === currentUserId;
 
               return (
-                <div key={`group-${groupIndex}`} className="flex flex-col space-y-1">
+                <div key={`group-${groupIndex}`} className="flex flex-col space-y-3">
                   {group.messages.map((msg, msgIndex) => {
                     const messageKey = generateMessageKey(msg);
                     const isFirstInGroup = group.isFirstInGroup[msgIndex];
@@ -827,7 +834,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
                     return (
                       <div
                         key={messageKey}
-                        className={`flex items-start gap-2 ${isSentByMe ? "justify-end" : "justify-start"}`}
+                        className={`flex items-start gap-3 ${isSentByMe ? "justify-end" : "justify-start"}`}
                       >
                         {/* Profile picture - only show for first message in group and only for other user */}
                         {!isSentByMe && isFirstInGroup && (
@@ -844,9 +851,9 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
                         <div className="flex flex-col max-w-[80%] md:max-w-[70%]">
                           <div
                             className={`${isSentByMe
-                                ? "bg-[#FFECCE] text-right border-black border-l-2 border-b-2"
-                                : "bg-[#B9F5F5] text-left border-black border-l-2 border-b-2"
-                              } px-4 py-3 text-gray-800 break-words shadow-sm ${isFirstInGroup
+                                ? "bg-[#FFECCE] text-right border-[#2C3E42] border-l-2 border-b-2"
+                                : "bg-[#B9F5F5] text-left border-[#2C3E42] border-l-2 border-b-2"
+                              } px-7 py-4 text-gray-700  rounded-[2px] break-words text-sm shadow-sm ${isFirstInGroup
                                 ? isSentByMe
                                   ? ""
                                   : ""
@@ -864,7 +871,7 @@ const UserChat: React.FC<UserChatProps> = ({ socket, selectedId, currentUserId }
 
                           {/* Timestamp - only show for last message in group */}
                           {isLastInGroup && msg.createdAt && (
-                            <div className={`text-xs text-gray-500 mt-1 ${isSentByMe ? "text-right" : "text-left"}`}>
+                            <div className={`text-xs text-gray-500 mt-4 ${isSentByMe ? "text-right" : "text-left"}`}>
                               {new Intl.DateTimeFormat('en-US', {
                                 hour: '2-digit',
                                 minute: '2-digit'
