@@ -34,16 +34,16 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ onClose, transactionId, amo
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="relative bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-lg">
+            <div className="relative bg-white p-6 max-w-md w-full mx-4 shadow-lg">
                 {confettiActive && <Confetti />}
                 <h3 className="text-lg font-semibold text-center mb-2">Checkout Successful!</h3>
                 <button onClick={onClose} className="absolute cursor-pointer top-4 right-4 px-2 py-1 text-gray-500 hover:text-black">✕</button>
-                <div className="border rounded-lg p-4 bg-gray-50 mt-2">
+                <div className="border p-4 bg-gray-50 mt-2">
                     <div className="flex justify-between items-center mb-2">
                         <span className="font-semibold text-gray-700">Receipt #{transactionId}</span>
                         <span className="text-sm text-gray-500">{date}</span>
                     </div>
-                    <div className="border rounded p-3 bg-white mb-3">
+                    <div className="border p-3 bg-white mb-3">
                         <div className="flex justify-between items-center">
                             <span className="font-medium">Cart Items</span>
                             <span className="font-semibold">₹{showSubtotal ? subtotal?.toFixed(2) : amount.toFixed(2)}</span>
@@ -67,7 +67,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ onClose, transactionId, amo
                         <span>₹{amount.toFixed(2)}</span>
                     </div>
                 </div>
-                <button onClick={onClose} className="w-full cursor-pointer mt-4 px-6 py-2 bg-gray-800 text-white rounded hover:bg-gray-900 transition-colors">
+                <button onClick={onClose} className="w-full cursor-pointer mt-4 px-6 py-2 bg-orange-500 text-white transition-colors">
                     Close
                 </button>
             </div>

@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Trash2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import SuccessModal from './SuccessModal';
 import FailureModal from './FailureModal';
@@ -20,13 +20,15 @@ const Cart = () => {
     const [checkoutStatus, setCheckoutStatus] = useState<'success' | 'failed' | null>(null);
     const [selectedItems, setSelectedItems] = useState<number[]>([]);
     const [totalAmount, setTotalAmount] = useState({ subtotal: 0, discount: 0, total: 0 });
-    const [isProcessing, setIsProcessing] = useState(false);
     const pathname = usePathname();
     const currentRole = pathname.split('/')[1];
 
     const {
         cart,
-        isLoading,
+        isFetchingCart,
+        isCheckingOut,
+        isRemovingBulk,
+        loading: removeFromCartLoading,
         error: cartError,
         fetchCart,
         removeFromCart,
@@ -37,6 +39,7 @@ const Cart = () => {
     const {
         addToWishlist,
         addMultipleToWishlist,
+        loading: wishlistLoading,
     } = useWishlist();
 
     useEffect(() => {
@@ -69,7 +72,6 @@ const Cart = () => {
         if (itemToDelete === null) return;
 
         try {
-            setIsProcessing(true);
             if (addToWishlistAfterRemove && cart) {
                 const influencers = cart?.data?.influencers || cart?.influencers || [];
                 const influencer = influencers.find(inf => inf.influencerId === itemToDelete);
@@ -82,7 +84,6 @@ const Cart = () => {
         } catch {
             toast.error('Failed to process request');
         } finally {
-            setIsProcessing(false);
             setDeleteModal(false);
             setItemToDelete(null);
         }
@@ -99,7 +100,6 @@ const Cart = () => {
 
     const handleCheckout = async () => {
         try {
-            setIsProcessing(true);
             const response = await checkout();
             if (response) {
                 if (response.status === "success") {
@@ -133,8 +133,6 @@ const Cart = () => {
             setCheckoutStatus('failed');
             console.log("error", error);
             toast.error('Checkout failed. Please try again.');
-        } finally {
-            setIsProcessing(false);
         }
     };
 
@@ -146,7 +144,6 @@ const Cart = () => {
 
     const handleAddSelectedToWishlist = async () => {
         if (!cart || selectedItems.length === 0) return;
-        setIsProcessing(true);
         try {
             const influencers = cart?.data?.influencers || cart?.influencers || [];
             const itemsToAdd = influencers.filter(item => selectedItems.includes(item.influencerId));
@@ -154,21 +151,16 @@ const Cart = () => {
             setSelectedItems([]);
         } catch {
             toast.error('Failed to add items to wishlist');
-        } finally {
-            setIsProcessing(false);
         }
     };
 
     const handleRemoveSelectedItems = async () => {
         if (selectedItems.length === 0) return;
-        setIsProcessing(true);
         try {
             await removeMultipleFromCart(selectedItems);
             setSelectedItems([]);
         } catch {
             toast.error('Failed to remove items from cart');
-        } finally {
-            setIsProcessing(false);
         }
     };
 
@@ -212,7 +204,7 @@ const Cart = () => {
             <div className={`flex flex-col lg:flex-row gap-6 ${deleteModal ? "blur-sm" : ""} h-[calc(100vh-12rem)]`}>
                 <div className="flex-1 relative flex flex-col h-full">
                     <div className="overflow-y-auto hide-scrollbar p-4 pb-24 flex-1">
-                        {isLoading ? (
+                        {isFetchingCart ? (
                             <div className="text-center py-12 bg-gray-50 rounded-lg">
                                 <p className="text-gray-500 text-lg">Loading cart items...</p>
                             </div>
@@ -286,7 +278,7 @@ const Cart = () => {
                                         {/* <div className="w-full flex-shrink-0">
                                         </div> */}
                                         <Image
-                                            src={item.profilePicture || "/cart-image.png"}
+                                            src={"/cart-image.png"}
                                             alt="Profile"
                                             className=" object-cover h-full my-auto mx-auto max-h-[142px] w-full max-w-[258px] aspect-[258/142]"
                                             width={200}
@@ -294,12 +286,36 @@ const Cart = () => {
                                         />
 
                                         <div className="w-full">
-                                            <div className="flex flex-wrap gap-2 mb-4">
-                                                {item.niche?.toString().split(',').map((category: string, idx: number) => (
-                                                    <span key={idx} className="px-2 py-1 border border-black">
-                                                        {category}
-                                                    </span>
-                                                ))}
+                                            <div className="flex flex-wrap gap-2 mb-4 items-center">
+                                                {(() => {
+                                                    const categories = item.niche?.toString().split(',') || [];
+                                                    const visibleCategories = categories.slice(0, 2);
+                                                    const remainingCount = categories.length - 2;
+
+                                                    return (
+                                                        <>
+                                                            {visibleCategories.map((category: string, idx: number) => (
+                                                                <span key={idx} className="px-2 py-1 border border-black">
+                                                                    {category}
+                                                                </span>
+                                                            ))}
+                                                            {remainingCount > 0 && (
+                                                                <div className="relative group inline-block">
+                                                                    <span className="px-2 py-1.5 border border-black cursor-pointer">
+                                                                        +{remainingCount} more
+                                                                    </span>
+                                                                    <div className="absolute left-0 top-full mt-1 bg-white border border-gray-200 shadow-lg p-2 hidden group-hover:flex flex-wrap gap-2 z-10">
+                                                                        {categories.slice(2).map((category: string, idx: number) => (
+                                                                            <span key={idx} className="py-0.5 px-1 text-xs border border-black whitespace-nowrap">
+                                                                                {category}
+                                                                            </span>
+                                                                        ))}
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                        </>
+                                                    );
+                                                })()}
                                             </div>
 
                                             <div className="grid grid-cols-1">
@@ -328,17 +344,17 @@ const Cart = () => {
                         <button
                             onClick={handleAddSelectedToWishlist}
                             className="px-6 py-2 cursor-pointer border border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={selectedItems.length === 0 || isProcessing}
+                            disabled={selectedItems.length === 0 || wishlistLoading}
                         >
-                            {isProcessing ? 'Processing...' : '+ Add to wishlist'}
+                            {wishlistLoading ? 'Processing...' : '+ Add to wishlist'}
                         </button>
 
                         <button
                             onClick={handleRemoveSelectedItems}
                             className="px-6 py-2 cursor-pointer border border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={selectedItems.length === 0 || isProcessing}
+                            disabled={selectedItems.length === 0 || isRemovingBulk}
                         >
-                            {isProcessing ? 'Processing...' : 'Remove Selected'}
+                            {isRemovingBulk ? 'Processing...' : 'Remove Selected'}
                         </button>
                     </div>
                 </div>
@@ -352,7 +368,7 @@ const Cart = () => {
                                     value={promoCode}
                                     onChange={(e) => setPromoCode(e.target.value)}
                                     placeholder="Enter coupon code"
-                                    className="flex-1 px-3 py-2 border"
+                                    className="flex-1 px-3 py-2 border border-orange-500 focus:outline-none"
                                     disabled={isPromoApplied}
                                 />
                                 <button
@@ -384,10 +400,10 @@ const Cart = () => {
 
                         <button
                             onClick={handleCheckout}
-                            className={`w-full text-sm mt-6 cursor-pointer py-4 bg-orange-500 text-white hover:bg-orange-600 transition-colors ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            disabled={isProcessing || !influencers?.length}
+                            className={`w-full text-sm mt-6 cursor-pointer py-4 bg-orange-500 text-white hover:bg-orange-600 transition-colors ${isCheckingOut ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            disabled={isCheckingOut || !influencers?.length}
                         >
-                            {isProcessing ? 'Processing...' : `Pay ₹${Math.round(totalAmount.total)}/-`}
+                            {isCheckingOut ? 'Processing...' : `Pay ₹${Math.round(totalAmount.total)}/-`}
                         </button>
                     </div>
                 </div>
@@ -395,30 +411,41 @@ const Cart = () => {
 
             {deleteModal && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+                    <div className="bg-[#FFFBF5] p-7 max-w-[684px] w-full mx-4">
                         <div className="flex justify-between items-center mb-4 w-full">
-                            <div className="w-full flex items-center justify-center"><Trash2 className='w-10 h-10 text-orange-500' /></div>
-                            <button onClick={() => setDeleteModal(false)}>
-                                <X className="w-5 h-5" />
-                            </button>
+                            <div className="relative w-full flex items-center justify-start">
+                                <button onClick={() => setDeleteModal(false)} className='absolute cursor-pointer p-2 hover:bg-gray-100 rounded-full top-0 right-0'>
+                                    <X className="w-5 h-5 text-gray-500" />
+                                </button>
+
+                                {/* <Trash2 className='w-10 h-10 text-orange-500' /> */}
+                                <Image
+                                    src={"/cart-image.png"}
+                                    alt="Profile"
+                                    className=" object-cover h-full my-auto max-h-[126px] w-full max-w-[279px] aspect-[279/126]"
+                                    width={200}
+                                    height={200}
+                                />
+                            </div>
+
                         </div>
 
-                        <p className="mb-6 text-center ">Are you sure you want to remove this item from your cart?</p>
+                        <p className="mb-6 text-left uppercase font-bold text-md sm:text-2xl text-[#696979]">Are you sure you want to remove this item from your cart?</p>
 
                         <div className="flex flex-col lg:flex-row gap-4 justify-center w-full">
                             <button
-                                onClick={() => confirmDelete(true)}
-                                disabled={isProcessing}
-                                className="px-6 py-2 w-full cursor-pointer bg-orange-500 text-white rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                onClick={() => confirmDelete(false)}
+                                disabled={itemToDelete !== null && removeFromCartLoading[itemToDelete]}
+                                className="px-6 py-1 w-full cursor-pointer bg-orange-500 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                {isProcessing ? 'Processing...' : 'Move to Wishlist'}
+                                {itemToDelete !== null && removeFromCartLoading[itemToDelete] ? 'Processing...' : 'Remove'}
                             </button>
                             <button
-                                onClick={() => confirmDelete(false)}
-                                disabled={isProcessing}
-                                className="px-6 py-2 w-full cursor-pointer border border-orange-500 text-orange-500 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                onClick={() => confirmDelete(true)}
+                                disabled={wishlistLoading}
+                                className="px-6 py-1 w-full cursor-pointer border border-orange-500 text-orange-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                {isProcessing ? 'Processing...' : 'Remove Item'}
+                                {wishlistLoading ? 'Processing...' : 'Move to Wishlist'}
                             </button>
                         </div>
                     </div>

@@ -9,13 +9,15 @@ import { useCartWishlistStore } from '@/stores/cartWishlistStore';
 export const useCart = () => {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState<Record<number, boolean>>({});
-  const [isLoading, setIsLoading] = useState(false);  // General loading state
+  const [isFetchingCart, setIsFetchingCart] = useState(false);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [isRemovingBulk, setIsRemovingBulk] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { addToWishlist, removeFromWishlist, getWishlist } = useCartStore();
 
   const fetchCart = useCallback(async () => {
     try {
-      setIsLoading(true);
+      setIsFetchingCart(true);
       setError(null);
       const response = await cartApi.getCart();
       setCart(response.data);
@@ -29,7 +31,7 @@ export const useCart = () => {
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
-      setIsLoading(false);
+      setIsFetchingCart(false);
     }
   }, []);
 
@@ -72,9 +74,9 @@ export const useCart = () => {
   // Bulk remove from cart
   const removeMultipleFromCart = useCallback(async (influencerIds: number[]): Promise<void> => {
     try {
-      setIsLoading(true);
+      setIsRemovingBulk(true);
       setError(null);
-      // assuming your API doesn't support bulk delete, if accept then modify cartApi.removeFromCart to accept array
+      // API doesn't support bulk delete for now, if accept then modify cartApi.removeFromCart to accept array
       await Promise.all(influencerIds.map(id => cartApi.removeFromCart(id)));
       await fetchCart();
       toast.success(`${influencerIds.length} item(s) removed from cart`);
@@ -83,13 +85,13 @@ export const useCart = () => {
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
-      setIsLoading(false);
+      setIsRemovingBulk(false);
     }
   }, [fetchCart]);
 
   const checkout = useCallback(async (): Promise<CheckoutData> => {
     try {
-      setIsLoading(true);
+      setIsCheckingOut(true);
       setError(null);
       const response = await cartApi.checkout();
       await fetchCart();
@@ -100,7 +102,7 @@ export const useCart = () => {
       toast.error(errorMessage);
       throw err;
     } finally {
-      setIsLoading(false);
+      setIsCheckingOut(false);
     }
   }, [fetchCart]);
 
@@ -112,7 +114,9 @@ export const useCart = () => {
   return {
     cart,
     loading,
-    isLoading,
+    isFetchingCart,
+    isCheckingOut,
+    isRemovingBulk,
     error,
     fetchCart,
     addToCart,

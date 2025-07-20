@@ -64,14 +64,14 @@ const FailureModal: React.FC<FailureModalProps> = ({
                     {onRetry && (
                         <button 
                             onClick={onRetry} 
-                            className="flex-1 cursor-pointer px-6 py-2 bg-orange-500 text-white rounded hover:bg-orange-600 transition-colors"
+                            className="flex-1 cursor-pointer px-6 py-2 bg-orange-500 text-white hover:bg-orange-600 transition-colors"
                         >
                             Try Again
                         </button>
                     )}
                     <button 
                         onClick={onClose} 
-                        className="flex-1 cursor-pointer px-6 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition-colors"
+                        className="flex-1 cursor-pointer px-6 py-2 bg-white border border-orange-500 text-gray-800 transition-colors"
                     >
                         Close
                     </button>
