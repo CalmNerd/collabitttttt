@@ -326,7 +326,7 @@ const Cart = () => {
                                                     </div>
                                                     <div>
                                                         <p className="text-sm text-gray-600">Engagement Rate</p>
-                                                        <p className="text-xl font-bold text-gray-700">{"6"}%</p>
+                                                        <p className="text-xl font-bold text-gray-700">{item?.metaData?.engagementMetrics?.averageEngagementRate || item?.youtubeData?.engagementRate || "0"}%</p>
                                                     </div>
                                                 </div>
                                                 <div>
