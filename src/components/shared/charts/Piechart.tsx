@@ -461,13 +461,13 @@ const Piechart = () => {
         }
     };
 
-    const sampleMetaData: MetaData = {
-        engagementMetrics: {
-            averageEngagementRate: "4.2",
-            totalEngagement: 15420,
-            totalPosts: 245
-        }
-    };
+    // const sampleMetaData: MetaData = {
+    //     engagementMetrics: {
+    //         averageEngagementRate: "4.2",
+    //         totalEngagement: 15420,
+    //         totalPosts: 245
+    //     }
+    // };
 
     return (
         // <div className="min-h-screen bg-gray-50 py-8">

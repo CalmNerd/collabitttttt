@@ -26,7 +26,7 @@ const formatDate = (dateString: string) => {
 const DEFAULT_CAMPAIGN_IMAGE = '/campaign.png';
 
 // Define an SVG data URI for the no campaigns image
-const NO_CAMPAIGNS_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'%3E%3C/path%3E%3Cpath d='M13 2v7h7'%3E%3C/path%3E%3Ccircle cx='12' cy='13' r='4'%3E%3C/circle%3E%3Cline x1='12' y1='9' x2='12' y2='17'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='16' y2='13'%3E%3C/line%3E%3C/svg%3E";
+// const NO_CAMPAIGNS_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'%3E%3C/path%3E%3Cpath d='M13 2v7h7'%3E%3C/path%3E%3Ccircle cx='12' cy='13' r='4'%3E%3C/circle%3E%3Cline x1='12' y1='9' x2='12' y2='17'%3E%3C/line%3E%3Cline x1='8' y1='13' x2='16' y2='13'%3E%3C/line%3E%3C/svg%3E";
 
 const FilterModal = ({
   isOpen,
@@ -496,7 +496,7 @@ const Campaigns = () => {
         meta: influencerCampaignsMeta,
         isLoading: isInfluencerCampaignsLoading,
         handlePageChange: handleInfluencerCampaignsPageChange,
-        emptyMessage: "You haven't joined any campaigns yet."
+        emptyMessage: "No joined campaigns"
       };
     } else if (isInfluencer && activeTab === "applied") {
       return {
@@ -504,7 +504,7 @@ const Campaigns = () => {
         meta: appliedCampaignsMeta,
         isLoading: isAppliedCampaignsLoading,
         handlePageChange: handleAppliedCampaignsPageChange,
-        emptyMessage: "You haven't applied to any campaigns yet."
+        emptyMessage: "No applied campaigns"
       };
     } else {
       return {
@@ -541,6 +541,16 @@ const Campaigns = () => {
         </select>
       </div>
     );
+  };
+
+  const handleEmptyCampaigns = () => {
+    if (isBrand) {
+      router.push("/brand/launch-campaign");
+    } else if (isInfluencer) {
+      router.push("/influencer/campaigns");
+    } else {
+      router.push("/user/");
+    }
   };
 
   return (
@@ -664,16 +674,33 @@ const Campaigns = () => {
           ) : campaigns && campaigns.length > 0 ? (
             campaigns.map((campaign) => renderCampaignCard(campaign))
           ) : (
-            <div className="col-span-full text-center py-8 sm:py-12">
-              <Image
-                src={NO_CAMPAIGNS_SVG}
-                alt="No campaigns"
-                className="mx-auto mb-4 w-24 sm:w-32 h-24 sm:h-32"
-                width={128}
-                height={128}
-              />
-              <h3 className="text-base sm:text-lg font-medium text-gray-900">No campaigns found</h3>
-              <p className="mt-2 text-sm text-gray-500">{emptyMessage}</p>
+            <div className="col-span-full flex justify-center items-center w-full bg-[#F0F0F5]">
+
+              {/* show this only if no data, other wise show try adjusting filter data or search data */}
+
+              <div className="col-span-full flex flex-col md:flex-row justify-center items-center text-center gap-8 p-8 w-fit mx-auto h-[552px] sm:p-24">
+                <Image
+                  src={"/NoCampaign.svg"}
+                  alt="No campaigns"
+                  className="mx-auto mb-4 w-fit h-full"
+                  width={128}
+                  height={128}
+                />
+                <div className="flex flex-col items-center md:items-start justify-center gap-7">
+                  <h3 className="xl md:text-4xl font-medium text-gray-900 text-left uppercase text-gray-600">{emptyMessage}</h3>
+                  {/* <p className="mt-2 text-sm text-gray-500">{emptyMessage}</p> */}
+
+                  {isBrand && <button className="text-orange-500 cursor-pointer text-lg border border-orange-500 px-10 md:px-20 py-3 md:py-6" onClick={handleEmptyCampaigns}>
+                    Launch Campaign
+                  </button>}
+                  {isInfluencer && <button className="text-orange-500 cursor-pointer text-lg border border-orange-500 px-10 md:px-20 py-3 md:py-6" onClick={handleEmptyCampaigns}>
+                    Join Campaign
+                  </button>}
+                  {/* {isUser && <button className="text-orange-500 cursor-pointer text-lg border border-orange-500 px-10 md:px-20 py-3 md:py-6" onClick={handleEmptyCampaigns}>
+                  Explore Campaigns
+                </button>} */}
+                </div>
+              </div>
             </div>
           )}
         </div>
