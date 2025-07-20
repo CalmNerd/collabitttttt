@@ -88,12 +88,10 @@ const EmblaCarousel: React.FC<PropType> = (props) => {
                                 key={influencer.influencerId}
                                 className={getCardClassName(influencer.influencerId)}
                             >
-                                <div className="cursor-pointer">
-                                    <Cards
-                                        influencer={influencer}
-                                        onCartSuccess={onInfluencerAddedToCart ? () => onInfluencerAddedToCart(influencer.influencerId) : undefined}
-                                    />
-                                </div>
+                                <Cards
+                                    influencer={influencer}
+                                    onCartSuccess={onInfluencerAddedToCart ? () => onInfluencerAddedToCart(influencer.influencerId) : undefined}
+                                />
                             </div>
                         ))
                     )}

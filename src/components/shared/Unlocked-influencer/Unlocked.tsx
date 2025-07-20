@@ -68,7 +68,7 @@ export const InfluencerCard = ({ influencer, isLoading }: { influencer: Influenc
         </div>
         <div>
           <Link href={`/${currentRole}/messages`} target="_self" rel="noopener noreferrer">
-            <button className="flex items-center gap-1 cursor-pointer text-[#F37321] font-semibold border border-[#F37321] px-2 py-1 sm:py-1.5 hover:bg-[#F37321] transition-all duration-300 hover:text-white text-sm sm:text-base">
+            <button className="flex items-center gap-1 cursor-pointer text-[#F37321] border border-[#F37321] px-2 py-1 sm:py-1.5 hover:bg-[#F37321] transition-all duration-300 hover:text-white text-sm sm:text-base">
               <MessageCircle className='w-4 h-4' />
               Chat
             </button>
@@ -165,7 +165,7 @@ const Unlocked = () => {
         </h1>
         {recentInfluencers.length > 0 && (
           <Link href={`/${currentRole}/unlocked-influencers`}>
-            <button className='cursor-pointer bg-[#F37321] text-white px-4 sm:px-6 py-2 hover:bg-[#d65d0f] transition-colors text-sm sm:text-base'>
+            <button className='cursor-pointer text-orange-500 px-4 sm:px-6 py-2 transition-colors sm:text-md border border-transparent hover:border-orange-500'>
               View All
             </button>
           </Link>

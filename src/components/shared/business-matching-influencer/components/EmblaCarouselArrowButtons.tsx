@@ -57,7 +57,7 @@ import React, {
   
     return (
       <button
-        className={`rounded-full border border-[#2B3D41] bg-white p-2 sm:p-3 transition-opacity ${
+        className={`rounded-full cursor-pointer border border-[#2B3D41] bg-white p-2 sm:p-3 transition-opacity ${
           disabled ? "opacity-30 cursor-not-allowed" : "hover:bg-gray-50"
         }`}
         type="button"
@@ -81,7 +81,7 @@ import React, {
   
     return (
       <button
-        className={`rounded-full border border-[#2B3D41] bg-white p-2 sm:p-3 transition-opacity ${
+        className={`rounded-full cursor-pointer border border-[#2B3D41] bg-white p-2 sm:p-3 transition-opacity ${
           disabled ? "opacity-30 cursor-not-allowed" : "hover:bg-gray-50"
         }`}
         type="button"

@@ -9,6 +9,7 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { Check, Heart } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatFollowerCount } from "@/lib/utils";
+import Piechart from "../charts/Piechart";
 
 // Card Skeleton Component
 const CardSkeleton: FC = () => {
@@ -154,9 +155,9 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove, onCartSuccess }) => {
     >
       <div className={`absolute -z-10 top-1.5 right-1.5 w-full h-full bg-slate-600 ${pathname === `/${currentRole}` ? 'rounded-sm' : 'rounded-none'}`}></div>
       <div className="flex justify-between items-center w-full">
-        <div className="flex items-center text-sm font-big-shoulder gap-1 text-black ">
-          <p className="text-[#F37321] font-semibold">{influencer.matchScore || 0}%</p>
-          <p>match for your business</p>
+        <div className="flex items-center text-sm gap-1 text-black ">
+          <p className="text-[#F37321] font-bold">{influencer.matchScore || 0}%</p>
+          <p className="text-sm font-bold text-gray-600">match for your business</p>
         </div>
 
         <motion.button
@@ -199,7 +200,7 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove, onCartSuccess }) => {
       <div className="h-px bg-black/20 w-full" />
 
       {/* Profile Section */}
-      <div className="relative font-big-shoulder">
+      <div className="relative">
         {!influencer.isPurchased ? (
           <div className="relative flex items-center gap-4 cursor-pointer">
             <Link href={`/${currentRole}/view/${influencer.influencerId}`} className="absolute inset-0 backdrop-blur-xs flex justify-center items-center">
@@ -266,27 +267,27 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove, onCartSuccess }) => {
         })()}
       </div>
 
-      <div className="group-hover:hidden group-hover:transition-all group-hover:ease-linear flex justify-start items-start font-big-shoulder gap-8">
+      <div className="group-hover:hidden group-hover:transition-all group-hover:ease-linear flex justify-start items-start gap-8 mt-6">
         <div className="flex flex-col justify-start items-start">
-          <p className="text-gray-500 font-normal text-sm lg:text-lg ">
+          <p className="text-gray-500 text-sm ">
             Followers
           </p>
-          <p className="text-black font-semibold  text-base lg:text-4xl">
+          <p className="text-black font-bold  text-base lg:text-2xl">
             {formatFollowerCount(influencer.followerCount)}
           </p>
         </div>
         <div className="flex flex-col justify-start items-start">
-          <p className="text-gray-500 font-normal text-sm lg:text-lg ">
+          <p className="text-gray-500 text-sm ">
             Eng. rate
           </p>
-          <p className="text-black font-semibold text-base lg:text-4xl ">
-            5.2%
+          <p className="text-black font-bold text-base lg:text-2xl ">
+            {influencer.metaData?.engagementMetrics?.averageEngagementRate || influencer.youtubeData?.engagementRate || "0"}%
           </p>
         </div>
       </div>
 
       <div className="group-hover:flex hidden justify-center items-center gap-x-5">
-        <div className="flex gap-2 flex-col justify-center items-center">
+        {/* <div className="flex gap-2 flex-col justify-center items-center">
           <p className="text-sm">Followers</p>
           <Image src="/Cards/stats.svg" className="w-12" alt="stats" width={48} height={48} />
         </div>
@@ -297,7 +298,8 @@ const Cards: FC<Props> = ({ influencer, onWishlistRemove, onCartSuccess }) => {
         <div className="flex gap-2 flex-col justify-center items-center">
           <p className="text-sm">Followers</p>
           <Image src="/Cards/stats.svg" className="w-12" alt="stats" width={48} height={48} />
-        </div>
+        </div> */}
+        <Piechart />
       </div>
 
       <div className="flex justify-between items-center w-full gap-3 pt-5">
