@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useCampaigns } from "@/hooks/useCampaigns";
-import { useInfluencerCampaigns } from "@/hooks/useInfluencerCampaigns";
 import { useAppliedCampaigns } from "@/hooks/useAppliedCampaigns";
 import { Campaign, CampaignFilters } from "@/lib/types/campaign";
 import MessagesDropdown from "../MessagesDropdown";
@@ -184,8 +183,10 @@ const Campaigns = () => {
         case 'new':
           baseFilters.status = 'upcoming';
           break;
+        case 'your':
+          baseFilters.isEligible = true;
+          break;
         // 'applied' case - handled by applied campaigns hook
-        // 'your' case - handled by influencer campaigns hook
       }
     } else if (isUser) {
       // For users, just show all campaigns with basic sorting
@@ -212,13 +213,15 @@ const Campaigns = () => {
     handleFilterChange: handleNewCampaignsFilterChange
   } = useCampaigns(initialFilters);
 
+  const yourCampaignsFilters = getBaseFilters('your');
+  
   const {
     campaigns: influencerCampaigns,
     meta: influencerCampaignsMeta,
     isLoading: isInfluencerCampaignsLoading,
     handlePageChange: handleInfluencerCampaignsPageChange,
     handleFilterChange: handleInfluencerCampaignsFilterChange
-  } = useInfluencerCampaigns();
+  } = useCampaigns(yourCampaignsFilters);
 
   const {
     appliedCampaigns,

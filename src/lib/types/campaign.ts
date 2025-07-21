@@ -77,6 +77,7 @@ export interface CampaignFilters {
   collaborationType?: 'paid' | 'barter' | 'both';
   id?: string;
   hasApplied?: boolean;
+  isEligible?: boolean;
 }
 
 export interface CampaignRequirements {

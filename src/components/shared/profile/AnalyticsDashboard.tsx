@@ -239,7 +239,7 @@ const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ youtubeData: pr
             <div className="border border-[#506569] bg-white p-8">
                 <div className="flex justify-between items-center mb-6">
                     <h2 className="text-2xl font-bold text-[#2C3E42] uppercase">
-                        City Split
+                        Country Split
                     </h2>
                     <div className="flex items-center gap-4">
                         <span className="text-4xl text-[#515162] uppercase">{cityData[0]?.city || 'No Data'}</span>
