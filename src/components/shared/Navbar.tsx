@@ -1,6 +1,5 @@
 "use client";
 import { LogOut } from "lucide-react";
-import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
