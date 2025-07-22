@@ -499,7 +499,7 @@ const JoinCampaigns = () => {
             />
             <div className='flex flex-col justify-start'>
               <div className='flex items-center'>
-                <p className=' font-bold uppercase text-base sm:text-2xl line-clamp-1 text-gray-600'>{campaign.name || 'Unnamed Campaign'}</p>
+                <p className=' font-bold uppercase text-base sm:text-2xl line-clamp-1 text-[#3A3A47]'>{campaign.name || 'Unnamed Campaign'}</p>
               </div>
               <p className='text-gray-600 text-sm sm:text-lg line-clamp-1'>@{campaign.user.username || 'Brand'}</p>
             </div>
@@ -858,7 +858,7 @@ const JoinCampaigns = () => {
                       />
                       <div className='flex flex-col justify-start'>
                         <div className='flex items-center'>
-                          <p className=' font-bold uppercase text-base sm:text-2xl line-clamp-1 text-gray-600'>{selectedCampaign?.name || 'Unnamed Campaign'}</p>
+                          <p className=' font-bold uppercase text-base sm:text-2xl line-clamp-1 text-[#3A3A47]'>{selectedCampaign?.name || 'Unnamed Campaign'}</p>
                         </div>
                         <p className='text-gray-600 text-sm sm:text-lg line-clamp-1'>@{selectedCampaign?.user?.username || 'Brand'}</p>
                       </div>
