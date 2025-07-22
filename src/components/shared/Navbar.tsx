@@ -8,6 +8,7 @@ import { useLogout } from "@/hooks/useLogout";
 import { useCartWishlistStore } from "@/stores/cartWishlistStore";
 import { formatItemCount } from "@/lib/utils";
 import { useUserStore } from "@/stores/userStore";
+import { useCampaignStore } from "@/stores/campaignStore";
 
 const Navbar = () => {
   const { logout } = useLogout();
@@ -16,6 +17,7 @@ const Navbar = () => {
   const currentRole = pathname.split('/')[1]; // first segment of the path
   const { cartCount, wishlistCount } = useCartWishlistStore();
   const { userData } = useUserStore();
+  const { reset: resetCampaignStore } = useCampaignStore();
 
   // Check if we're on a role-based route
   const isRoleBasedRoute = ['influencer', 'user', 'brand'].includes(currentRole);
@@ -45,6 +47,14 @@ const Navbar = () => {
   const confirmLogout = () => {
     logout();
     setShowLogoutModal(false);
+  };
+
+  // Handle navigation with campaign store reset
+  const handleNavigation = (path: string) => {
+    if (path.includes('/campaigns')) {
+      resetCampaignStore();
+    }
+    router.push(path);
   };
 
   const navItems = [
@@ -102,10 +112,10 @@ const Navbar = () => {
 
                 <div className="flex items-center space-x-4 ">
                   {navItems.map((item) => (
-                    <Link
+                    <button
                       key={item.id}
-                      href={item.path}
-                      className="px-3 py-2 flex items-center gap-1 rounded-md text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-900 transition-colors relative"
+                      onClick={() => handleNavigation(item.path)}
+                      className="px-3 cursor-pointer py-2 flex items-center gap-1 rounded-md text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-900 transition-colors relative"
                     >
                       {item.text}
                       {item.count !== undefined && item.count > 0 && (
@@ -113,7 +123,7 @@ const Navbar = () => {
                           {formatItemCount(item.count)}
                         </span>
                       )}
-                    </Link>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -174,10 +184,10 @@ const Navbar = () => {
         <div className={`lg:hidden ${nav ? 'block' : 'hidden'}`}>
           <div className="px-2 pt-2 pb-3 space-y-1 bg-gray-900">
             {navItems.map((item) => (
-              <Link
+              <button
                 key={item.id}
-                href={item.path}
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-900 relative"
+                onClick={() => handleNavigation(item.path)}
+                className="block cursor-pointer w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-900 relative"
               >
                 <div className="flex items-center gap-2">
                   {item.text}
@@ -187,7 +197,7 @@ const Navbar = () => {
                     </span>
                   )}
                 </div>
-              </Link>
+              </button>
             ))}
           </div>
         </div>
