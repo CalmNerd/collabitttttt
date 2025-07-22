@@ -122,7 +122,7 @@
 //                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 //                                 {/* Collaboration Type and Payment */}
 //                                 <div className='bg-gray-50 rounded-lg px-4 py-4'>
-//                                     <h3 className="text-md font-semibold mb-2">Collaboration Details</h3>
+//                                     <h3 className="text-lg font-semibold mb-2">Collaboration Details</h3>
 //                                     <div className="space-y-2">
 //                                         <p className="text-gray-700 capitalize">
 //                                             <strong>Type:</strong> {campaign.collaborationType}
@@ -146,7 +146,7 @@
 
 //                                 {/* Content Requirements */}
 //                                 <div className='bg-gray-50 rounded-lg px-4 py-4'>
-//                                     <h3 className="text-md font-semibold mb-2">Content Requirements</h3>
+//                                     <h3 className="text-lg font-semibold mb-2">Content Requirements</h3>
 //                                     <div className="space-y-2">
 //                                         {campaign.influencerCategories && campaign.influencerCategories.length > 0 && campaign.influencerCategories.map((category, index) => (
 //                                             <div key={index}>

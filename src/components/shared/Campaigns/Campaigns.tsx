@@ -238,7 +238,7 @@ const Campaigns = () => {
     if (isInfluencer) {
       return [
         { id: "applied", label: "Applied Campaigns" },
-        { id: "your", label: "Your Campaigns" },
+        { id: "your", label: "Eligible Campaigns" },
         { id: "new", label: "New Campaigns" }
       ];
     } else if (isBrand) {

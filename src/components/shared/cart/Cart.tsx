@@ -430,7 +430,7 @@ const Cart = () => {
 
                         </div>
 
-                        <p className="mb-6 text-left uppercase font-bold text-md sm:text-2xl text-[#696979]">Are you sure you want to remove this item from your cart?</p>
+                        <p className="mb-6 text-left uppercase font-bold text-lg sm:text-2xl text-[#696979]">Are you sure you want to remove this item from your cart?</p>
 
                         <div className="flex flex-col lg:flex-row gap-4 justify-center w-full">
                             <button
