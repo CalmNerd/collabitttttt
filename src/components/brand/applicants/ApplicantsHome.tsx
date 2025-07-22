@@ -314,9 +314,9 @@ const ApplicantsHome = () => {
                     //         </div>
                     //     ))}
                     // </div>
-                    <div className='w-full grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4'>
+                    <div className='w-full grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8'>
                         {campaigns.map((campaign) => (
-                            <div key={campaign.id} className='relative border bg-white h-40 w-full flex gap-4 p-1 rounded-sm cursor-pointer' onClick={() => handleCampaignClick(campaign)}>
+                            <div key={campaign.id} className='relative border bg-white h-40 w-full flex gap-2 p-1 rounded-sm cursor-pointer' onClick={() => handleCampaignClick(campaign)}>
                                 {loadingCampaignId === campaign.id && (
                                     <div
                                         className="absolute inset-0 flex items-center justify-center rounded-sm"
@@ -342,13 +342,13 @@ const ApplicantsHome = () => {
                                     />
                                 </div>
 
-                                <div className='w-[60%] h-full flex flex-col justify-between'>
+                                <div className='w-[60%] h-full flex flex-col justify-between p-2'>
                                     <div className='w-full flex flex-col items-start gap-1'>
                                         <div className='w-full'>
-                                            <p className='text-lg font-semibold capitalize line-clamp-1'>{campaign.name}</p>
+                                            <div className='text-xl font-bold capitalize line-clamp-1'>{campaign.name}</div>
                                         </div>
                                         <div className='w-full'>
-                                            <p className='text-xs text-black/60 capitalize line-clamp-2'>{campaign.description}</p>
+                                            <div className='text-sm text-black/60 font-medium capitalize line-clamp-2'>{campaign.description}</div>
                                         </div>
                                     </div>
 
@@ -356,12 +356,12 @@ const ApplicantsHome = () => {
                                         <div className='flex items-center gap-2'>
                                             <img src={campaign.user.brand.brandLogo || '/Profile/Profileshow.png'} alt={campaign.name} className='w-10 h-10 object-cover rounded-full shrink-0' />
                                             <div>
-                                                <p className='text-black capitalize text-sm'>{campaign.user.brand.name || campaign.user.username}</p>
-                                                <p className='text-black/60 text-xs'>@{campaign.user.username}</p>
+                                                <div className='text-black font-medium capitalize text-sm'>{campaign.user.brand.name || campaign.user.username}</div>
+                                                <div className='text-black/60 text-xs'>@{campaign.user.username}</div>
                                             </div>
                                         </div>
                                         <div className='text-right'>
-                                            <p className='text-sm text-black/60 capitalize text-xs'>{formatTimestamp(campaign.startDate)} - {formatTimestamp(campaign.endDate)}</p>
+                                            <div className='text-sm font-medium text-black/60 capitalize'>{formatTimestamp(campaign.endDate)}</div>
                                         </div>
                                     </div>
                                 </div>

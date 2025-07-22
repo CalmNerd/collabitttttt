@@ -253,7 +253,7 @@ const CampaignApplicantsPage = () => {
             <div className="bg-white w-full max-w-[90rem] lg:w-[60%] min-h-screen border border-gray-300 mx-auto flex flex-col rounded-t-md">
                 {/* Header - Card Style */}
                 <div className="flex flex-col items-center relative flex-shrink-0 border-b border-gray-300 rounded-md">
-                    <div className="bg-gray-200 min-h-36 w-full p-8 flex flex-col items-center border-b border-gray-300 relative rounded-t-md">
+                    <div className="bg-gray-500 min-h-36 w-full p-8 flex flex-col items-center border-b border-gray-300 relative rounded-t-md">
                         <div className="absolute sm:-top-12 top-2 left-0">
                             <button
                                 onClick={() => router.back()}
@@ -409,7 +409,7 @@ const CampaignApplicantsPage = () => {
                                 <button
                                     key={tab}
                                     onClick={() => handleTabChange(tab)}
-                                    className={`px-8 w-28 cursor-pointer rounded-sm transition-all ${activeTab === tab
+                                    className={`px-8 py-0.5 flex items-center justify-center w-28 cursor-pointer rounded-sm transition-all ${activeTab === tab
                                         ? 'bg-white text-black shadow'
                                         : 'text-gray-500 hover:text-black'
                                         }`}
