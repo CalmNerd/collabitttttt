@@ -124,7 +124,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
       <div className="bg-white rounded-lg p-6 w-[500px] max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-semibold text-[#2C3E42]">Advanced Filters</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -139,7 +139,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
               <label className="text-sm font-medium text-gray-700">Show Only My Campaigns</label>
               <button
                 onClick={() => setLocalFilters(prev => ({ ...prev, isBrand: prev.isBrand === 'true' ? undefined : 'true' }))}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${localFilters.isBrand === 'true' ? 'bg-[#279C9C]' : 'bg-gray-200'}`}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${localFilters.isBrand === 'true' ? 'bg-orange-500' : 'bg-gray-200'}`}
               >
                 <span
                   className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${localFilters.isBrand === 'true' ? 'translate-x-6' : 'translate-x-1'}`}
@@ -154,7 +154,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
             <select
               value={localFilters.collaborationType || ''}
               onChange={handleCollaborationTypeChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-transparent"
             >
               <option value="">Any</option>
               {collaborationOptions.map(option => (
@@ -176,7 +176,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
                   value={localFilters.minPrice || ''}
                   onChange={(e) => handlePriceChange('min', e.target.value)}
                   min={0}
-                  className={`w-full px-3 py-2 border ${priceError ? 'border-red-500' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent`}
+                  className={`w-full px-3 py-2 border ${priceError ? 'border-red-500' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-transparent`}
                 />
               </div>
               <div className="flex-1">
@@ -186,7 +186,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
                   value={localFilters.maxPrice || ''}
                   onChange={(e) => handlePriceChange('max', e.target.value)}
                   min={0}
-                  className={`w-full px-3 py-2 border ${priceError ? 'border-red-500' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent`}
+                  className={`w-full px-3 py-2 border ${priceError ? 'border-red-500' : 'border-gray-300'} rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-transparent`}
                 />
               </div>
             </div>
@@ -201,7 +201,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
             <select
               value={localFilters.isNegotiable?.toString() || ''}
               onChange={handleNegotiableChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-transparent"
             >
               <option value="">Any</option>
               <option value="true">Negotiable</option>
@@ -227,7 +227,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
             <select
               value={localFilters.status}
               onChange={handleStatusChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-transparent"
             >
               {statusOptions.map(option => (
                 <option key={option.value} value={option.value}>
@@ -243,7 +243,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
             <select
               value={localFilters.orderBy}
               onChange={handleSortChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-transparent"
             >
               {sortOptions.map(option => (
                 <option key={option.value} value={option.value}>
@@ -259,7 +259,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
             <select
               value={localFilters.orderDirection}
               onChange={handleSortDirectionChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-transparent"
             >
               <option value="DESC">Newest First</option>
               <option value="ASC">Oldest First</option>
@@ -294,7 +294,7 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
             <button
               onClick={handleApply}
               disabled={!!priceError}
-              className={`px-4 py-2 ${priceError ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#279C9C] hover:bg-[#279C9C]/90'} text-white rounded-md`}
+              className={`px-4 py-2 ${priceError ? 'bg-gray-400 cursor-not-allowed' : 'bg-orange-500 hover:bg-orange-500/90'} text-white rounded-md`}
             >
               Apply Filters
             </button>

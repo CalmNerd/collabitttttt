@@ -6,7 +6,7 @@ import UploadModal from './UploadModal';
 import { useCampaigns } from '@/hooks/useCampaigns';
 import { useInfluencerMatcher } from '@/hooks/useInfluencerMatcher';
 import { Campaign, CampaignFilters } from '@/lib/types/campaign';
-import { usePathname, useSearchParams } from 'next/navigation'; 
+import { usePathname, useSearchParams } from 'next/navigation';
 import JoinCampaignsFilterModal from './JoinCampaignsFilterModal';
 import { campaignApi } from '@/lib/api/campaigns';
 import { getCampaignStatus } from '@/lib/utils';
@@ -120,10 +120,10 @@ const JoinCampaigns = () => {
 
   // Add loading state for search/filter operations
   const [isSearchFilterLoading, setIsSearchFilterLoading] = useState(false);
-  
+
   // Add search debounce timeout ref
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  
+
   // Track when a search/filter operation was initiated
   const [searchFilterInitiated, setSearchFilterInitiated] = useState(false);
 
@@ -166,7 +166,7 @@ const JoinCampaigns = () => {
       setTimeout(() => {
         setIsSearchFilterLoading(false);
         setSearchFilterInitiated(false);
-        
+
         // Always select first campaign from new results (or null if no results)
         if (campaigns.length > 0) {
           setSelectedCampaign(campaigns[0]);
@@ -215,7 +215,7 @@ const JoinCampaigns = () => {
     // If we have a selected ID from URL params
     if (selectedId) {
       console.log('Selected ID found:', selectedId);
-      
+
       // First check if the campaign exists in the current campaigns list (store)
       if (campaigns.length > 0) {
         const campaign = campaigns.find(c => c.id.toString() === selectedId);
@@ -228,7 +228,7 @@ const JoinCampaigns = () => {
           return;
         }
       }
-      
+
       // If not found in campaigns list, fetch it directly from API
       const fetchCampaign = async () => {
         // Prevent multiple API calls
@@ -236,18 +236,18 @@ const JoinCampaigns = () => {
           console.log('Already fetching campaign, skipping...');
           return;
         }
-        
+
         console.log('Fetching campaign from API:', selectedId);
         setIsFetchingCampaign(true);
-        
+
         try {
           const response = await campaignApi.getCampaignDetails(selectedId);
           console.log('API Response:', response);
           console.log('Response data:', response.data);
           console.log('Response data.data:', response.data?.data);
-          
+
           let fetchedCampaign: Campaign | null = null;
-          
+
           // Handle different possible response structures
           if (response.data?.data && Array.isArray(response.data.data) && response.data.data.length > 0) {
             // Structure: { data: { data: [campaign] } }
@@ -265,18 +265,18 @@ const JoinCampaigns = () => {
               fetchedCampaign = campaignData as Campaign;
             }
           }
-          
+
           if (fetchedCampaign) {
             console.log('Campaign fetched from API:', fetchedCampaign.id);
             console.log('Setting campaign state with:', fetchedCampaign);
-            
+
             setSelectedCampaign(fetchedCampaign);
             setIsStatePassedCampaign(true);
             setIsApiFetchedCampaign(true);
             setInitialCampaignLoaded(true);
             // Add the fetched campaign to the apiFetchedCampaigns state
             setApiFetchedCampaigns([fetchedCampaign]);
-            
+
             console.log('State should be updated now');
             return;
           } else {
@@ -321,9 +321,9 @@ const JoinCampaigns = () => {
   useEffect(() => {
     // Only run if we have a selectedId but haven't found the campaign yet
     if (!selectedId || initialCampaignLoaded || selectedCampaign) return;
-    
+
     console.log('Secondary effect running to check for campaign in store');
-    
+
     // Check if the selected campaign is now in the campaigns list
     if (campaigns.length > 0) {
       const campaign = campaigns.find(c => c.id.toString() === selectedId);
@@ -340,8 +340,8 @@ const JoinCampaigns = () => {
 
   // Debug effect to track campaign list state and help with troubleshooting
   useEffect(() => {
-    console.log('Campaign list state:', { 
-      campaignsLength: campaigns.length, 
+    console.log('Campaign list state:', {
+      campaignsLength: campaigns.length,
       apiFetchedCampaignsLength: apiFetchedCampaigns.length,
       selectedCampaignId: selectedCampaign?.id,
       isStatePassedCampaign,
@@ -355,7 +355,7 @@ const JoinCampaigns = () => {
   const handleCampaignClick = (campaign: Campaign) => {
     // Only show details on mobile when a campaign is clicked
     setShowDetails(window.innerWidth < 1024);
-    
+
     // Update the selected campaign and mark it as user-selected (not from URL/sessionStorage)
     setSelectedCampaign(campaign);
     setIsStatePassedCampaign(false);
@@ -367,19 +367,19 @@ const JoinCampaigns = () => {
     const searchValue = e.target.value;
     const newFilters = { ...filters, search: searchValue };
     setFilters(newFilters);
-    
+
     // Clear previous timeout
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
     }
-    
+
     // Set loading state and clear selected campaign immediately for UI feedback
     setIsSearchFilterLoading(true);
     setSelectedCampaign(null);
     setIsStatePassedCampaign(false);
     setIsApiFetchedCampaign(false);
     setApiFetchedCampaigns([]); // Clear API fetched campaigns
-    
+
     // For empty search, make immediate API call, otherwise debounce
     if (searchValue.trim() === '') {
       setSearchFilterInitiated(true);
@@ -396,7 +396,7 @@ const JoinCampaigns = () => {
   // Filter update handler - applies new filters and triggers API call
   const handleFilterUpdate = (newFilters: CampaignFilters) => {
     setFilters(newFilters);
-    
+
     // Set loading state and clear selected campaign
     setIsSearchFilterLoading(true);
     setSearchFilterInitiated(true);
@@ -404,14 +404,14 @@ const JoinCampaigns = () => {
     setIsStatePassedCampaign(false);
     setIsApiFetchedCampaign(false);
     setApiFetchedCampaigns([]); // Clear API fetched campaigns
-    
+
     handleFilterChange(newFilters);
   };
 
   // Filter reset handler - resets to default filters and triggers API call
   const handleFilterReset = () => {
     setFilters(defaultFilters);
-    
+
     // Set loading state and clear selected campaign
     setIsSearchFilterLoading(true);
     setSearchFilterInitiated(true);
@@ -419,7 +419,7 @@ const JoinCampaigns = () => {
     setIsStatePassedCampaign(false);
     setIsApiFetchedCampaign(false);
     setApiFetchedCampaigns([]); // Clear API fetched campaigns
-    
+
     handleFilterChange(defaultFilters);
   };
 
@@ -463,7 +463,7 @@ const JoinCampaigns = () => {
     if (selectedCampaign) {
       // Update apply status in the global store
       updateCampaignApplication(selectedCampaign.id, true);
-      
+
       // Also update the local selectedCampaign
       const updatedSelectedCampaign = { ...selectedCampaign, hasApplied: true };
       setSelectedCampaign(updatedSelectedCampaign);
@@ -484,24 +484,27 @@ const JoinCampaigns = () => {
         className={`flex flex-row justify-between gap-x-3 items-start py-3 w-full border-b cursor-pointer border-[#F0F0F5] px-2 sm:px-5 transition-all duration-200 delay-100 ease-out hover:bg-[#F0F0F5] ${selectedCampaign?.id === campaign.id ? 'bg-[#F0F0F5]' : ''}`}
         onClick={() => handleCampaignClick(campaign)}
       >
-        <div className='flex justify-start items-center gap-x-2 sm:gap-x-3'>
-          <Image
-            src={getValidImageUrl(campaign.banner)}
-            alt={campaign.name || 'Campaign'}
-            width={48}
-            height={48}
-            className="w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-full"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              target.src = '/campaign.png';
-            }}
-          />
-          <div className='flex flex-col justify-start'>
-            <div className='flex items-center gap-2'>
-              <p className=' font-semibold text-base sm:text-lg line-clamp-1'>{campaign.name || 'Unnamed Campaign'}</p>
+        <div className='flex flex-col justify-start items-start gap-y-2.5'>
+          <div className='flex flex-row justify-start items-center gap-x-2 sm:gap-x-3'>
+            <Image
+              src={getValidImageUrl(campaign.banner)}
+              alt={campaign.name || 'Campaign'}
+              width={48}
+              height={48}
+              className="w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-full"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.src = '/campaign.png';
+              }}
+            />
+            <div className='flex flex-col justify-start'>
+              <div className='flex items-center'>
+                <p className=' font-bold uppercase text-base sm:text-2xl line-clamp-1 text-gray-600'>{campaign.name || 'Unnamed Campaign'}</p>
+              </div>
+              <p className='text-gray-600 text-sm sm:text-lg line-clamp-1'>@{campaign.user.username || 'Brand'}</p>
             </div>
-            <p className='text-[#279C9C] text-xs sm:text-sm  py-2 font-medium'>{matchPercentage}% Match For Your Profile</p>
           </div>
+          <div className='text-[#279C9C] ml-12 sm:ml-15 text-xs sm:text-sm'>{matchPercentage}% Match For Your Profile</div>
         </div>
         <div>
           <p className='text-[#515162]  text-xs sm:text-sm whitespace-nowrap'>
@@ -527,7 +530,7 @@ const JoinCampaigns = () => {
     // Check campaign status first
     if (selectedCampaign?.startDate && selectedCampaign?.endDate) {
       const campaignStatus = getCampaignStatus(selectedCampaign.startDate, selectedCampaign.endDate);
-      
+
       // If campaign is past, show closed button regardless of other conditions
       if (campaignStatus === 'Past') {
         return (
@@ -632,13 +635,13 @@ const JoinCampaigns = () => {
     );
   };
 
-      return (
-      <div className={`flex flex-col lg:flex-row w-full ${showDetails ? 'gap-0 h-screen lg:max-h-screen' : 'gap-4 sm:gap-6 max-h-screen'} justify-start overflow-hidden bg-white`}>
-        {/* Campaign List */}
-        <div className={`flex flex-col no-scrollbar justify-start w-full lg:w-2/5 items-start gap-y-4 sm:gap-y-5 px-3 sm:px-5 pt-4 sm:pt-6 h-[calc(100vh-5rem)] ${showDetails ? 'hidden lg:flex' : 'flex'}`}
-          style={{ minHeight: 0 }}
-        >
-        <h1 className='uppercase text-2xl sm:text-4xl lg:text-5xl font-semibold font-big-shoulder tracking-wide'>New Campaigns</h1>
+  return (
+    <div className={`flex flex-col lg:flex-row w-full ${showDetails ? 'gap-0 h-screen lg:max-h-screen' : 'gap-4 sm:gap-6 max-h-screen'} justify-start overflow-hidden bg-white`}>
+      {/* Campaign List */}
+      <div className={`flex flex-col no-scrollbar justify-start w-full lg:w-2/5 items-start gap-y-4 sm:gap-y-5 px-3 sm:px-5 pt-4 sm:pt-6 h-[calc(100vh-5rem)] ${showDetails ? 'hidden lg:flex' : 'flex'}`}
+        style={{ minHeight: 0 }}
+      >
+        <h1 className='uppercase text-2xl sm:text-4xl lg:text-5xl font-bold font-big-shoulder tracking-wide text-gray-600'>New Campaigns</h1>
 
         {/* Search and Filter */}
         <div className="flex flex-col sm:flex-row gap-4 w-full">
@@ -649,7 +652,7 @@ const JoinCampaigns = () => {
                 placeholder="Search campaigns..."
                 value={filters.search || ''}
                 onChange={handleSearch}
-                className="w-full px-4 py-2 border border-[#F0F0F5] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#279C9C] focus:border-transparent pl-10"
+                className="w-full px-4 py-2 border border-[#F0F0F5] rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent pl-10"
               />
               <span className="absolute left-3 top-1/2 transform -translate-y-1/2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -661,7 +664,7 @@ const JoinCampaigns = () => {
           </div>
           <button
             onClick={() => setIsFilterModalOpen(true)}
-            className={`flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border ${hasActiveFilters() ? 'border-[#279C9C] text-[#279C9C]' : 'border-[#F0F0F5]'} rounded-lg hover:bg-gray-50 relative`}
+            className={`flex cursor-pointer items-center gap-2 px-4 py-2 text-gray-700 bg-white border ${hasActiveFilters() ? 'border-orange-500 text-orange-500' : 'border-[#F0F0F5]'} rounded-lg hover:bg-gray-50 relative`}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="4" y1="21" x2="4" y2="14"></line>
@@ -676,7 +679,7 @@ const JoinCampaigns = () => {
             </svg>
             Filters
             {hasActiveFilters() && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#279C9C] rounded-full"></span>
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-orange-500 rounded-full"></span>
             )}
           </button>
         </div>
@@ -715,8 +718,8 @@ const JoinCampaigns = () => {
               hasMore={!isSearchFilterLoading && (meta?.hasNextPage || false)}
               loader={
                 <div className="flex justify-center items-center py-4">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#279C9C]"></div>
-                  <span className="ml-2 text-[#515162] text-sm">Loading more campaigns...</span>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+                  <span className="ml-2 text-[#515162] text-sm">Loading more...</span>
                 </div>
               }
               endMessage={
@@ -733,8 +736,8 @@ const JoinCampaigns = () => {
                 if (existsInMainList) return null;
 
                 return (
-                  <div 
-                    key={`api-${campaign.id}`} 
+                  <div
+                    key={`api-${campaign.id}`}
                     className={selectedCampaign?.id === campaign.id ? 'bg-[#F0F0F5]' : ''}
                     onClick={() => handleCampaignClick(campaign)}
                   >
@@ -742,20 +745,20 @@ const JoinCampaigns = () => {
                   </div>
                 );
               })}
-              
+
               {/* Selected Campaign Card - campaigns from sessionStorage (currently disabled) */}
               {selectedCampaign && isStatePassedCampaign && !isApiFetchedCampaign && !apiFetchedCampaigns.some(c => c.id === selectedCampaign.id) && (
                 <div className="border-b border-[#F0F0F5] bg-[#F0F0F5]">
                   {renderCampaignCard(selectedCampaign, -1)}
                 </div>
               )}
-              
+
               {/* Main Campaign List - campaigns from store with highlighting for selected campaign */}
               {campaigns.map((campaign, index) => {
                 // All campaigns from store are shown, selected campaign gets highlighted
                 return (
-                  <div 
-                    key={campaign.id} 
+                  <div
+                    key={campaign.id}
                     className={selectedCampaign?.id === campaign.id ? 'bg-[#F0F0F5]' : ''}
                     onClick={() => handleCampaignClick(campaign)}
                   >
@@ -818,76 +821,100 @@ const JoinCampaigns = () => {
                   </div>
                 </div>
               ) : ( */}
-                <>
-                  <div className='flex flex-col sm:flex-row justify-between gap-4 items-start w-full'>
-                    <div className='flex items-center gap-3 w-full sm:w-auto'>
+              <>
+                <div className='flex flex-col sm:flex-row justify-between gap-4 items-start w-full'>
+                  {/* <div className='flex items-center gap-3 w-full sm:w-auto'>
+                    <Image
+                      src={getValidImageUrl(selectedCampaign?.banner)}
+                      alt={selectedCampaign?.name || 'Campaign'}
+                      width={56}
+                      height={56}
+                      className="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-full"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = '/campaign.png';
+                      }}
+                    />
+                    <div className='flex flex-col flex-grow'>
+                      <h2 className=' font-bold uppercase text-base sm:text-2xl line-clamp-1 text-gray-600'>{selectedCampaign?.name || 'Campaign Name'}</h2>
+                      <p className='text-gray-600 text-sm sm:text-lg line-clamp-1'>@{selectedCampaign?.user?.username || 'Brand'}</p>
+                      <p className='text-[#279C9C] text-sm'>98% Match For Your Profile</p>
+                    </div>
+                  </div> */}
+
+
+                  <div className='flex flex-col justify-start items-start gap-y-2.5'>
+                    <div className='flex flex-row justify-start items-center gap-x-2 sm:gap-x-3'>
                       <Image
                         src={getValidImageUrl(selectedCampaign?.banner)}
                         alt={selectedCampaign?.name || 'Campaign'}
-                        width={56}
-                        height={56}
-                        className="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-full"
+                        width={48}
+                        height={48}
+                        className="w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-full"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
                           target.src = '/campaign.png';
                         }}
                       />
-                      <div className='flex flex-col flex-grow'>
-                        <h2 className=' font-semibold text-lg sm:text-xl'>{selectedCampaign?.name || 'Campaign Name'}</h2>
-                        <p className='text-[#515162] text-sm '>@ {selectedCampaign?.user?.username || 'Brand'}</p>
-                        <p className='text-[#279C9C] text-sm  font-medium'>98% Match For Your Profile</p>
+                      <div className='flex flex-col justify-start'>
+                        <div className='flex items-center'>
+                          <p className=' font-bold uppercase text-base sm:text-2xl line-clamp-1 text-gray-600'>{selectedCampaign?.name || 'Unnamed Campaign'}</p>
+                        </div>
+                        <p className='text-gray-600 text-sm sm:text-lg line-clamp-1'>@{selectedCampaign?.user?.username || 'Brand'}</p>
                       </div>
                     </div>
-                    {renderApplicationButton()}
+                    <div className='text-[#279C9C] font-bold ml-12 sm:ml-15 text-xs sm:text-sm'>{calculateProfileMatch(selectedCampaign?.niche || [])}% Match For Your Profile</div>
                   </div>
+                  {renderApplicationButton()}
+                </div>
 
-                  {/* Description*/}
-                  <div className='mt-6 space-y-2 w-full'>
-                    <p className='text-sm  text-[#6B6B6B]'>Description</p>
-                    <p className=' text-sm sm:text-base leading-relaxed max-w-full break-words'>{selectedCampaign?.description || 'No description available'}</p>
+                {/* Description*/}
+                <div className='mt-6 space-y-2 w-full'>
+                  <p className='text-sm  text-[#6B6B6B]'>Description</p>
+                  <p className=' text-sm sm:text-lg text-gray-700 leading-relaxed max-w-full break-words'>{selectedCampaign?.description || 'No description available'}</p>
+                </div>
+
+                <hr className='my-6 border-[#D3D4DD]' />
+
+                {/* Campaign Details */}
+                <div className='grid sm:grid-cols-2 gap-4 sm:gap-6'>
+
+                  <div>
+                    <p className=' font-medium text-sm text-[#6B6B6B]'>Influencer Category</p>
+                    <div className='flex flex-wrap gap-2'>
+                      {selectedCampaign?.influencerCategories?.length > 0 ? (
+                        selectedCampaign?.influencerCategories?.map((category, index) => (
+                          <p key={index} className='text-base sm:text-lg text-[#000] capitalize text-gray-600 mt-1'>{category.type}</p>
+                        ))
+                      ) : (
+                        <p className='text-base sm:text-lg text-[#000] capitalize text-gray-700 mt-1'>All</p>
+                      )}
+                    </div>
                   </div>
-
-                  <hr className='my-6 border-[#D3D4DD]' />
-
-                  {/* Campaign Details */}
-                  <div className='grid sm:grid-cols-2 gap-4 sm:gap-6'>
-
-                    <div>
-                      <p className=' font-medium text-sm text-[#6B6B6B]'>Influencer Category</p>
-                      <div className='flex flex-wrap gap-2'>
-                        {selectedCampaign?.influencerCategories?.length > 0 ? (
-                          selectedCampaign?.influencerCategories?.map((category, index) => (
-                            <p key={index} className='text-base sm:text-lg text-[#000] capitalize  mt-1'>{category.type}</p>
-                          ))
-                        ) : (
-                          <p className='text-base sm:text-lg text-[#000] capitalize  mt-1'>All</p>
-                        )}
-                      </div>
-                    </div>
-                    <div>
-                      <p className=' text-sm text-[#6B6B6B] font-medium'>Campaign Duration</p>
-                      <p className='text-base sm:text-lg text-[#000]  mt-1'>
-                        {selectedCampaign?.startDate ? formatDate(selectedCampaign.startDate) : 'TBD'} to {selectedCampaign?.endDate ? formatDate(selectedCampaign.endDate) : 'TBD'}
-                      </p>
-                    </div>
-                    <div className='flex col-span-2 flex-col gap-2 mt-2 '>
-                      <p className=' font-medium text-sm text-[#6B6B6B]'>Niche</p>
-                      <div className='gap-2 flex flex-wrap'>
-                        {selectedCampaign?.niche?.length > 0 ? (
-                          selectedCampaign?.niche?.map((tag, index) => (
-                            <span key={index} className='px-3 py-1 border border-black text-sm'>
-                              {tag}
-                            </span>
-                          ))
-                        ) : (
-                          <span className='px-3 py-1 border border-black text-sm'>
-                            Any
+                  <div>
+                    <p className=' text-sm text-[#6B6B6B] font-medium'>Campaign Duration</p>
+                    <p className='text-base sm:text-lg text-[#000] text-gray-700 mt-1'>
+                      {selectedCampaign?.startDate ? formatDate(selectedCampaign.startDate) : 'TBD'} to {selectedCampaign?.endDate ? formatDate(selectedCampaign.endDate) : 'TBD'}
+                    </p>
+                  </div>
+                  <div className='flex col-span-2 flex-col gap-2 mt-2 '>
+                    <p className=' font-medium text-sm text-[#6B6B6B]'>Niche</p>
+                    <div className='gap-2 flex flex-wrap'>
+                      {selectedCampaign?.niche?.length > 0 ? (
+                        selectedCampaign?.niche?.map((tag, index) => (
+                          <span key={index} className='px-3 py-1 border border-black text-sm'>
+                            {tag}
                           </span>
-                        )}
-                      </div>
+                        ))
+                      ) : (
+                        <span className='px-3 py-1 border border-black text-sm text-gray-700'>
+                          Any
+                        </span>
+                      )}
                     </div>
                   </div>
-                </>
+                </div>
+              </>
               {/* )} */}
             </div>
 
