@@ -491,7 +491,7 @@ const JoinCampaigns = () => {
               alt={campaign.name || 'Campaign'}
               width={48}
               height={48}
-              className="w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-full"
+              className="w-10 h-10 sm:w-16 sm:h-16 object-cover rounded-full"
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
                 target.src = '/campaign.png';
@@ -850,7 +850,7 @@ const JoinCampaigns = () => {
                         alt={selectedCampaign?.name || 'Campaign'}
                         width={48}
                         height={48}
-                        className="w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-full"
+                        className="w-10 h-10 sm:w-16 sm:h-16 object-cover rounded-full"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
                           target.src = '/campaign.png';
