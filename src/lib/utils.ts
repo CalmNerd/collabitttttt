@@ -41,3 +41,15 @@ export const formatTimestamp = (timestamp: string): string => {
     year: 'numeric'
   }).replace(',', '');
 };
+
+
+// Determine campaign status based on dates
+export const getCampaignStatus = (startDate: string, endDate: string) => {
+  const now = new Date();
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+
+  if (now < start) return 'Upcoming';
+  if (now > end) return 'Past';
+  return 'Ongoing';
+};

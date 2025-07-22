@@ -9,6 +9,7 @@ import { Campaign, CampaignFilters } from '@/lib/types/campaign';
 import { usePathname, useSearchParams } from 'next/navigation'; 
 import JoinCampaignsFilterModal from './JoinCampaignsFilterModal';
 import { campaignApi } from '@/lib/api/campaigns';
+import { getCampaignStatus } from '@/lib/utils';
 
 // Enum for campaign application status
 enum ApplicationStatus {
@@ -523,6 +524,37 @@ const JoinCampaigns = () => {
   const renderApplicationButton = () => {
     if (currentRole !== 'influencer') return null;
 
+    // Check campaign status first
+    if (selectedCampaign?.startDate && selectedCampaign?.endDate) {
+      const campaignStatus = getCampaignStatus(selectedCampaign.startDate, selectedCampaign.endDate);
+      
+      // If campaign is past, show closed button regardless of other conditions
+      if (campaignStatus === 'Past') {
+        return (
+          <button
+            disabled
+            className='w-full sm:w-auto bg-[#BF4D18] text-sm font-medium px-4 sm:px-6 py-2.5 flex items-center justify-center gap-2 text-white cursor-not-allowed'
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Closed
+          </button>
+        );
+      }
+    }
+
+    // For ongoing and upcoming campaigns, check application status
     switch (applicationStatus) {
       case ApplicationStatus.ELIGIBLE:
         return (

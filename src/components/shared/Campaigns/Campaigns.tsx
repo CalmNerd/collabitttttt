@@ -11,6 +11,7 @@ import MultipleSelector, { Option } from "@/components/ui/multiselect";
 import { useUser } from "@/hooks/useUser";
 import Pagination from "../Marketplace/Pagination";
 import { useCampaignStore } from "@/stores/campaignStore";
+import { getCampaignStatus } from "@/lib/utils";
 
 // Format date function
 const formatDate = (dateString: string) => {
@@ -338,17 +339,6 @@ const Campaigns = () => {
     }
   }, []);
 
-  // Determine campaign status based on dates
-  const getCampaignStatus = (startDate: string, endDate: string) => {
-    const now = new Date();
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-
-    if (now < start) return 'Upcoming';
-    if (now > end) return 'Past';
-    return 'Ongoing';
-  };
-
   const handleCampaignClick = (campaign: Campaign) => {
     const baseUrl = isInfluencer ? '/influencer/campaigns' :
       isBrand ? '/brand/campaigns' :
@@ -517,7 +507,7 @@ const Campaigns = () => {
         meta: newCampaignsMeta,
         isLoading: isNewCampaignsLoading,
         handlePageChange: handleNewCampaignsPageChange,
-        emptyMessage: isInfluencer ? "There are no new campaigns available at the moment." :
+        emptyMessage: isInfluencer ? "No campaigns, try adjusting your filters or search criteria." :
           isBrand ? "Try adjusting your filters or search criteria" :
             "No campaigns found"
       };
