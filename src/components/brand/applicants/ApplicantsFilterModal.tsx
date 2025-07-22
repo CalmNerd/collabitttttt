@@ -72,7 +72,7 @@ const ApplicantsFilterModal: React.FC<ApplicantsFilterModalProps> = ({
                         <h3 className="text-lg font-semibold">Filters</h3>
                         <button
                             onClick={handleReset}
-                            className="text-sm text-gray-600 hover:text-gray-900"
+                            className="text-sm text-gray-600 hover:text-gray-900 cursor-pointer"
                         >
                             Reset
                         </button>
@@ -101,13 +101,13 @@ const ApplicantsFilterModal: React.FC<ApplicantsFilterModalProps> = ({
                     <div className="mt-8 flex justify-end gap-3">
                         <button
                             onClick={onClose}
-                            className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 border border-gray-300 rounded-md hover:bg-gray-50"
+                            className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 border border-gray-300 rounded-md hover:bg-gray-50 cursor-pointer"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={handleApply}
-                            className="px-4 py-2 text-sm text-white bg-[#279C9C] rounded-md hover:bg-[#1f8585]"
+                            className="px-4 py-2 text-sm text-white bg-orange-500 rounded-md hover:bg-orange-500/90 cursor-pointer"
                         >
                             Apply Filters
                         </button>
