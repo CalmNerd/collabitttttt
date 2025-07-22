@@ -10,6 +10,7 @@ import Link from "next/link";
 import MultipleSelector, { Option } from "@/components/ui/multiselect";
 import { useUser } from "@/hooks/useUser";
 import Pagination from "../Marketplace/Pagination";
+import { useCampaignStore } from "@/stores/campaignStore";
 
 // Format date function
 const formatDate = (dateString: string) => {
@@ -153,7 +154,7 @@ const Campaigns = () => {
   const isBrand = pathname.startsWith('/brand');
   const isUser = pathname.startsWith('/user');
   const { userData } = useUser();
-
+  const { reset } = useCampaignStore();
   // Compute initial filters before calling the hook
   const initialTab = isInfluencer ? "applied" : isBrand ? "all" : "all";
   const getBaseFilters = (tabId: string, filters?: CampaignFilters) => {
@@ -181,7 +182,7 @@ const Campaigns = () => {
     } else if (isInfluencer) {
       switch (tabId) {
         case 'new':
-          baseFilters.status = 'upcoming';
+          // baseFilters.status = 'upcoming';
           break;
         case 'your':
           baseFilters.isEligible = true;
@@ -353,7 +354,8 @@ const Campaigns = () => {
       isBrand ? '/brand/campaigns' :
         '/user/campaigns';
     // Store campaign data in sessionStorage and pass ID in query
-    sessionStorage.setItem('selectedCampaign', JSON.stringify(campaign));
+    // sessionStorage.setItem('selectedCampaign', JSON.stringify(campaign));
+    reset();
     router.push(`${baseUrl}?selected=${campaign.id}`);
   };
 
@@ -680,7 +682,6 @@ const Campaigns = () => {
             <div className="col-span-full flex justify-center items-center w-full bg-[#F0F0F5]">
 
               {/* show this only if no data, other wise show try adjusting filter data or search data */}
-
               <div className="col-span-full flex flex-col md:flex-row justify-center items-center text-center gap-8 p-8 w-fit mx-auto h-[552px] sm:p-24">
                 <Image
                   src={"/NoCampaign.svg"}

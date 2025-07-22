@@ -145,8 +145,17 @@ const JoinCampaigns = () => {
   // Add a state to track if initial campaign has been loaded
   const [initialCampaignLoaded, setInitialCampaignLoaded] = useState(false);
 
-  // Add a state to track if campaign was selected from state
+  // Add a state to track if campaign was selected from sessionStorage or URL params
   const [isStatePassedCampaign, setIsStatePassedCampaign] = useState(false);
+
+  // Add a state to track campaigns fetched from API that should be added to the list
+  const [apiFetchedCampaigns, setApiFetchedCampaigns] = useState<Campaign[]>([]);
+
+  // Add a state to track if the selected campaign was fetched from API
+  const [isApiFetchedCampaign, setIsApiFetchedCampaign] = useState(false);
+
+  // Add a state to track if we're currently fetching a campaign
+  const [isFetchingCampaign, setIsFetchingCampaign] = useState(false);
 
   // Effect to clear search/filter loading when campaigns data updates
   useEffect(() => {
@@ -161,6 +170,8 @@ const JoinCampaigns = () => {
         if (campaigns.length > 0) {
           setSelectedCampaign(campaigns[0]);
           setIsStatePassedCampaign(false);
+          setIsApiFetchedCampaign(false);
+          setApiFetchedCampaigns([]); // Clear API fetched campaigns when using store campaigns
         } else {
           setSelectedCampaign(null);
         }
@@ -177,74 +188,180 @@ const JoinCampaigns = () => {
     };
   }, []);
 
-  // Update the initial campaign selection effect
+  // Initial campaign selection effect - handles campaign selection from URL params or sessionStorage
   useEffect(() => {
     // Only run this effect if we haven't loaded the initial campaign yet
     if (initialCampaignLoaded) return;
 
-    // First check sessionStorage
-    const storedCampaign = sessionStorage.getItem('selectedCampaign');
-    if (storedCampaign) {
-      try {
-        const campaign = JSON.parse(storedCampaign);
-        setSelectedCampaign(campaign);
-        setIsStatePassedCampaign(true);
-        sessionStorage.removeItem('selectedCampaign');
-        setInitialCampaignLoaded(true);
-        return;
-      } catch (error) {
-        console.error('Error parsing stored campaign:', error);
+    console.log('Initial campaign selection effect running:', { selectedId, campaignsLength: campaigns.length, initialCampaignLoaded });
+
+    // First check sessionStorage (for campaigns passed from other pages)
+    // const storedCampaign = sessionStorage.getItem('selectedCampaign');
+    // console.log('storedCampaign', storedCampaign);
+    // if (storedCampaign) {
+    //   try {
+    //     const campaign = JSON.parse(storedCampaign);
+    //     setSelectedCampaign(campaign);
+    //     setIsStatePassedCampaign(true);
+    //     sessionStorage.removeItem('selectedCampaign');
+    //     setInitialCampaignLoaded(true);
+    //     return;
+    //   } catch (error) {
+    //     console.error('Error parsing stored campaign:', error);
+    //   }
+    // }
+
+    // If we have a selected ID from URL params
+    if (selectedId) {
+      console.log('Selected ID found:', selectedId);
+      
+      // First check if the campaign exists in the current campaigns list (store)
+      if (campaigns.length > 0) {
+        const campaign = campaigns.find(c => c.id.toString() === selectedId);
+        if (campaign) {
+          console.log('Campaign found in store:', campaign.id);
+          setSelectedCampaign(campaign);
+          setIsStatePassedCampaign(true);
+          setIsApiFetchedCampaign(false);
+          setInitialCampaignLoaded(true);
+          return;
+        }
       }
+      
+      // If not found in campaigns list, fetch it directly from API
+      const fetchCampaign = async () => {
+        // Prevent multiple API calls
+        if (isFetchingCampaign) {
+          console.log('Already fetching campaign, skipping...');
+          return;
+        }
+        
+        console.log('Fetching campaign from API:', selectedId);
+        setIsFetchingCampaign(true);
+        
+        try {
+          const response = await campaignApi.getCampaignDetails(selectedId);
+          console.log('API Response:', response);
+          console.log('Response data:', response.data);
+          console.log('Response data.data:', response.data?.data);
+          
+          let fetchedCampaign: Campaign | null = null;
+          
+          // Handle different possible response structures
+          if (response.data?.data && Array.isArray(response.data.data) && response.data.data.length > 0) {
+            // Structure: { data: { data: [campaign] } }
+            fetchedCampaign = response.data.data[0];
+          } else if (response.data?.data && typeof response.data.data === 'object' && !Array.isArray(response.data.data) && 'id' in response.data.data) {
+            // Structure: { data: { data: campaign } }
+            const campaignData = response.data.data as any;
+            if (campaignData.id && campaignData.name) {
+              fetchedCampaign = campaignData as Campaign;
+            }
+          } else if (response.data && typeof response.data === 'object' && !Array.isArray(response.data) && 'id' in response.data) {
+            // Structure: { data: campaign }
+            const campaignData = response.data as any;
+            if (campaignData.id && campaignData.name) {
+              fetchedCampaign = campaignData as Campaign;
+            }
+          }
+          
+          if (fetchedCampaign) {
+            console.log('Campaign fetched from API:', fetchedCampaign.id);
+            console.log('Setting campaign state with:', fetchedCampaign);
+            
+            setSelectedCampaign(fetchedCampaign);
+            setIsStatePassedCampaign(true);
+            setIsApiFetchedCampaign(true);
+            setInitialCampaignLoaded(true);
+            // Add the fetched campaign to the apiFetchedCampaigns state
+            setApiFetchedCampaigns([fetchedCampaign]);
+            
+            console.log('State should be updated now');
+            return;
+          } else {
+            console.log('No campaign data found in response. Response structure:', {
+              hasData: !!response.data,
+              dataType: typeof response.data,
+              hasDataData: !!response.data?.data,
+              dataDataType: typeof response.data?.data,
+              isArray: Array.isArray(response.data?.data),
+              arrayLength: Array.isArray(response.data?.data) ? response.data.data.length : 'N/A'
+            });
+          }
+        } catch (error) {
+          console.error('Error fetching campaign by ID:', error);
+          // If fetch fails, fall back to first campaign from list
+          if (campaigns.length > 0) {
+            setSelectedCampaign(campaigns[0]);
+            setIsStatePassedCampaign(false);
+            setIsApiFetchedCampaign(false);
+            setInitialCampaignLoaded(true);
+          }
+        } finally {
+          setIsFetchingCampaign(false);
+        }
+      };
+      fetchCampaign();
+      return;
     }
 
-    // If no stored campaign but we have a selected ID and campaigns
-    if (selectedId && campaigns.length > 0) {
-      const campaign = campaigns.find(c => c.id.toString() === selectedId);
-      if (campaign) {
-        setSelectedCampaign(campaign);
-        setIsStatePassedCampaign(true);
-        setInitialCampaignLoaded(true);
-        return;
-      }
-    }
-
-    // If no stored campaign and no selected ID, use first campaign
+    // If no selected ID, use first campaign from list as default
     if (campaigns.length > 0 && !selectedCampaign) {
+      console.log('No selected ID, using first campaign from list');
       setSelectedCampaign(campaigns[0]);
       setIsStatePassedCampaign(false);
+      setIsApiFetchedCampaign(false);
       setInitialCampaignLoaded(true);
     }
-  }, [campaigns, selectedId, initialCampaignLoaded]);
+  }, [campaigns, selectedId, initialCampaignLoaded]); // Removed selectedCampaign from dependencies
 
-  // Update the campaign click handler
+  // Secondary effect to handle when campaigns are loaded and we have a selectedId
+  // This ensures that if a campaign wasn't found initially but appears later in the store
+  useEffect(() => {
+    // Only run if we have a selectedId but haven't found the campaign yet
+    if (!selectedId || initialCampaignLoaded || selectedCampaign) return;
+    
+    console.log('Secondary effect running to check for campaign in store');
+    
+    // Check if the selected campaign is now in the campaigns list
+    if (campaigns.length > 0) {
+      const campaign = campaigns.find(c => c.id.toString() === selectedId);
+      if (campaign) {
+        console.log('Campaign found in store in secondary effect:', campaign.id);
+        setSelectedCampaign(campaign);
+        setIsStatePassedCampaign(true);
+        setIsApiFetchedCampaign(false);
+        setInitialCampaignLoaded(true);
+        setApiFetchedCampaigns([]); // Clear API fetched campaigns when found in store
+      }
+    }
+  }, [campaigns, selectedId, initialCampaignLoaded, selectedCampaign]);
+
+  // Debug effect to track campaign list state and help with troubleshooting
+  useEffect(() => {
+    console.log('Campaign list state:', { 
+      campaignsLength: campaigns.length, 
+      apiFetchedCampaignsLength: apiFetchedCampaigns.length,
+      selectedCampaignId: selectedCampaign?.id,
+      isStatePassedCampaign,
+      isApiFetchedCampaign,
+      isFetchingCampaign,
+      apiFetchedCampaigns: apiFetchedCampaigns.map(c => c.id)
+    });
+  }, [campaigns, apiFetchedCampaigns, selectedCampaign, isStatePassedCampaign, isApiFetchedCampaign, isFetchingCampaign]);
+
+  // Campaign click handler - handles user clicks on campaigns from the list
   const handleCampaignClick = (campaign: Campaign) => {
     // Only show details on mobile when a campaign is clicked
     setShowDetails(window.innerWidth < 1024);
     
-    // Update the selected campaign and mark it as not state-passed
+    // Update the selected campaign and mark it as user-selected (not from URL/sessionStorage)
     setSelectedCampaign(campaign);
     setIsStatePassedCampaign(false);
+    setIsApiFetchedCampaign(false);
   };
 
-  // Update the campaign details fetching effect
-  useEffect(() => {
-    const fetchCampaignDetails = async () => {
-      if (!selectedCampaign?.id) return;
-
-      try {
-        const response = await campaignApi.getCampaignDetails(selectedCampaign.id.toString());
-        if (response.data?.data && response.data.data.length > 0) {
-          setSelectedCampaign(response.data.data[0]);
-        }
-      } catch (error) {
-        console.error('Error fetching campaign details:', error);
-      }
-    };
-
-    fetchCampaignDetails();
-  }, [selectedCampaign?.id]);
-
-  // Update filters when search changes (with debouncing)
+  // Search handler with debouncing - updates filters and triggers API call
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const searchValue = e.target.value;
     const newFilters = { ...filters, search: searchValue };
@@ -259,6 +376,8 @@ const JoinCampaigns = () => {
     setIsSearchFilterLoading(true);
     setSelectedCampaign(null);
     setIsStatePassedCampaign(false);
+    setIsApiFetchedCampaign(false);
+    setApiFetchedCampaigns([]); // Clear API fetched campaigns
     
     // For empty search, make immediate API call, otherwise debounce
     if (searchValue.trim() === '') {
@@ -273,7 +392,7 @@ const JoinCampaigns = () => {
     }
   };
 
-  // Handle filter changes
+  // Filter update handler - applies new filters and triggers API call
   const handleFilterUpdate = (newFilters: CampaignFilters) => {
     setFilters(newFilters);
     
@@ -282,11 +401,13 @@ const JoinCampaigns = () => {
     setSearchFilterInitiated(true);
     setSelectedCampaign(null);
     setIsStatePassedCampaign(false);
+    setIsApiFetchedCampaign(false);
+    setApiFetchedCampaigns([]); // Clear API fetched campaigns
     
     handleFilterChange(newFilters);
   };
 
-  // Handle filter reset
+  // Filter reset handler - resets to default filters and triggers API call
   const handleFilterReset = () => {
     setFilters(defaultFilters);
     
@@ -295,6 +416,8 @@ const JoinCampaigns = () => {
     setSearchFilterInitiated(true);
     setSelectedCampaign(null);
     setIsStatePassedCampaign(false);
+    setIsApiFetchedCampaign(false);
+    setApiFetchedCampaigns([]); // Clear API fetched campaigns
     
     handleFilterChange(defaultFilters);
   };
@@ -555,7 +678,7 @@ const JoinCampaigns = () => {
             </div>
           ) : (
             <InfiniteScroll
-              dataLength={campaigns.length}
+              dataLength={campaigns.length + apiFetchedCampaigns.length}
               next={handleLoadMore}
               hasMore={!isSearchFilterLoading && (meta?.hasNextPage || false)}
               loader={
@@ -571,24 +694,37 @@ const JoinCampaigns = () => {
               }
               scrollableTarget="campaign-list"
             >
-              {/* Selected Campaign Card (if it's from state) */}
-              {selectedCampaign && isStatePassedCampaign && (
+              {/* API Fetched Campaigns - campaigns fetched directly from API when not found in store */}
+              {apiFetchedCampaigns.map((campaign, index) => {
+                // Skip if this campaign is already in the main campaigns list
+                const existsInMainList = campaigns.some(c => c.id === campaign.id);
+                if (existsInMainList) return null;
+
+                return (
+                  <div 
+                    key={`api-${campaign.id}`} 
+                    className={selectedCampaign?.id === campaign.id ? 'bg-[#F0F0F5]' : ''}
+                    onClick={() => handleCampaignClick(campaign)}
+                  >
+                    {renderCampaignCard(campaign, -index - 1)}
+                  </div>
+                );
+              })}
+              
+              {/* Selected Campaign Card - campaigns from sessionStorage (currently disabled) */}
+              {selectedCampaign && isStatePassedCampaign && !isApiFetchedCampaign && !apiFetchedCampaigns.some(c => c.id === selectedCampaign.id) && (
                 <div className="border-b border-[#F0F0F5] bg-[#F0F0F5]">
                   {renderCampaignCard(selectedCampaign, -1)}
                 </div>
               )}
               
-              {/* Rest of the campaigns */}
+              {/* Main Campaign List - campaigns from store with highlighting for selected campaign */}
               {campaigns.map((campaign, index) => {
-                // Skip if this campaign is already shown at the top
-                if (isStatePassedCampaign && campaign.id === selectedCampaign?.id) {
-                  return null;
-                }
-
+                // All campaigns from store are shown, selected campaign gets highlighted
                 return (
                   <div 
                     key={campaign.id} 
-                    className={selectedCampaign?.id === campaign.id && !isStatePassedCampaign ? 'bg-[#F0F0F5]' : ''}
+                    className={selectedCampaign?.id === campaign.id ? 'bg-[#F0F0F5]' : ''}
                     onClick={() => handleCampaignClick(campaign)}
                   >
                     {renderCampaignCard(campaign, index)}
