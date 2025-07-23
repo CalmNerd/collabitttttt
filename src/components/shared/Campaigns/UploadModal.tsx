@@ -200,7 +200,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
             <h2 className="text-xl font-semibold ">{campaignTitle}</h2>
             <button 
               onClick={onClose}
-              className="text-[#515162] hover:text-black relative z-[102]"
+              className="text-[#515162] cursor-pointer hover:text-black relative z-[102]"
             >
               <svg 
                 xmlns="http://www.w3.org/2000/svg" 
@@ -237,7 +237,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
                 border-2 border-dashed rounded-lg p-8
                 flex flex-col items-center justify-center
                 transition-colors duration-200 relative
-                ${isDragging ? 'border-[#279C9C] bg-[#279C9C]/10' : 'border-[#F0F0F5]'}
+                ${isDragging ? 'border-orange-500 bg-orange-500/10' : 'border-[#F0F0F5]'}
                 ${error ? 'border-red-500 bg-red-50' : ''}
               `}
             >
@@ -249,7 +249,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
                     height="48" 
                     viewBox="0 0 24 24" 
                     fill="none" 
-                    stroke="#279C9C" 
+                    stroke="#F37321" 
                     strokeWidth="2" 
                     strokeLinecap="round" 
                     strokeLinejoin="round"
@@ -267,7 +267,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
                       setFile(null);
                       setError(null);
                     }}
-                    className="text-sm text-red-500 hover:text-red-600"
+                    className="text-sm cursor-pointer text-red-500 hover:text-red-600"
                   >
                     Remove
                   </button>
@@ -280,7 +280,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
                     height="48" 
                     viewBox="0 0 24 24" 
                     fill="none" 
-                    stroke={error ? '#EF4444' : '#279C9C'}
+                    stroke={error ? '#EF4444' : '#F37321'}
                     strokeWidth="2" 
                     strokeLinecap="round" 
                     strokeLinejoin="round"
@@ -333,7 +333,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
                 e.stopPropagation();
                 onClose();
               }}
-              className="px-4 py-2 text-sm font-medium text-[#515162] hover:text-black relative z-[102]"
+              className="px-4 cursor-pointer py-2 text-sm font-medium text-[#515162] hover:text-black relative z-[102]"
             >
               Cancel
             </button>
@@ -347,7 +347,7 @@ const UploadModal: React.FC<UploadModalProps> = ({
                 px-6 py-2 text-sm font-medium text-white rounded-md
                 transition-all duration-200 relative z-[102]
                 ${file && !isUploading
-                  ? 'bg-gradient-to-l from-[#F37321] via-[#2B3D41] to-[#263235] hover:opacity-90'
+                  ? 'bg-gradient-to-l cursor-pointer from-[#F37321] via-[#2B3D41] to-[#263235] hover:opacity-90'
                   : 'bg-[#515162] opacity-50 cursor-not-allowed'
                 }
               `}
@@ -360,8 +360,8 @@ const UploadModal: React.FC<UploadModalProps> = ({
           {isUploading && (
             <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50">
               <div className="flex flex-col items-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#279C9C]"></div>
-                <p className="mt-4 text-[#279C9C] font-medium">Uploading...</p>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+                <p className="mt-4 text-orange-500 font-medium">Uploading...</p>
               </div>
             </div>
           )}
@@ -375,9 +375,9 @@ const UploadModal: React.FC<UploadModalProps> = ({
             className="bg-white rounded-lg p-6 flex flex-col items-center max-w-md w-full transform transition-all duration-300 scale-100"
           >
             {/* Success Icon */}
-            <div className="w-16 h-16 bg-[#279C9C]/20 rounded-full flex items-center justify-center mb-4">
+            <div className="w-14 h-14 bg-orange-500 rounded-full flex items-center justify-center mb-4">
               <svg 
-                className="w-8 h-8 text-[#279C9C]" 
+                className="w-8 h-8 text-white" 
                 fill="none" 
                 stroke="currentColor" 
                 viewBox="0 0 24 24"
@@ -400,12 +400,12 @@ const UploadModal: React.FC<UploadModalProps> = ({
             </p>
 
             {/* Progress Bar */}
-            <div className="w-full bg-[#F0F0F5] rounded-full h-1">
+            {/* <div className="w-full bg-[#F0F0F5] rounded-full h-1">
               <div 
                 className="bg-[#279C9C] h-1 rounded-full transition-all duration-2000 animate-progress"
                 style={{ width: '100%' }}
               ></div>
-            </div>
+            </div> */}
           </div>
         </div>
       )}

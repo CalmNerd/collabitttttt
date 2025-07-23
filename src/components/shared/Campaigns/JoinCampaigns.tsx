@@ -587,7 +587,7 @@ const JoinCampaigns = () => {
         return (
           <button
             onClick={() => setIsModalOpen(true)}
-            className='w-full sm:w-auto bg-gradient-to-l from-[#F37321] via-[#2B3D41] to-[#263235] text-sm font-medium px-4 sm:px-6 py-2.5  flex items-center justify-center gap-2 text-white hover:opacity-90 transition-opacity'
+            className='w-full cursor-pointer sm:w-auto bg-gradient-to-l from-[#F37321] via-[#2B3D41] to-[#263235] text-sm font-medium px-4 sm:px-6 py-2.5  flex items-center justify-center gap-2 text-white hover:opacity-90 transition-opacity'
           >
             <Image src='/Profile/SVV.svg' width={20} height={20} className='w-4 sm:w-5' alt="Send CV" />
             Send CV

@@ -62,7 +62,7 @@ const ChatHeader = ({ userData, showSidebar, toggleSidebar, currentUserId }: Cha
           {otherUser.influencer && (
             <>
               <p className="font-light text-sm text-gray-500 truncate max-w-[300px]">
-                {/* {otherUser.influencer.bio} */} @ {otherUser.username}
+                {/* {otherUser.influencer.bio} */} @{otherUser.username}
               </p>
               {/* <p className="text-xs text-gray-500">
                 {otherUser.influencer.followerCount?.toLocaleString()} followers
