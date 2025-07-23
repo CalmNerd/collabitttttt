@@ -270,12 +270,17 @@ const JoinCampaigns = () => {
             console.log('Campaign fetched from API:', fetchedCampaign.id);
             console.log('Setting campaign state with:', fetchedCampaign);
 
-            setSelectedCampaign(fetchedCampaign);
+            // Check if this campaign exists in the store and use store's version if available
+            const storeCampaign = campaigns.find(c => c.id === fetchedCampaign.id);
+            const hasApplied = storeCampaign?.hasApplied || fetchedCampaign.hasApplied || false;
+            const campaignWithAppliedStatus = { ...fetchedCampaign, hasApplied };
+
+            setSelectedCampaign(campaignWithAppliedStatus);
             setIsStatePassedCampaign(true);
             setIsApiFetchedCampaign(true);
             setInitialCampaignLoaded(true);
             // Add the fetched campaign to the apiFetchedCampaigns state
-            setApiFetchedCampaigns([fetchedCampaign]);
+            setApiFetchedCampaigns([campaignWithAppliedStatus]);
 
             console.log('State should be updated now');
             return;
@@ -356,10 +361,13 @@ const JoinCampaigns = () => {
     // Only show details on mobile when a campaign is clicked
     setShowDetails(window.innerWidth < 1024);
 
+    // Check if this campaign is from API fetched campaigns
+    const isFromApiFetched = apiFetchedCampaigns.some(c => c.id === campaign.id);
+    
     // Update the selected campaign and mark it as user-selected (not from URL/sessionStorage)
     setSelectedCampaign(campaign);
     setIsStatePassedCampaign(false);
-    setIsApiFetchedCampaign(false);
+    setIsApiFetchedCampaign(isFromApiFetched);
   };
 
   // Search handler with debouncing - updates filters and triggers API call
@@ -464,9 +472,25 @@ const JoinCampaigns = () => {
       // Update apply status in the global store
       updateCampaignApplication(selectedCampaign.id, true);
 
-      // Also update the local selectedCampaign
+      // Update the local selectedCampaign
       const updatedSelectedCampaign = { ...selectedCampaign, hasApplied: true };
       setSelectedCampaign(updatedSelectedCampaign);
+
+      // If this campaign was fetched from API (not in store), update it in apiFetchedCampaigns
+      if (isApiFetchedCampaign && apiFetchedCampaigns.length > 0) {
+        const updatedApiFetchedCampaigns = apiFetchedCampaigns.map(campaign => 
+          campaign.id === selectedCampaign.id 
+            ? { ...campaign, hasApplied: true }
+            : campaign
+        );
+        setApiFetchedCampaigns(updatedApiFetchedCampaigns);
+      }
+
+      // If this campaign was passed from state (sessionStorage), update it in the state
+      if (isStatePassedCampaign && !isApiFetchedCampaign) {
+        // The campaign is already updated in selectedCampaign state
+        // This will persist as long as the component is mounted
+      }
     }
   };
 
