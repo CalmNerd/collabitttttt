@@ -101,12 +101,18 @@ const formatTimeAgo = (dateString: string): string => {
 
 const defaultFilters: CampaignFilters = {
   page: 1,
-  limit: 10
+  limit: 10,
+  orderBy: 'endDate',
+  orderDirection: 'ASC',
+  status: 'ongoing'
+
 };
 
 const JoinCampaigns = () => {
   const searchParams = useSearchParams();
   const selectedId = searchParams.get('selected');
+  const pathname = usePathname();
+  const currentRole = pathname.split('/')[1];
 
   const [showDetails, setShowDetails] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -115,7 +121,8 @@ const JoinCampaigns = () => {
   const [filters, setFilters] = useState<CampaignFilters>({
     orderBy: 'endDate',
     orderDirection: 'ASC',
-    status: 'ongoing'
+    status: 'ongoing',
+    ...(currentRole === 'brand' && { isBrand: 'false' })
   });
 
   // Add loading state for search/filter operations
@@ -135,10 +142,13 @@ const JoinCampaigns = () => {
     loadMoreCampaigns,
     handleFilterChange,
     updateCampaignApplication
-  } = useCampaigns();
+  } = useCampaigns({
+    orderBy: 'endDate',
+    orderDirection: 'ASC',
+    status: 'ongoing',
+    ...(currentRole === 'brand' && { isBrand: 'false' })
+  });
   const { calculateProfileMatch, userData } = useInfluencerMatcher();
-  const pathname = usePathname();
-  const currentRole = pathname.split('/')[1];
 
   // Separate loading state for infinite scroll
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -363,7 +373,7 @@ const JoinCampaigns = () => {
 
     // Check if this campaign is from API fetched campaigns
     const isFromApiFetched = apiFetchedCampaigns.some(c => c.id === campaign.id);
-    
+
     // Update the selected campaign and mark it as user-selected (not from URL/sessionStorage)
     setSelectedCampaign(campaign);
     setIsStatePassedCampaign(false);
@@ -418,7 +428,12 @@ const JoinCampaigns = () => {
 
   // Filter reset handler - resets to default filters and triggers API call
   const handleFilterReset = () => {
-    setFilters(defaultFilters);
+    const resetFilters = {
+      ...defaultFilters,
+      ...(currentRole === 'brand' && { isBrand: 'false' })
+    };
+
+    setFilters(resetFilters);
 
     // Set loading state and clear selected campaign
     setIsSearchFilterLoading(true);
@@ -428,7 +443,7 @@ const JoinCampaigns = () => {
     setIsApiFetchedCampaign(false);
     setApiFetchedCampaigns([]); // Clear API fetched campaigns
 
-    handleFilterChange(defaultFilters);
+    handleFilterChange(resetFilters);
   };
 
   // Wrapper for loadMoreCampaigns to handle loading state
@@ -478,8 +493,8 @@ const JoinCampaigns = () => {
 
       // If this campaign was fetched from API (not in store), update it in apiFetchedCampaigns
       if (isApiFetchedCampaign && apiFetchedCampaigns.length > 0) {
-        const updatedApiFetchedCampaigns = apiFetchedCampaigns.map(campaign => 
-          campaign.id === selectedCampaign.id 
+        const updatedApiFetchedCampaigns = apiFetchedCampaigns.map(campaign =>
+          campaign.id === selectedCampaign.id
             ? { ...campaign, hasApplied: true }
             : campaign
         );
@@ -652,7 +667,7 @@ const JoinCampaigns = () => {
       filters.maxPrice !== undefined ||
       filters.isNegotiable !== undefined ||
       filters.niche !== undefined ||
-      filters.isBrand === 'true' ||
+      (currentRole === 'brand' && filters.isBrand !== 'false' && filters.isBrand !== undefined) ||
       filters.status !== 'ongoing' ||
       filters.orderBy !== 'endDate' ||
       filters.orderDirection !== 'ASC'

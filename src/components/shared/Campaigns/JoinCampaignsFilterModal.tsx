@@ -138,7 +138,10 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
             <div className="flex items-center justify-between py-2 border-b">
               <label className="text-sm font-medium text-gray-700">Show Only My Campaigns</label>
               <button
-                onClick={() => setLocalFilters(prev => ({ ...prev, isBrand: prev.isBrand === 'true' ? undefined : 'true' }))}
+                onClick={() => setLocalFilters(prev => ({ 
+                  ...prev, 
+                  isBrand: prev.isBrand === 'true' ? 'false' : 'true' 
+                }))}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${localFilters.isBrand === 'true' ? 'bg-orange-500' : 'bg-gray-200'}`}
               >
                 <span
@@ -271,9 +274,9 @@ const JoinCampaignsFilterModal = ({ isOpen, onClose, onApply, onReset, currentFi
           <button
             onClick={() => {
               const resetFilters = { ...defaultFilters };
-              // Preserve isBrand filter for brand users when resetting
-              if (isBrand && localFilters.isBrand === 'true') {
-                resetFilters.isBrand = 'true';
+              // For brand users, always set isBrand to 'false' by default (show all campaigns)
+              if (isBrand) {
+                resetFilters.isBrand = 'false';
               }
               setLocalFilters(resetFilters);
               onReset();
